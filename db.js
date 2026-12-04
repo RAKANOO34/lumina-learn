@@ -4,14 +4,7 @@ async function init(seed){
   if(process.env.DATABASE_URL){
     const {Pool}=require('pg');
     const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false},max:5});
-    const c=await pool.connect();
-    try{
-      await c.query('SELECT pg_advisory_lock(727727)');
-      impl=async(t,p)=>(await c.query(t,p)).rows;
-      await schema();if(seed)await seed();
-    } finally{try{await c.query('SELECT pg_advisory_unlock(727727)')}catch(e){}c.release()}
     impl=async(t,p)=>(await pool.query(t,p)).rows;
-    return;
   } else {
     const {PGlite}=require('@electric-sql/pglite');
     const d=new PGlite();
@@ -29,6 +22,7 @@ async function schema(){
   `CREATE TABLE IF NOT EXISTS progress(user_id INT REFERENCES users(id) ON DELETE CASCADE,lesson_id INT REFERENCES lessons(id) ON DELETE CASCADE,done_at TIMESTAMPTZ DEFAULT now(),PRIMARY KEY(user_id,lesson_id))`,
   `CREATE TABLE IF NOT EXISTS questions(id SERIAL PRIMARY KEY,course_id INT REFERENCES courses(id) ON DELETE CASCADE,q TEXT NOT NULL,options TEXT NOT NULL,correct INT NOT NULL,explain TEXT DEFAULT '')`,
   `CREATE TABLE IF NOT EXISTS attempts(id SERIAL PRIMARY KEY,user_id INT REFERENCES users(id) ON DELETE CASCADE,course_id INT REFERENCES courses(id) ON DELETE CASCADE,score INT NOT NULL,total INT NOT NULL,created_at TIMESTAMPTZ DEFAULT now())`];
-  for(const s of S)await q(s);
+  for(const s of S){for(let i=0;;i++){try{await q(s);break}catch(e){if(i>=4||!['23505','42P07','40P01','XX000'].includes(e.code))throw e;await new Promise(r=>setTimeout(r,300*(i+1)))}}}
+  await q('CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY)').catch(()=>{});
 }
 module.exports={init,q};
