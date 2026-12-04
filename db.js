@@ -1,15 +1,25 @@
 let impl;
 const q=(t,p=[])=>impl(t,p);
-async function init(){
+async function init(seed){
   if(process.env.DATABASE_URL){
     const {Pool}=require('pg');
     const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false},max:5});
+    const c=await pool.connect();
+    try{
+      await c.query('SELECT pg_advisory_lock(727727)');
+      impl=async(t,p)=>(await c.query(t,p)).rows;
+      await schema();if(seed)await seed();
+    } finally{try{await c.query('SELECT pg_advisory_unlock(727727)')}catch(e){}c.release()}
     impl=async(t,p)=>(await pool.query(t,p)).rows;
+    return;
   } else {
     const {PGlite}=require('@electric-sql/pglite');
     const d=new PGlite();
     impl=async(t,p)=>(await d.query(t,p)).rows;
   }
+  await schema();if(seed)await seed();
+}
+async function schema(){
   const S=[
   `CREATE TABLE IF NOT EXISTS users(id SERIAL PRIMARY KEY,name TEXT NOT NULL,email TEXT UNIQUE NOT NULL,pass TEXT NOT NULL,role TEXT NOT NULL DEFAULT 'student',created_at TIMESTAMPTZ DEFAULT now())`,
   `CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,user_id INT REFERENCES users(id) ON DELETE CASCADE,created_at TIMESTAMPTZ DEFAULT now())`,
