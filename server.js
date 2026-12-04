@@ -103,6 +103,6 @@ app.post('/api/courses/:id/quiz',auth,need('student'),wrap(async(req,res)=>{
   await db.q('INSERT INTO attempts(user_id,course_id,score,total) VALUES($1,$2,$3,$4)',[req.user.id,id,score,qs.length]);
   res.json({score,total:qs.length,review});
 }));
-const ready=(async()=>{await db.init();await require('./seed')(db)})();
+const ready=(async()=>{await db.init(()=>require('./seed')(db))})();
 module.exports={app,ready};
 if(require.main===module){ready.then(()=>app.listen(process.env.PORT||3000,()=>console.log('up')))}
