@@ -11,7 +11,7 @@ const need=r=>(req,res,next)=>req.user.role===r?next():res.status(403).json({err
 const SUBJECTS=['mathematics','physics','chemistry','biology','computer','languages','history','geography','other'];
 const LEVELS=['beginner','intermediate','advanced'];
 const mkSession=async id=>{const t=crypto.randomBytes(24).toString('hex');await db.q('INSERT INTO sessions(token,user_id) VALUES($1,$2)',[t,id]);return t};
-const page=()=>fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+const page=()=>require('./page.js');
 app.get('/',(q,r)=>r.type('html').send(page()));
 app.get('/health',(q,r)=>r.json({ok:true}));
 app.get('/api/meta',(q,r)=>r.json({subjects:SUBJECTS,levels:LEVELS}));
