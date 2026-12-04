@@ -1,6 +1,7 @@
 const crypto=require('crypto');
 module.exports=async db=>{
   if((await db.q('SELECT 1 FROM courses LIMIT 1')).length)return;
+  if(!(await db.q("INSERT INTO meta(k) VALUES('seed1') ON CONFLICT DO NOTHING RETURNING k")).length)return;
   const u=(await db.q("INSERT INTO users(name,email,pass,role) VALUES('Lumina Team','team@lumina.invalid',$1,'teacher') ON CONFLICT(email) DO UPDATE SET name=excluded.name RETURNING id",['x:'+crypto.randomBytes(8).toString('hex')]))[0].id;
   const mk=async(c,ls,qs)=>{
     const id=(await db.q('INSERT INTO courses(title,subject,level,lang,description,teacher_id,published) VALUES($1,$2,$3,$4,$5,$6,true) RETURNING id',[c.title,c.subject,c.level,'en',c.description,u]))[0].id;
