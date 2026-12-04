@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumina</title>
+<meta name="description" content="Learn science by doing. Courses from teachers with interactive labs, in several languages.">
+<style>
+:root{--bg:#f5f6fb;--card:#fff;--ink:#14162b;--mut:#5d6180;--line:#e3e5f1;--p:#5b4bff;--p2:#8b5cf6;--a:#ffb020;--ok:#12a36b;--bad:#e5484d;--sh:0 8px 30px #2a1f8c14}
+body.dark{--bg:#0d0f1e;--card:#171a30;--ink:#eef0ff;--mut:#9aa0c8;--line:#2a2e4d;--sh:0 8px 30px #00000066}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;transition:background .2s}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:21px;display:flex;align-items:center;gap:8px;margin-inline-end:auto}.logo i{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--p2) 60%,var(--a));display:inline-block;box-shadow:0 0 18px #8b5cf688}
+nav{display:flex;gap:4px}nav a{padding:7px 12px;border-radius:10px;color:var(--mut);font-weight:600;font-size:14px}nav a.on,nav a:hover{background:var(--card);color:var(--ink)}
+.btn{border:0;border-radius:12px;padding:9px 16px;font-weight:700;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.p{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:0;box-shadow:0 6px 18px #5b4bff44}.btn.sm{padding:6px 11px;font-size:13px}
+select.btn{padding:7px 8px}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+.hero{border-radius:26px;padding:44px 28px;color:#fff;background:radial-gradient(circle at 85% 10%,#ffb02055,transparent 40%),linear-gradient(135deg,#2d1fb5,#6d3df0 55%,#b455f5);position:relative;overflow:hidden;box-shadow:var(--sh)}
+.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.15;margin:0 0 12px;max-width:640px}.hero p{max-width:560px;opacity:.9;font-size:17px;margin:0 0 22px}
+.hero .btn{border:0}.hero .btn.w{background:#fff;color:#2d1fb5}.hero .btn.g{background:#ffffff26;color:#fff}
+.atoms{position:absolute;inset-inline-end:-30px;top:-20px;opacity:.28}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px}.chip{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;color:var(--mut)}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,textarea,select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin:4px 0}
+textarea{min-height:90px}label{font-size:13px;font-weight:700;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--sh)}
+.cc{display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .15s}.cc:hover{transform:translateY(-3px)}
+.thumb{height:84px;border-radius:14px;display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:800;font-size:13px;letter-spacing:.3px}
+.s-chemistry{background:linear-gradient(135deg,#10b981,#0ea5e9)}.s-physics{background:linear-gradient(135deg,#6366f1,#a855f7)}.s-mathematics{background:linear-gradient(135deg,#f59e0b,#ef4444)}.s-biology{background:linear-gradient(135deg,#84cc16,#10b981)}.s-computer{background:linear-gradient(135deg,#0ea5e9,#6366f1)}.s-languages{background:linear-gradient(135deg,#ec4899,#f97316)}.s-history{background:linear-gradient(135deg,#a16207,#d97706)}.s-geography{background:linear-gradient(135deg,#0d9488,#2563eb)}.s-other{background:linear-gradient(135deg,#64748b,#334155)}
+.cc h3{margin:0;font-size:17px}.mut{color:var(--mut);font-size:13px}.cc p{margin:0;color:var(--mut);font-size:14px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#5b4bff1f;color:var(--p)}.tag.d{background:#ffb02033;color:#b86e00}
+.prog{height:7px;border-radius:9px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--a))}
+h2{font-size:24px;margin:26px 0 10px}
+.les{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin:8px 0;cursor:pointer;background:var(--card)}.les.open{border-color:var(--p)}.les .n{width:28px;height:28px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}.les.dn .n{background:var(--ok);color:#fff}
+.lbody{white-space:pre-wrap;padding:6px 4px 14px;font-size:16px}
+.q{margin:14px 0}.opt{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:6px 0;cursor:pointer}.opt.ok{border-color:var(--ok);background:#12a36b1a}.opt.no{border-color:var(--bad);background:#e5484d1a}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}.modal .card{width:100%;max-width:400px}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+.pt{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}@media(min-width:700px){.pt{grid-template-columns:repeat(9,1fr)}}
+.el{border-radius:12px;padding:7px 4px;text-align:center;cursor:pointer;color:#fff;border:2px solid transparent;transition:transform .12s}.el:hover{transform:scale(1.07)}.el.sel{border-color:var(--ink)}.el b{display:block;font-size:19px}.el small{font-size:10px;opacity:.9}
+.c-nonmetal{background:#10b981}.c-noble{background:#8b5cf6}.c-alkali{background:#ef4444}.c-alkaline{background:#f97316}.c-metalloid{background:#14b8a6}.c-halogen{background:#eab308}.c-post{background:#64748b}.c-transition{background:#3b82f6}
+canvas{width:100%;border-radius:16px;background:linear-gradient(#0f1330,#1d2260);display:block}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.stat{flex:1;min-width:100px;background:var(--bg);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:20px}
+.two{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:800px){.two{grid-template-columns:1fr 1fr}}
+footer{text-align:center;color:var(--mut);padding:30px 16px;font-size:14px}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin:8px 0}
+#lang,#th{width:auto;margin:0}.pt{direction:ltr}.stat b,#av,#sv{direction:ltr;unicode-bidi:isolate}.bar{gap:8px}nav a{padding:6px 9px}.logo{font-size:19px}
+</style></head><body>
+<header><div class="bar"><a class="logo" href="#/"><i></i><span id="brand"></span></a><nav id="nav"></nav><select id="lang" class="btn"></select><button class="btn sm" id="th" aria-label="theme">◐</button><span id="auth"></span></div></header>
+<main id="app"></main><footer id="foot"></footer><div id="md"></div>
+<script>/*I18N*/</script><script>/*ELS*/</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L=localStorage.lang&&I18N[localStorage.lang]?localStorage.lang:((navigator.language||'en').slice(0,2));if(!I18N[L])L='en';
+const t=k=>I18N[L][k]??I18N.en[k]??k;
+let me=null,tok=localStorage.tok||'';
+const api=async(p,o={})=>{const r=await fetch('/api/'+p,{method:o.body?'POST':'GET',headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},body:o.body?JSON.stringify(o.body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'err'),{code:j.error});return j};
+if(localStorage.theme==='dark'||(!localStorage.theme&&matchMedia('(prefers-color-scheme:dark)').matches))document.body.classList.add('dark');
+$('#th').onclick=()=>{document.body.classList.toggle('dark');localStorage.theme=document.body.classList.contains('dark')?'dark':'light'};
+$('#lang').innerHTML=Object.keys(I18N).map(k=>`<option value="${k}">${I18N[k].name}</option>`).join('');
+$('#lang').value=L;$('#lang').onchange=e=>{localStorage.lang=e.target.value;L=e.target.value;shell();route()};
+function shell(){document.documentElement.lang=L;document.documentElement.dir=t('dir');document.title=t('brand')+' · '+t('tag');$('#brand').textContent=t('brand');const y=new Date().getFullYear();$('#foot').innerHTML=esc(t('brand')+' · '+t('footer'))+`<br><span dir="ltr">© ${y} RAKANOO. All rights reserved.</span><br><span dir="rtl">© ${y} RAKANOO. جميع الحقوق محفوظة.</span>`;
+ const h=location.hash||'#/';$('#nav').innerHTML=`<a href="#/" class="${h==='#/'?'on':''}">${t('courses')}</a><a href="#/labs" class="${h==='#/labs'?'on':''}">${t('labs')}</a>${me?`<a href="#/dash" class="${h==='#/dash'?'on':''}">${t('dash')}</a>`:''}`;
+ $('#auth').innerHTML=me?`<button class="btn sm" id="lo">${t('logout')}</button>`:`<button class="btn sm" id="li">${t('login')}</button> <button class="btn p sm" id="su">${t('signup')}</button>`;
+ if(me)$('#lo').onclick=async()=>{try{await api('logout',{body:{}})}catch(e){}tok='';localStorage.tok='';me=null;location.hash='#/';shell();route()};else{$('#li').onclick=()=>authBox('login');$('#su').onclick=()=>authBox('signup')}}
+function authBox(m){const s=m==='signup';$('#md').innerHTML=`<div class="modal" id="mm"><div class="card"><h2 style="margin-top:0">${t(m)}</h2>${s?`<label>${t('name_')}</label><input id="an">`:''}<label>${t('email')}</label><input id="ae" type="email"><label>${t('password')}</label><input id="ap" type="password">${s?`<label>${t('iam')}</label><select id="ar"><option value="student">${t('student')}</option><option value="teacher">${t('teacher')}</option></select>`:''}<div class="err" id="ar_e"></div><button class="btn p" id="ag" style="width:100%">${t(m)}</button></div></div>`;
+ $('#mm').onclick=e=>{if(e.target.id==='mm')$('#md').innerHTML=''};
+ $('#ag').onclick=async()=>{try{const r=await api(s?'register':'login',{body:{name:s&&$('#an').value,email:$('#ae').value,password:$('#ap').value,role:s&&$('#ar').value}});tok=r.token;localStorage.tok=tok;me=r.user;$('#md').innerHTML='';shell();route()}catch(e){$('#ar_e').textContent=e.code==='bad'?t('bad'):e.code==='exists'?t('exists'):t('err')}}}
+const atoms=`<svg class="atoms" width="300" height="300" viewBox="0 0 300 300" fill="none" stroke="#fff" stroke-width="3"><ellipse cx="150" cy="150" rx="130" ry="46"/><ellipse cx="150" cy="150" rx="130" ry="46" transform="rotate(60 150 150)"/><ellipse cx="150" cy="150" rx="130" ry="46" transform="rotate(120 150 150)"/><circle cx="150" cy="150" r="16" fill="#fff"/></svg>`;
+let F={q:'',subject:'',level:''};
+async function home(){
+ const subs=['','mathematics','physics','chemistry','biology','computer','languages','history','geography'];
+ $('#app').innerHTML=`<div class="hero">${atoms}<h1>${esc(t('heroT'))}</h1><p>${esc(t('heroS'))}</p><div class="row"><a class="btn w" href="#cl" id="b1">${t('browse')}</a><a class="btn g" href="#/labs">${t('openLabs')}</a></div></div>
+ <div id="cl" style="margin-top:22px"><div class="row"><input id="sq" placeholder="${t('search')}" value="${esc(F.q)}" style="flex:2;min-width:200px"><select id="sl" style="flex:1;min-width:140px"><option value="">${t('levelAll')}</option>${['beginner','intermediate','advanced'].map(l=>`<option value="${l}" ${F.level===l?'selected':''}>${t('lv')[l]}</option>`).join('')}</select></div>
+ <div class="chips">${subs.map(s=>`<span class="chip ${F.subject===s?'on':''}" data-s="${s}">${s?t('sub')[s]:t('all')}</span>`).join('')}</div><div id="list" class="grid"></div></div>`;
+ $('#b1').onclick=e=>{e.preventDefault();$('#cl').scrollIntoView({behavior:'smooth'})};
+ let tm;const load=async()=>{const p=new URLSearchParams(F).toString();const cs=await api('courses?'+p);$('#list').innerHTML=cs.length?cs.map(cardH).join(''):`<div class="card">${t('none')}</div>`;document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id)};
+ $('#sq').oninput=e=>{F.q=e.target.value;clearTimeout(tm);tm=setTimeout(load,250)};$('#sl').onchange=e=>{F.level=e.target.value;load()};
+ document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{F.subject=c.dataset.s;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));load()});load()}
+const cardH=c=>`<div class="card cc" data-id="${c.id}"><div class="thumb s-${c.subject}">${esc(t('sub')[c.subject]||c.subject)}</div><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><div class="row"><span class="tag">${t('lv')[c.level]||c.level}</span>${c.published?'':`<span class="tag d">${t('draft')}</span>`}<span class="mut">${c.lessons} ${t('lessons')} · ${c.learners} ${t('learners')}</span></div>${c.enrolled?`<div class="prog"><i style="width:${c.lessons?Math.round(100*c.done/c.lessons):0}%"></i></div>`:''}<span class="mut">${t('by')} ${esc(c.teacher)}</span></div>`;
+function ytEmbed(u){const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/);return m?`<iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" allowfullscreen></iframe>`:`<p><a class="tag" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></p>`}
+async function course(id){
+ const c=await api('courses/'+id).catch(()=>null);if(!c){$('#app').innerHTML=`<div class="card">${t('none')}</div>`;return}
+ const own=c.own,st=me&&me.role==='student';
+ $('#app').innerHTML=`<a href="#/" class="mut">← ${t('back')}</a><div class="card" style="margin-top:10px"><div class="thumb s-${c.subject}">${esc(t('sub')[c.subject]||c.subject)}</div><h1 style="margin:12px 0 4px">${esc(c.title)}</h1><p class="mut">${esc(c.description)}</p><div class="row"><span class="tag">${t('lv')[c.level]}</span><span class="mut">${t('by')} ${esc(c.teacher)} · ${c.lessons} ${t('lessons')} · ${c.learners} ${t('learners')}</span></div>
+ <div class="row" style="margin-top:12px">${st&&!c.enrolled?`<button class="btn p" id="en">${t('enroll')}</button>`:''}${c.enrolled?`<span class="tag">${t('enrolled')}</span>`:''}${!me?`<button class="btn p" id="en2">${t('signup')}</button>`:''}${own?`<button class="btn" id="pb">${c.published?t('unpublish'):t('publish')}</button>`:''}</div></div>
+ <h2>${t('lessons')}</h2><div id="ls">${c.lessons_list.map((l,i)=>`<div class="les ${l.done?'dn':''}" data-i="${i}"><span class="n">${l.done?'✓':i+1}</span><b>${esc(l.title)}</b>${l.locked?`<span class="mut" style="margin-inline-start:auto">🔒</span>`:''}</div><div class="lb" id="lb${i}" hidden></div>`).join('')}</div>
+ ${c.questions.length?`<h2>${t('quiz')}</h2><div class="card" id="qz">${c.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<label class="opt"><input type="radio" name="q${q.id}" value="${j}" style="width:auto;margin-inline-end:8px">${esc(o)}</label>`).join('')}<div class="mut" id="ex${q.id}"></div></div>`).join('')}<div id="sc"></div>${st?`<button class="btn p" id="qs">${t('submit')}</button>`:''}</div>`:''}
+ ${own?teacherTools(c):''}`;
+ if($('#en'))$('#en').onclick=async()=>{await api('courses/'+id+'/enroll',{body:{}});course(id)};
+ if($('#en2'))$('#en2').onclick=()=>authBox('signup');
+ if($('#pb'))$('#pb').onclick=async()=>{await api('courses/'+id+'/publish',{body:{published:!c.published}});course(id)};
+ document.querySelectorAll('.les').forEach(e=>e.onclick=()=>{const l=c.lessons_list[+e.dataset.i],b=$('#lb'+e.dataset.i);if(l.locked){b.hidden=!b.hidden;b.innerHTML=`<div class="mut" style="padding:6px 4px 12px">${t('locked')}</div>`;return}
+  b.hidden=!b.hidden;if(!b.hidden){b.innerHTML=`${l.video_url?ytEmbed(l.video_url):''}<div class="lbody">${esc(l.body)}</div>${st&&!l.done?`<button class="btn sm p" data-d="${l.id}">${t('markDone')}</button>`:''}`;const d=b.querySelector('[data-d]');if(d)d.onclick=async()=>{await api('lessons/'+l.id+'/complete',{body:{}});course(id)}}});
+ if($('#qs'))$('#qs').onclick=async()=>{const a={};c.questions.forEach(q=>{const r=document.querySelector(`input[name=q${q.id}]:checked`);if(r)a[q.id]=+r.value});const r=await api('courses/'+id+'/quiz',{body:{answers:a}});
+  r.review.forEach((v,i)=>{const q=c.questions[i];document.querySelectorAll(`input[name=q${q.id}]`).forEach(x=>{const p=x.closest('.opt');p.classList.remove('ok','no');if(+x.value===v.correct)p.classList.add('ok');else if(x.checked)p.classList.add('no')});$('#ex'+q.id).textContent=v.explain||''});
+  $('#sc').innerHTML=`<p><b>${t('score')}: ${r.score} / ${r.total}</b></p>`};
+ if(own){$('#al').onclick=async()=>{try{await api(`courses/${id}/lessons`,{body:{title:$('#lt').value,video_url:$('#lv').value,body:$('#lbd').value}});course(id)}catch(e){$('#le').textContent=t('err')}};
+  $('#aq').onclick=async()=>{try{await api(`courses/${id}/questions`,{body:{q:$('#qq').value,options:$('#qo').value.split('\n'),correct:+$('#qc').value-1,explain:$('#qe').value}});course(id)}catch(e){$('#qe2').textContent=t('err')}}}}
+const teacherTools=c=>`<h2>${t('addLesson')}</h2><div class="card"><label>${t('lessonTitle')}</label><input id="lt"><label>${t('video')}</label><input id="lv"><label>${t('body')}</label><textarea id="lbd"></textarea><div class="err" id="le"></div><button class="btn p" id="al">${t('add')}</button></div>
+<h2>${t('addQ')}</h2><div class="card"><label>${t('question')}</label><input id="qq"><label>${t('opts')}</label><textarea id="qo"></textarea><label>${t('correct')}</label><input id="qc" type="number" min="1"><label>${t('explain')}</label><input id="qe"><div class="err" id="qe2"></div><button class="btn p" id="aq">${t('add')}</button></div>`;
+async function dash(){
+ if(!me){location.hash='#/';return}
+ const cs=await api('my'),tc=me.role==='teacher';
+ $('#app').innerHTML=`<h2 style="margin-top:6px">${esc(me.name)}</h2>${tc?`<div class="card"><h3 style="margin-top:0">${t('newCourse')}</h3><label>${t('title')}</label><input id="nt"><div class="row"><div style="flex:1;min-width:150px"><label>${t('subject')}</label><select id="ns">${['mathematics','physics','chemistry','biology','computer','languages','history','geography','other'].map(s=>`<option value="${s}">${t('sub')[s]}</option>`).join('')}</select></div><div style="flex:1;min-width:150px"><label>${t('level')}</label><select id="nl">${['beginner','intermediate','advanced'].map(s=>`<option value="${s}">${t('lv')[s]}</option>`).join('')}</select></div></div><label>${t('desc')}</label><input id="nd"><div class="err" id="ne"></div><button class="btn p" id="nc">${t('create')}</button></div>`:''}
+ <h2>${tc?t('myTeaching'):t('myLearning')}</h2><div class="grid">${cs.length?cs.map(cardH).join(''):`<div class="card">${t('empty')}</div>`}</div>`;
+ document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id);
+ if(tc)$('#nc').onclick=async()=>{try{const r=await api('courses',{body:{title:$('#nt').value,subject:$('#ns').value,level:$('#nl').value,description:$('#nd').value,lang:L}});location.hash='#/course/'+r.id}catch(e){$('#ne').textContent=t('err')}}}
+function labs(){
+ $('#app').innerHTML=`<h2 style="margin-top:6px">${t('proj')}</h2><p class="mut">${t('projS')}</p><div class="card two"><div><canvas id="cv" width="640" height="320"></canvas></div><div>
+ <label>${t('angle')}: <b id="av">45</b>°</label><input type="range" id="an" min="5" max="85" value="45"><label>${t('speed')}: <b id="sv">20</b> m/s</label><input type="range" id="sp" min="5" max="50" value="20"><label>${t('gravity')}</label><select id="gr"><option value="9.81">${t('earth')} 9.81 m/s²</option><option value="1.62">${t('moon')} 1.62 m/s²</option><option value="3.71">${t('mars')} 3.71 m/s²</option></select><button class="btn p" id="go" style="margin-top:8px">${t('launch')}</button>
+ <div class="stats"><div class="stat"><b id="r1">-</b><span class="mut">${t('range')}</span></div><div class="stat"><b id="r2">-</b><span class="mut">${t('height')}</span></div><div class="stat"><b id="r3">-</b><span class="mut">${t('time')}</span></div></div></div></div>
+ <h2>${t('elements')}</h2><p class="mut">${t('elementsS')}</p><div class="card two"><div class="pt">${ELS.map(e=>`<div class="el c-${e[4]}" data-n="${e[0]}"><small>${e[0]}</small><b>${e[1]}</b><small>${e[2].slice(0,5)}</small></div>`).join('')}</div><div id="ed"></div></div>`;
+ const sel=n=>{const e=ELS[n-1];document.querySelectorAll('.el').forEach(x=>x.classList.toggle('sel',+x.dataset.n===n));$('#ed').innerHTML=`<div class="thumb c-${e[4]}" style="height:110px;font-size:46px;align-items:center;justify-content:center">${e[1]}</div><h2 style="margin:12px 0 4px">${e[2]}</h2><p class="mut">${t('number')}: <b>${e[0]}</b><br>${t('mass')}: <b>${e[3]}</b><br>${t('cat')}: <b>${t('cats')[e[4]]}</b></p>`};
+ document.querySelectorAll('.el').forEach(x=>x.onclick=()=>sel(+x.dataset.n));sel(6);
+ const cv=$('#cv'),g=cv.getContext('2d');let raf;
+ const calc=()=>{const a=+$('#an').value*Math.PI/180,v=+$('#sp').value,G=+$('#gr').value;return{a,v,G,T:2*v*Math.sin(a)/G,R:v*v*Math.sin(2*a)/G,H:Math.pow(v*Math.sin(a),2)/(2*G)}};
+ const draw=(p,tt)=>{const W=cv.width,Hh=cv.height;g.clearRect(0,0,W,Hh);g.strokeStyle='#ffffff22';g.lineWidth=1;for(let x=0;x<W;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,Hh);g.stroke()}g.fillStyle='#2dd4a0';g.fillRect(0,Hh-14,W,14);
+  const sc=Math.min((W-40)/Math.max(p.R,1),(Hh-50)/Math.max(p.H,1),12);const X=x=>20+x*sc,Y=y=>Hh-14-y*sc;
+  g.strokeStyle='#ffb02088';g.setLineDash([5,5]);g.beginPath();for(let i=0;i<=80;i++){const s=p.T*i/80,x=p.v*Math.cos(p.a)*s,y=p.v*Math.sin(p.a)*s-.5*p.G*s*s;i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y))}g.stroke();g.setLineDash([]);
+  if(tt!=null){const x=p.v*Math.cos(p.a)*tt,y=p.v*Math.sin(p.a)*tt-.5*p.G*tt*tt;g.fillStyle='#fff';g.beginPath();g.arc(X(x),Y(Math.max(y,0)),8,0,7);g.fill()}};
+ const upd=()=>{$('#av').textContent=$('#an').value;$('#sv').textContent=$('#sp').value;const p=calc();draw(p);$('#r1').textContent=p.R.toFixed(1)+' m';$('#r2').textContent=p.H.toFixed(1)+' m';$('#r3').textContent=p.T.toFixed(2)+' s'};
+ ['an','sp','gr'].forEach(i=>$('#'+i).oninput=upd);upd();
+ $('#go').onclick=()=>{cancelAnimationFrame(raf);const p=calc();const t0=performance.now(),sp=Math.max(1,p.T/3);const f=n=>{const tt=Math.min(p.T,(n-t0)/1000*sp);draw(p,tt);if(tt<p.T)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}}
+function route(){shell();const h=location.hash||'#/';const m=h.match(/^#\/course\/(\d+)/);window.scrollTo(0,0);if(m)course(m[1]);else if(h==='#/labs')labs();else if(h==='#/dash')dash();else home()}
+addEventListener('hashchange',route);
+(async()=>{if(tok){try{me=await api('me')}catch(e){tok='';localStorage.tok=''}}route()})();
+</script></body></html>
