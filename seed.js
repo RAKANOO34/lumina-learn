@@ -1,5 +1,8 @@
 const crypto=require('crypto');
 module.exports=async db=>{
+  await base(db);await extra(db);
+};
+async function base(db){
   if((await db.q('SELECT 1 FROM courses LIMIT 1')).length)return;
   if(!(await db.q("INSERT INTO meta(k) VALUES('seed1') ON CONFLICT DO NOTHING RETURNING k")).length)return;
   const u=(await db.q("INSERT INTO users(name,email,pass,role) VALUES('Lumina Team','team@lumina.invalid',$1,'teacher') ON CONFLICT(email) DO UPDATE SET name=excluded.name RETURNING id",['x:'+crypto.randomBytes(8).toString('hex')]))[0].id;
@@ -23,4 +26,20 @@ module.exports=async db=>{
   [['A 3 kg object has a net force of 12 N. What is its acceleration?',['2 m/s2','4 m/s2','9 m/s2','36 m/s2'],1,'a = F / m = 12 / 3 = 4 m/s2.'],
    ['Which law explains why passengers lurch forward when a car brakes?',['First law','Second law','Third law','Law of gravity'],0,'Their bodies keep moving because of inertia, which is Newton\'s first law.'],
    ['Action and reaction forces act on...',['The same object','Different objects','Only moving objects','Only objects in space'],1,'They act on different objects, so they do not cancel.']]);
-};
+}
+
+async function extra(db){
+  if(!(await db.q("INSERT INTO meta(k) VALUES('seed2') ON CONFLICT DO NOTHING RETURNING k")).length)return;
+  await db.q("UPDATE lessons SET body=body||E'\\n\\nTry it: pick an element in the explorer below.\\n[lab:periodic]' WHERE title='Reading the periodic table' AND body NOT LIKE '%[lab:%'");
+  await db.q("UPDATE lessons SET body=body||E'\\n\\nTry it: gravity is also a force. Change the gravity and watch how the same launch behaves.\\n[lab:projectile]' WHERE title='Second law: F = ma' AND body NOT LIKE '%[lab:%'");
+  const t=(await db.q("SELECT id FROM users WHERE email='team@lumina.invalid'"))[0];if(!t)return;
+  if((await db.q("SELECT 1 FROM courses WHERE title='Acids, Bases and pH'")).length)return;
+  const id=(await db.q("INSERT INTO courses(title,subject,level,lang,description,teacher_id,published) VALUES('Acids, Bases and pH','chemistry','beginner','en','What makes a solution acidic or basic, how pH measures it, and how to read the scale.',$1,true) RETURNING id",[t.id]))[0].id;
+  const ls=[['What is pH?','pH is a number that tells you how acidic or basic a water solution is. The scale usually runs from 0 to 14. Below 7 is acidic, 7 is neutral (pure water at 25 C), and above 7 is basic.\n\nEach step of 1 on the pH scale is a factor of 10 in the amount of hydrogen ions. A solution at pH 3 has 10 times more hydrogen ions than one at pH 4.\n\nMove the slider and watch the numbers change.\n[lab:ph]'],
+   ['Acids and bases in daily life','Lemon juice and vinegar are acidic. Baking soda dissolved in water and household ammonia are basic. Pure water is neutral.\n\nStrong acids and strong bases can burn skin, so real experiments need adult supervision and safety gear. Use the simulator to explore safely.\n[lab:ph]']];
+  let i=0;for(const l of ls)await db.q('INSERT INTO lessons(course_id,title,body,position) VALUES($1,$2,$3,$4)',[id,l[0],l[1],i++]);
+  const qs=[['A solution has a pH of 3. It is...',['Acidic','Neutral','Basic','Impossible'],0,'Anything below 7 is acidic.'],
+   ['How much more hydrogen ion does pH 3 have than pH 4?',['The same','2 times','10 times','100 times'],2,'Each pH step is a factor of 10.'],
+   ['Pure water at 25 C has a pH of about...',['0','7','10','14'],1,'Pure water is neutral, at pH 7.']];
+  for(const x of qs)await db.q('INSERT INTO questions(course_id,q,options,correct,explain) VALUES($1,$2,$3,$4,$5)',[id,x[0],JSON.stringify(x[1]),x[2],x[3]]);
+}
