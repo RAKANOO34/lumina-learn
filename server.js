@@ -1,6 +1,6 @@
 const express=require('express'),crypto=require('crypto'),path=require('path'),fs=require('fs');
 const db=require('./db');
-const app=express();app.use(express.json({limit:'1mb'}));
+const app=express();app.use(express.json({limit:'1mb'}));app.use((q,r,n)=>ready.then(()=>n(),e=>{console.error(e);r.status(500).json({error:'server'})}));
 const hash=(pw,salt=crypto.randomBytes(16).toString('hex'))=>salt+':'+crypto.scryptSync(pw,salt,64).toString('hex');
 const check=(pw,h)=>{const [s,x]=String(h).split(':');if(!x||x.length!==128)return false;const y=crypto.scryptSync(pw,s,64).toString('hex');return crypto.timingSafeEqual(Buffer.from(x),Buffer.from(y))};
 const wrap=f=>(a,b,c)=>f(a,b,c).catch(e=>{console.error(e);b.status(500).json({error:'server'})});
@@ -104,5 +104,5 @@ app.post('/api/courses/:id/quiz',auth,need('student'),wrap(async(req,res)=>{
   res.json({score,total:qs.length,review});
 }));
 const ready=(async()=>{await db.init(()=>require('./seed')(db))})();
-module.exports={app,ready};
+module.exports=app;app.app=app;app.ready=ready;
 if(require.main===module){ready.then(()=>app.listen(process.env.PORT||3000,()=>console.log('up')))}
