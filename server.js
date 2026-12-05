@@ -84,13 +84,25 @@ app.get('/api/courses/:id',opt,wrap(async(req,res)=>{
   const ls=await db.q('SELECT l.id,l.title,l.video_url,l.body,l.position,coalesce(l.free,false) free,EXISTS(SELECT 1 FROM progress p WHERE p.lesson_id=l.id AND p.user_id=$1) done,(SELECT coalesce(v.watched_end,false) FROM lesson_views v WHERE v.lesson_id=l.id AND v.user_id=$1) watched FROM lessons l WHERE l.course_id=$2 ORDER BY l.position,l.id',[uid,id]);
   const fi=ls.findIndex(l=>l.free),fidx=fi>=0?fi:0;
   const tch=(await db.q('SELECT id,name,bio,subject,is_demo FROM teachers WHERE id=$1',[c.teacher||0]))[0]||null;
-  const qs=(await db.q('SELECT id,q,options FROM questions WHERE course_id=$1 ORDER BY id',[id])).map(x=>({id:x.id,q:x.q,options:JSON.parse(x.options)}));
+  const allQ=(await db.q('SELECT id,lesson_id,q,options FROM questions WHERE course_id=$1 ORDER BY id',[id])).map(x=>({id:x.id,lesson_id:x.lesson_id,q:x.q,options:JSON.parse(x.options)}));
+  const qs=allQ.filter(x=>!x.lesson_id);
+  const byLesson={};allQ.filter(x=>x.lesson_id).forEach(x=>{(byLesson[x.lesson_id]=byLesson[x.lesson_id]||[]).push({id:x.id,q:x.q,options:x.options})});
+  const checks={};
+  if(uid)(await db.q('SELECT lesson_id,max(score) score,max(total) total FROM lesson_checks WHERE user_id=$1 AND lesson_id IN (SELECT id FROM lessons WHERE course_id=$2) GROUP BY lesson_id',[uid,id])).forEach(b=>{checks[b.lesson_id]={best:b.score,total:b.total,passed:b.score===b.total}});
   const best=uid?(await db.q('SELECT max(score) s,max(total) t FROM attempts WHERE user_id=$1 AND course_id=$2',[uid,id]))[0]:null;
   const canSee=c.enrolled;
   const rq=uid?(await db.q('SELECT status FROM subs WHERE student_id=$1 AND course_id=$2 ORDER BY id DESC LIMIT 1',[uid,id]))[0]:null;
   const doneCount=ls.filter(l=>l.done).length;
   const completed=!!canSee&&ls.length>0&&doneCount===ls.length;
-  res.json({...c,completed,done_count:doneCount,teacher_info:tch,request:rq?rq.status:null,lessons_list:ls.map((l,i)=>canSee?{...l,free:l.free||i===fidx}:i===fidx?{...l,free:true}:{id:l.id,title:l.title,position:l.position,free:false,locked:true}),questions:qs.length&&canSee?qs:[],question_count:qs.length,best});
+  const lessonsList=(()=>{let blocked=false;return ls.map((l,i)=>{
+   const cq=byLesson[l.id]||[],ck=checks[l.id]||null;
+   const meta={check_count:cq.length,check_best:ck?ck.best:null,check_total:ck?ck.total:cq.length,check_passed:!!(ck&&ck.passed)};
+   if(!canSee)return i===fidx?{...l,free:true,...meta}:{id:l.id,title:l.title,position:l.position,free:false,locked:true,...meta};
+   const item={...l,free:l.free||i===fidx,...meta,check_locked:blocked};
+   if(cq.length&&!meta.check_passed)blocked=true;
+   return item;
+  });})();
+  res.json({...c,completed,done_count:doneCount,teacher_info:tch,request:rq?rq.status:null,lessons_list:lessonsList,questions:qs.length&&canSee?qs:[],question_count:qs.length,checks:canSee?byLesson:{},best});
 }));
 const enrolledIn=async(uid,lid)=>(await db.q('SELECT l.id,l.course_id FROM lessons l JOIN enrollments e ON e.course_id=l.course_id AND e.user_id=$1 WHERE l.id=$2',[uid,lid]))[0];
 app.get('/api/lessons/:id/qa',auth,wrap(async(req,res)=>{
@@ -159,9 +171,27 @@ app.post('/api/lessons/:id/view',auth,student,wrap(async(req,res)=>{
    WHERE l.id=$2 AND (e.user_id IS NOT NULL OR coalesce(l.free,false)
     OR l.id=(SELECT id FROM lessons WHERE course_id=l.course_id ORDER BY position,id LIMIT 1))`,[req.user.id,lid]))[0];
   if(!l)return res.status(403).json({error:'locked'});
+  const order=await db.q('SELECT id FROM lessons WHERE course_id=(SELECT course_id FROM lessons WHERE id=$1) ORDER BY position,id',[lid]);
+  const ix=order.findIndex(x=>x.id===lid);
+  const earlier=order.slice(0,Math.max(ix,0)).map(x=>x.id);
+  if(earlier.length){
+    const miss=(await db.q(`SELECT 1 FROM questions q WHERE q.lesson_id = ANY($1::int[]) AND NOT EXISTS(SELECT 1 FROM lesson_checks c WHERE c.user_id=$2 AND c.lesson_id=q.lesson_id AND c.score=c.total) LIMIT 1`,[earlier,req.user.id])).length;
+    if(miss)return res.status(403).json({error:'check'});
+  }
   const watched=!!(req.body&&req.body.watched);
   await db.q('INSERT INTO lesson_views(user_id,lesson_id,watched_end) VALUES($1,$2,$3) ON CONFLICT(user_id,lesson_id) DO UPDATE SET views=lesson_views.views+1,last_seen=now(),watched_end=lesson_views.watched_end OR $3',[req.user.id,lid,watched]);
   res.json({ok:true});
+}));
+app.post('/api/lessons/:id/check',auth,student,wrap(async(req,res)=>{
+  const lid=+req.params.id||0;
+  const l=(await db.q('SELECT l.id FROM lessons l LEFT JOIN enrollments e ON e.course_id=l.course_id AND e.user_id=$1 WHERE l.id=$2 AND (e.user_id IS NOT NULL OR coalesce(l.free,false))',[req.user.id,lid]))[0];
+  if(!l)return res.status(403).json({error:'forbidden'});
+  const qs=await db.q('SELECT id,correct,explain FROM questions WHERE lesson_id=$1 ORDER BY id',[lid]);
+  if(!qs.length)return res.status(400).json({error:'none'});
+  const a=(req.body||{}).answers||{};let score=0;
+  const review=qs.map(x=>{const ok=Number(a[x.id])===x.correct;if(ok)score++;return{id:x.id,ok,correct:x.correct,explain:x.explain}});
+  await db.q('INSERT INTO lesson_checks(user_id,lesson_id,score,total) VALUES($1,$2,$3,$4)',[req.user.id,lid,score,qs.length]);
+  res.json({score,total:qs.length,passed:score===qs.length,review});
 }));
 app.post('/api/courses/:id/quiz',auth,student,wrap(async(req,res)=>{
   const id=+req.params.id||0;
@@ -289,7 +319,7 @@ app.get('/api/admin/courses/:id',auth,admin,wrap(async(req,res)=>{
   const c=(await db.q('SELECT * FROM courses WHERE id=$1',[id]))[0];
   if(!c)return res.status(404).json({error:'none'});
   const lessons=await db.q('SELECT id,title,video_url,body,position FROM lessons WHERE course_id=$1 ORDER BY position,id',[id]);
-  const questions=await db.q('SELECT id,q,options,correct,explain FROM questions WHERE course_id=$1 ORDER BY id',[id]).then(rs=>rs.map(x=>({...x,options:JSON.parse(x.options)})));
+  const questions=await db.q('SELECT id,lesson_id,q,options,correct,explain FROM questions WHERE course_id=$1 ORDER BY id',[id]).then(rs=>rs.map(x=>({...x,options:JSON.parse(x.options)})));
   const learners=await db.q('SELECT u.name,u.email,e.created_at FROM enrollments e JOIN users u ON u.id=e.user_id WHERE e.course_id=$1 ORDER BY e.created_at DESC LIMIT 100',[id]);
   const stat=(await db.q(`SELECT
     (SELECT count(*) FROM enrollments e WHERE e.course_id=$1)::int learners,
@@ -318,7 +348,9 @@ app.post('/api/admin/courses/:id/questions',auth,admin,wrap(async(req,res)=>{
   const id=+req.params.id||0,b=req.body||{};
   const o=Array.isArray(b.options)?b.options.map(x=>String(x).trim()).filter(Boolean):[];
   if(!b.q||o.length<2||!(b.correct>=0&&b.correct<o.length))return res.status(400).json({error:'invalid'});
-  await db.q('INSERT INTO questions(course_id,q,options,correct,explain) VALUES($1,$2,$3,$4,$5)',[id,String(b.q).slice(0,600),JSON.stringify(o),+b.correct,String(b.explain||'').slice(0,600)]);
+  let lid=+b.lesson_id||0;
+  if(lid&&!(await db.q('SELECT 1 FROM lessons WHERE id=$1 AND course_id=$2',[lid,id])).length)lid=0;
+  await db.q('INSERT INTO questions(course_id,lesson_id,q,options,correct,explain) VALUES($1,$2,$3,$4,$5,$6)',[id,lid||null,String(b.q).slice(0,600),JSON.stringify(o),+b.correct,String(b.explain||'').slice(0,600)]);
   res.json({ok:true});
 }));
 app.post('/api/admin/questions/:id/delete',auth,admin,wrap(async(req,res)=>{await db.q('DELETE FROM questions WHERE id=$1',[+req.params.id||0]);res.json({ok:true})}));
