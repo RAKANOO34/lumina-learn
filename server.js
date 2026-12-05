@@ -113,8 +113,22 @@ app.get('/api/teachers/:id',opt,wrap(async(req,res)=>{
 }));
 app.get('/api/admin/teachers',auth,admin,wrap(async(req,res)=>{
   res.json(await db.q(`SELECT t.id,t.name,t.bio,t.subject,t.is_demo,t.position,
-   (SELECT count(*) FROM courses c WHERE c.teacher=t.id)::int courses
+   (SELECT count(*) FROM courses c WHERE c.teacher=t.id)::int courses,
+   (SELECT count(*) FROM lessons l JOIN courses c2 ON c2.id=l.course_id WHERE c2.teacher=t.id)::int lessons
    FROM teachers t ORDER BY t.subject,t.position,t.id`));
+}));
+app.get('/api/admin/teacher/:id',auth,admin,wrap(async(req,res)=>{
+  const id=+req.params.id||0;
+  const t=(await db.q('SELECT id,name,bio,subject,is_demo FROM teachers WHERE id=$1',[id]))[0];
+  if(!t)return res.status(404).json({error:'none'});
+  const courses=await db.q(`SELECT c.id,c.title,c.subject,c.stage,c.level,c.description,c.published,c.trial_video,c.position,
+   (SELECT count(*) FROM lessons l WHERE l.course_id=c.id)::int lessons,
+   (SELECT count(*) FROM questions q WHERE q.course_id=c.id)::int questions,
+   (SELECT count(*) FROM enrollments e WHERE e.course_id=c.id)::int learners
+   FROM courses c WHERE c.teacher=$1 ORDER BY c.position,c.id DESC`,[id]);
+  const lessons=await db.q(`SELECT l.id,l.course_id,l.title,l.video_url,l.body,l.free,l.position
+   FROM lessons l JOIN courses c ON c.id=l.course_id WHERE c.teacher=$1 ORDER BY l.position,l.id`,[id]);
+  res.json({teacher:t,courses,lessons});
 }));
 app.post('/api/admin/teachers',auth,admin,wrap(async(req,res)=>{
   const b=req.body||{},id=+b.id||0,name=String(b.name||'').trim(),sub=String(b.subject||'').trim();
