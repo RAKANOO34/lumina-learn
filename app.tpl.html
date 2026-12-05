@@ -63,9 +63,53 @@ h3.sub{font-size:12px;margin:16px 0 4px;color:var(--mut);text-transform:uppercas
 .lockbox{border:1px dashed var(--line);border-radius:14px;padding:14px;margin:8px 0;background:var(--card)}
 footer{text-align:center;color:var(--mut);padding:30px 16px;font-size:14px}
 #lang,#th,#alang{width:auto;margin:0}#alang{max-width:130px}
+/* ---- phone-first shell ---- */
+html{background:#e6e8f2}
+body.dark,html:has(body.dark){background:#05060d}
+header,main,footer{max-width:430px;margin-inline:auto;width:100%}
+main{padding:14px 14px 100px}
+footer{padding:20px 14px 96px}
+#md{max-width:none}
+#nav{display:none}
+@media(min-width:520px){header,main,footer{border-inline:1px solid var(--line);background:var(--bg)}header{background:color-mix(in srgb,var(--bg) 85%,transparent)}}
+.tabbar{position:fixed;bottom:0;left:0;right:0;margin-inline:auto;max-width:430px;display:flex;justify-content:space-around;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px 8px;z-index:30}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;border-radius:12px;color:var(--mut);font-size:11px;font-weight:700}
+.tabbar a.on{color:var(--p)}
+.tabbar a svg{width:22px;height:22px}
+@media all{
+ .grid{grid-template-columns:1fr}
+ .hero{padding:24px 18px;border-radius:22px}
+ .hero h1{font-size:25px}.hero p{font-size:15px;margin-bottom:18px}
+ .tracks{grid-template-columns:1fr}
+ .trackcard{flex-direction:row;justify-content:flex-start;text-align:start;gap:12px;padding:16px}
+ .trackcard b{font-size:16px}
+ .subgrid{grid-template-columns:repeat(2,1fr);gap:12px}
+ h2{font-size:20px;margin:20px 0 8px}
+ .bar{padding:8px 12px;gap:6px;flex-wrap:nowrap}
+ .logo{font-size:17px}.logo i{width:26px;height:26px}
+ .bar .btn,.bar select{font-size:12px;padding:6px 9px}
+ #alang{max-width:88px}
+ .trow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ .trow>div{flex:1 1 auto}
+ .trow>div:first-child{flex:1 1 100%}
+ .trow.th{display:none}
+ .trow select{max-width:150px}
+ .admhead{margin:-14px -14px 14px}
+ .admhead .bar{flex-wrap:wrap;padding:8px 10px;gap:6px}
+ .admhead nav{order:3;flex:1 1 100%}
+ .admhead .logo{font-size:15px}
+ #auth{display:flex;gap:4px;flex:none}
+ .bar{gap:4px}
+ .admhead nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+ .admhead nav a{white-space:nowrap}
+ .card{padding:15px;border-radius:18px}
+ .cert{padding:24px 16px}
+ .stats .stat{min-width:80px}
+ .trow [data-l]::before{content:attr(data-l);display:block;font-size:10px;font-weight:800;color:var(--mut);letter-spacing:.3px;margin-bottom:2px}
+}
 </style></head><body>
 <header id="hdr"><div class="bar"><a class="logo" href="#/"><i></i><span id="brand"></span></a><nav id="nav"></nav><select id="lang" class="btn"></select><button class="btn sm" id="th" aria-label="theme">◐</button><span id="auth"></span></div></header>
-<main id="app"></main><footer id="foot"></footer><div id="md"></div>
+<main id="app"></main><nav id="tabbar" class="tabbar"></nav><footer id="foot"></footer><div id="md"></div>
 <script>/*I18N*/</script>
 <script>/*ADM*/</script>
 <script>
@@ -128,6 +172,269 @@ function shell(){document.documentElement.lang=L;document.documentElement.dir=t(
  $('#foot').innerHTML=`<div>${esc(t('brand')+' · '+t('footer'))}</div><div dir="ltr" style="unicode-bidi:isolate">© ${y} RAKANOO. All rights reserved.</div><div dir="rtl" style="unicode-bidi:isolate">جميع الحقوق محفوظة © ${y} RAKANOO</div>`;
  const h=location.hash||'#/';$('#nav').innerHTML=`<a href="#/" class="${h==='#/'?'on':''}">${t('courses')}</a>${me?`<a href="#/dash" class="${h==='#/dash'?'on':''}">${t('dash')}</a> <a href="#/msgs" class="${h==='#/msgs'?'on':''}">${x('msgs')}</a>`:''}`;
  $('#auth').innerHTML=me?`<button class="btn sm" id="lo">${t('logout')}</button>`:`<button class="btn sm" id="li">${t('login')}</button> <button class="btn p sm" id="su">${t('signup')}</button>`;
+ const ICH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>';
+ const ICU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>';
+ const ICC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.4-4.7A8 8 0 1 1 21 12z"/></svg>';
+ const tb=[['#/',t('courses'),ICH]];if(me)tb.push(['#/dash',t('dash'),ICU],['#/msgs',x('msgs'),ICC]);else tb.push(['#login',t('login'),ICU]);
+ $('#tabbar').innerHTML=tb.map(([hh,ll,ii])=>`<a href="${hh}" class="${h===hh?'on':''}"${hh==='#login'?' data-login="1"':''}>${ii}<span>${ll}</span></a>`).join('');
+ const lg=$('#tabbar [data-login]');if(lg)lg.onclick=e=>{e.preventDefault();authBox('login')};
+ if(me)$('#lo').onclick=async()=>{try{await api('logout',{body:{}})}catch(e){}tok='';localStorage.tok='';me=null;location.hash='#/';shell();route()};else{$('#li').onclick=()=>authBox('login');$('#su').onclick=()=>authBox('signup')}}
+function authBox(m){const s=m==='signup';$('#md').innerHTML=`<div class="modal" id="mm"><div class="card"><h2 style="margin-top:0">${t(m)}</h2>${s?`<label>${t('name_')}</label><input id="an">`:''}<label>${t('email')}</label><input id="ae" type="email"><label>${t('password')}</label><input id="ap" type="password"><div class="err" id="ar_e"></div><button class="btn p" id="ag" style="width:100%">${t(m)}</button></div></div>`;
+ $('#mm').onclick=e=>{if(e.target.id==='mm')$('#md').innerHTML=''};
+ $('#ag').onclick=async()=>{try{const r=await api(s?'register':'login',{body:{name:s&&$('#an').value,email:$('#ae').value,password:$('#ap').value}});tok=r.token;localStorage.tok=tok;me=r.user;$('#md').innerHTML='';shell();route()}catch(e){$('#ar_e').textContent=e.code==='bad'?t('bad'):e.code==='exists'?t('exists'):t('err')}}}
+const atoms=`<svg class="atoms" width="300" height="300" viewBox="0 0 300 300" fill="none" stroke="#fff" stroke-width="3"><ellipse cx="150" cy="150" rx="130" ry="46"/><ellipse cx="150" cy="150" rx="130" ry="46" transform="rotate(60 150 150)"/><ellipse cx="150" cy="150" rx="130" ry="46" transform="rotate(120 150 150)"/><circle cx="150" cy="150" r="16" fill="#fff"/></svg>`;
+let F={q:'',subject:'',stage:''};
+const empCard=(ti,h,a='')=>`<div class="card emp"><b dir="auto">${esc(ti)}</b><p class="mut" dir="auto">${esc(h)}</p>${a}</div>`;
+const cardH=c=>`<div class="card cc" data-id="${c.id}"><div class="thumb s-${esc(c.subject)}">${esc(subjName(c.subject))}</div><h3 dir="auto">${esc(c.title)}</h3><p dir="auto">${esc(c.description)}</p><div class="row"><span class="tag">${esc((t('stage')||{})[c.stage]||'')}</span><span class="tag">${esc((t('lv')||{})[c.level]||c.level)}</span>${c.trial_video?`<span class="tag d">${t('trialVideoFree')}</span>`:''}</div><span class="mut">${c.teacher_name?esc(c.teacher_name)+' · ':''}${c.lessons} ${t(c.lessons===1?'lesson1':'lessons')}${c.enrolled?` · ${c.done}/${c.lessons} ${t('done')}`:''}</span></div>`;
+async function home(){
+ $('#app').innerHTML=`<div class="hero">${atoms}<h1 dir="auto">${esc(L==='ar'?(SET.hero_t_ar||t('heroT')):(SET.hero_t_en||t('heroT')))}</h1><p dir="auto">${esc(L==='ar'?(SET.hero_s_ar||t('heroS')):(SET.hero_s_en||t('heroS')))}</p><div class="row"><a class="btn w" href="#subj" id="b1">${t('browse')}</a></div></div>
+ <h2 id="subj">${x('tracksH')}</h2>
+ ${trackCards()}
+ <h2>${x('coursesH')}</h2>
+ <div class="row"><input id="sq" placeholder="${esc(t('search'))}" value="${esc(F.q)}" style="flex:2;min-width:200px"><select id="sg" style="flex:1;min-width:150px"><option value="">${t('allStages')}</option>${STAGES.map(s=>`<option value="${s}" ${F.stage===s?'selected':''}>${t('stage')[s]}</option>`).join('')}</select></div>
+ <div id="list" class="grid" style="margin-top:14px"></div>`;
+ $('#b1').onclick=e=>{e.preventDefault();$('#subj').scrollIntoView({behavior:'smooth'})};
+ let tm;const load=async()=>{const p=new URLSearchParams(F).toString();const xs=await api('courses?'+p);const flt=!!(F.q||F.stage);$('#list').innerHTML=xs.length?xs.map(cardH).join(''):(flt?empCard(x('noResultsT'),x('noResultsH'),`<button class="btn sm" id="clr">${x('clearF')}</button>`):empCard(x('emptyCoursesT'),x('emptyCoursesH')));const clr=$('#clr');if(clr)clr.onclick=()=>{F.q='';F.stage='';$('#sq').value='';$('#sg').value='';load()};document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id)};
+ $('#sq').oninput=e=>{F.q=e.target.value;clearTimeout(tm);tm=setTimeout(load,250)};$('#sg').onchange=e=>{F.stage=e.target.value;load()};load()}
+async function subject(slug){
+ const ts=await api('teachers?subject='+encodeURIComponent(slug)).catch(()=>[]);
+ $('#app').innerHTML=`<a href="#/" class="mut">← ${t('back')}</a><h1 style="margin:10px 0 2px" dir="auto">${esc(subjName(slug))}</h1><p class="mut">${x('teachersH')}</p><div class="grid" style="margin-top:12px">${ts.length?ts.map(tcardH).join(''):empCard(x('noTeachers'),x('noTeachersH'))}</div>`;
+ document.querySelectorAll('[data-tid]').forEach(e=>e.onclick=()=>location.hash='#/teacher/'+e.dataset.tid);
+}
+async function teacher(id){
+ const d=await api('teachers/'+id).catch(()=>null);
+ if(!d){$('#app').innerHTML=`<div class="card mut">${t('none')}</div>`;return}
+ const tc=d.teacher;
+ $('#app').innerHTML=`<a href="#/subject/${esc(tc.subject)}" class="mut">← ${esc(subjName(tc.subject))}</a>
+ <div class="card" style="margin-top:10px"><div class="row" style="gap:14px"><div class="av s-${esc(tc.subject)}" style="width:64px;height:64px;font-size:22px">${esc(initials(tc.name))}</div><div><h1 style="margin:0;font-size:25px" dir="auto">${esc(tc.name)}</h1><div class="mut">${esc(subjName(tc.subject))}</div></div></div><p dir="auto" style="margin:12px 0 0">${esc(tc.bio||'')}</p></div>
+ <h2>${x('coursesH')}</h2><div class="grid">${d.courses.length?d.courses.map(cardH).join(''):empCard(x('noTeacherCoursesT'),x('noTeacherCoursesH'))}</div>`;
+ document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id);
+}
+async function subscribePage(id){
+ const c=await api('courses/'+id).catch(()=>null);
+ if(!c){$('#app').innerHTML=`<div class="card mut">${t('none')}</div>`;return}
+ if(!me){$('#app').innerHTML=`<a href="#/course/${id}" class="mut">← ${t('back')}</a><div class="card" style="margin-top:10px"><h2 style="margin-top:0">${x('subTitle')}</h2><p class="mut">${esc(c.title)}</p><button class="btn p" id="sg2">${t('signup')}</button></div>`;$('#sg2').onclick=()=>authBox('signup');return}
+ if(c.enrolled){$('#app').innerHTML=`<a href="#/course/${id}" class="mut">← ${t('back')}</a><div class="card" style="margin-top:10px;border-color:var(--ok)"><h2 style="margin-top:0;color:var(--ok)">✓ ${x('subscribedNow')}</h2><p class="mut" style="margin:6px 0 12px">${x('subscribedHint')}</p><a class="btn p" href="#/course/${id}">${x('goCourse')}</a></div>`;return}
+ if(c.request==='pending'){$('#app').innerHTML=`<a href="#/course/${id}" class="mut">← ${t('back')}</a><div class="card" style="margin-top:10px"><h2 style="margin-top:0">${x('subTitle')}</h2><span class="tag d">${t('reqPending')}</span><p class="mut" style="margin:8px 0 0">${t('priceNote')}</p></div>`;return}
+ $('#app').innerHTML=`<a href="#/course/${id}" class="mut">← ${t('back')}</a><div class="card" style="margin-top:10px"><h2 style="margin-top:0">${x('subTitle')}</h2><p class="mut" dir="auto">${esc(c.title)}${c.teacher_name?' · '+esc(c.teacher_name):''}</p>
+ <div class="row"><div style="flex:1;min-width:120px"><label>${x('age')}</label><input id="sa" type="number" min="10" max="30" inputmode="numeric"></div><div style="flex:1;min-width:160px"><label>${t('schoolYear')}</label><select id="ss">${STAGES.map(st=>`<option value="${st}" ${c.stage===st?'selected':''}>${t('stage')[st]}</option>`).join('')}</select></div></div>
+ <div class="row"><div style="flex:1;min-width:160px"><label>${t('school')}</label><input id="sc"></div><div style="flex:1;min-width:160px"><label>${t('phone')}</label><input id="sp" type="tel" dir="ltr"></div></div>
+ <label>${x('nid')} <span class="mut">(${x('optional')})</span></label><input id="sn" inputmode="numeric" dir="ltr" autocomplete="off"><div class="mut" style="margin-top:2px">${x('nidHint')}</div>
+ <label style="display:block;margin-top:8px">${t('note')}</label><input id="snote">
+ <div class="mut" style="margin-top:10px">${t('waHint')} <b dir="ltr">${esc(SET.wa_number||'')}</b></div><div class="err" id="se"></div><button class="btn p" id="send">${t('waBtn')}</button><div class="mut" id="sok"></div></div>`;
+ $('#send').onclick=async()=>{try{await api('subscribe',{body:{course_id:c.id,age:$('#sa').value,stage:$('#ss').value,school:$('#sc').value,phone:$('#sp').value,national_id:$('#sn').value,note:$('#snote').value}});$('#sok').textContent=t('reqSent');$('#se').textContent=''}catch(e){$('#se').textContent=e.code==='exists'?t('reqExists'):t('err');return}openWa(waUrl(c))};
+}
+function ytEmbed(u){const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);return m?`<div class="ytw"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=1" allow="accelerometer;autoplay;encrypted-media;gyroscope;picture-in-picture;fullscreen" allowfullscreen loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"></iframe><div class="yts" aria-hidden="true"></div></div>`:`<p><a class="tag" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></p>`}
+function lessonHtml(body){return String(body).split('\n').filter(l=>!/^\[lab:[a-z]+\]$/i.test(l.trim())).map(l=>l.trim()?`<p>${esc(l)}</p>`:'').join('')}
+const subBox=c=>{
+ if(c.request==='pending')return `<h2>${t('price')}</h2><div class="card"><span class="tag d">${t('reqPending')}</span><p class="mut" style="margin:8px 0 0">${t('priceNote')}</p></div>`;
+ return `<h2>${t('price')}</h2><div class="card"><div class="row" style="justify-content:space-between"><b>${t('price')}</b><span class="tag">${t('priceVal')}</span></div><p class="mut" style="margin:8px 0 12px">${t('priceNote')}</p><div class="row"><div style="flex:1;min-width:150px"><label>${t('school')}</label><input id="rsc"></div><div style="flex:1;min-width:150px"><label>${t('phone')}</label><input id="rp" type="tel"></div></div><label>${t('note')}</label><input id="rn"><div class="mut" style="margin-top:6px">${t('waHint')} <b dir="ltr">${esc(SET.wa_number||'')}</b></div><div class="err" id="re"></div><button class="btn p" id="rq">${t('waBtn')}</button><div class="mut" id="rok" style="margin-top:8px"></div></div>`;
+};
+async function course(id){
+ const c=await api('courses/'+id).catch(()=>null);if(!c){$('#app').innerHTML=`<div class="card">${t('none')}</div>`;return}
+ const st=me&&me.role==='student';
+ $('#app').innerHTML=`<a href="#/" class="mut">← ${t('back')}</a><div class="card" style="margin-top:10px"><div class="thumb s-${esc(c.subject)}">${esc(subjName(c.subject))}</div><h1 style="margin:12px 0 4px" dir="auto">${esc(c.title)}</h1><p class="mut" dir="auto">${esc(c.description)}</p><div class="row"><span class="tag">${esc((t('stage')||{})[c.stage]||'')}</span><span class="tag">${esc((t('lv')||{})[c.level]||c.level)}</span><span class="mut">${c.lessons} ${t(c.lessons===1?'lesson1':'lessons')} · ${c.learners} ${t(c.learners===1?'learner1':'learners')}</span></div><div class="row" style="margin-top:12px">${!me?`<button class="btn p" id="en2">${t('signup')}</button>`:''}</div></div>
+ ${c.enrolled?`<div class="card" style="margin-top:12px;border-color:var(--ok)"><b style="color:var(--ok)">✓ ${x('subscribedNow')}</b><div class="mut" style="margin-top:4px">${x('subscribedHint')}</div></div>`:''}
+ ${c.completed?`<div class="card" style="margin-top:12px;border-color:var(--p)"><b>🎓 ${x('certH')}</b><div class="mut" style="margin:4px 0 10px">${x('certHint')}</div><a class="btn p" href="#/cert/${c.id}">${x('certBtn')}</a></div>`:''}
+ ${c.trial_video?`<h2>${t('trialVideoFree')} <span class="badgefree">${x('freeVideo')}</span></h2><div class="card">${ytEmbed(c.trial_video)}</div>`:''}
+ ${st&&!c.enrolled&&c.request!=='pending'?`<div class="card" style="margin-top:12px"><b>${t('price')}</b><p class="mut" style="margin:6px 0 10px">${t('priceNote')}</p><a class="btn p" href="#/subscribe/${c.id}">${x('subCta')}</a></div>`:''}
+ <h2>${t('lessonsH')}</h2><div id="ls">${c.lessons_list.length?c.lessons_list.map((l,i)=>`<div class="les ${l.done?'dn':''}" data-i="${i}"><span class="n">${l.done?'✓':i+1}</span><b dir="auto">${esc(l.title)}</b><span style="margin-inline-start:auto">${l.free?`<span class="badgefree">${x('freeVideo')}</span>`:l.locked?'🔒':''}</span></div><div class="lb" id="lb${i}" hidden></div>`).join(''):empCard(x('noLessonsT'),x('noLessonsH'))}</div>
+ ${c.questions.length?`<h2>${t('quiz')}</h2><div class="card" id="qz">${c.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<label class="opt"><input type="radio" name="q${q.id}" value="${j}" style="width:auto;margin-inline-end:8px">${esc(o)}</label>`).join('')}<div class="mut" id="ex${q.id}"></div></div>`).join('')}<div id="sc"></div>${st?`<button class="btn p" id="qs">${t('submit')}</button>`:''}</div>`:''}`;
+ if($('#en2'))$('#en2').onclick=()=>authBox('signup');
+ if($('#rq'))$('#rq').onclick=async()=>{try{await api('subscribe',{body:{course_id:c.id,school:$('#rsc').value,phone:$('#rp').value,note:$('#rn').value}});$('#rok').textContent=t('reqSent');$('#re').textContent=''}catch(e){$('#re').textContent=e.code==='exists'?t('reqExists'):t('err')}openWa(waUrl(c))};
+ document.querySelectorAll('.les').forEach(e=>e.onclick=()=>{const l=c.lessons_list[+e.dataset.i],b=$('#lb'+e.dataset.i);if(l.locked){b.hidden=false;b.innerHTML=`<div class="lockbox"><b>${x('lockedMsg')}</b><p class="mut" style="margin:6px 0 10px">${x('lockedHint')}</p><a class="btn p" href="#/subscribe/${c.id}">${x('subCta')}</a></div>`;return}
+  b.hidden=!b.hidden;if(!b.hidden){if(st)api('lessons/'+l.id+'/view',{body:{}}).catch(()=>{});b.innerHTML=`${l.video_url?ytEmbed(l.video_url):''}<div class="lbody">${lessonHtml(l.body)}</div>${st&&!l.done?`<button class="btn sm p" data-d="${l.id}">${t('markDone')}</button>`:''}${st?`<div class="qabox"><b>${x('qaH')}</b><div class="qalist"></div><label style="margin-top:8px">${x('qaAsk')}</label><textarea class="qat" rows="2"></textarea><div class="err"></div><button class="btn sm p" data-qask="${l.id}">${x('qaSend')}</button></div>`:''}`;
+  const d=b.querySelector('[data-d]');if(d)d.onclick=async()=>{await api('lessons/'+l.id+'/complete',{body:{}});course(id)};
+  const qk=b.querySelector('[data-qask]');if(qk){loadQA(b,l.id);qk.onclick=async()=>{try{await api('lessons/'+l.id+'/ask',{body:{body:b.querySelector('.qat').value}});b.querySelector('.qat').value='';loadQA(b,l.id)}catch(e){b.querySelector('.err').textContent=t('err')}}}
+ }});
+ if($('#qs'))$('#qs').onclick=async()=>{const a={};c.questions.forEach(q=>{const r=document.querySelector(`input[name=q${q.id}]:checked`);if(r)a[q.id]=+r.value});const r=await api('courses/'+id+'/quiz',{body:{answers:a}});
+  r.review.forEach((v,i)=>{const q=c.questions[i];document.querySelectorAll(`input[name=q${q.id}]`).forEach(x=>{const p=x.closest('.opt');p.classList.remove('ok','no');if(+x.value===v.correct)p.classList.add('ok');else if(x.checked)p.classList.add('no')});$('#ex'+q.id).textContent=v.explain||''});
+  $('#sc').innerHTML=`<p><b>${t('score')}: ${r.score} / ${r.total}</b></p>`};
+}
+function ago(d){const diff=(new Date(d).getTime()-Date.now())/1000,r=new Intl.RelativeTimeFormat(L,{numeric:'auto'}),a=Math.abs(diff);
+ if(a<3600)return r.format(Math.round(diff/60),'minute');
+ if(a<86400)return r.format(Math.round(diff/3600),'hour');
+ if(a<2592000)return r.format(Math.round(diff/86400),'day');
+ return new Date(d).toLocaleDateString(L==='ar'?'ar-EG':L,{day:'numeric',month:'short'})}
+<meta name="description" content="Secondary school courses by subject and school year, with a free trial lesson.">
+<style>
+:root{--bg:#f5f6fb;--card:#fff;--ink:#14162b;--mut:#5d6180;--line:#e3e5f1;--p:#5b4bff;--p2:#8b5cf6;--a:#ffb020;--ok:#12a36b;--bad:#e5484d;--sh:0 8px 30px #2a1f8c14}
+body.dark{--bg:#0d0f1e;--card:#171a30;--ink:#eef0ff;--mut:#9aa0c8;--line:#2a2e4d;--sh:0 8px 30px #00000066}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;transition:background .2s}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:19px;display:flex;align-items:center;gap:8px;margin-inline-end:auto}.logo i{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--p2) 60%,var(--a));display:inline-block;box-shadow:0 0 18px #8b5cf688}
+nav{display:flex;gap:4px}nav a{padding:6px 10px;border-radius:10px;color:var(--mut);font-weight:600;font-size:14px}nav a.on,nav a:hover{background:var(--card);color:var(--ink)}
+.btn{border:0;border-radius:12px;padding:9px 16px;font-weight:700;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.p{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:0;box-shadow:0 6px 18px #5b4bff44}.btn.sm{padding:6px 11px;font-size:13px}
+.btn.d{background:#e5484d1a;color:var(--bad);border-color:#e5484d33}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+.hero{border-radius:26px;padding:44px 28px;color:#fff;background:radial-gradient(circle at 85% 10%,#ffb02055,transparent 40%),linear-gradient(135deg,#2d1fb5,#6d3df0 55%,#b455f5);position:relative;overflow:hidden;box-shadow:var(--sh)}
+.hero h1{font-size:clamp(26px,5vw,44px);line-height:1.15;margin:0 0 12px;max-width:660px}.hero p{max-width:560px;opacity:.9;font-size:17px;margin:0 0 22px}
+.hero .btn{border:0}.hero .btn.w{background:#fff;color:#2d1fb5}
+.atoms{position:absolute;inset-inline-end:-30px;top:-20px;opacity:.22}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 14px}.chip{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;color:var(--mut);cursor:pointer}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,textarea,select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin:4px 0}
+textarea{min-height:90px}label{font-size:13px;font-weight:700;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--sh)}.cert{max-width:700px;margin:14px auto;border:2px solid var(--p);border-radius:20px;padding:36px 26px;text-align:center;background:var(--card)}.cert h1{font-size:30px;margin:8px 0}.qabox{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.qitem{border-top:1px solid var(--line);padding:8px 0}.qitem:first-child{border-top:0}.qans{margin-top:6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--p) 8%,transparent)}.bub{max-width:80%;padding:9px 13px;border-radius:14px;margin:8px 0}.bub.s{background:color-mix(in srgb,var(--p) 12%,transparent);margin-inline-start:auto}.bub.a{background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid var(--line)}@media print{header,.noprint{display:none!important}body{background:#fff}.cert{border:2px solid #333;box-shadow:none;page-break-inside:avoid}}.ytw{position:relative;margin:8px 0}.ytw iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin:0;display:block}.yts{position:absolute;inset-inline:0;top:0;height:60px;cursor:default}.emp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:34px 20px}.emp b{font-size:17px}.emp p{margin:0;max-width:430px}
+.cc{display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .15s}.cc:hover{transform:translateY(-3px)}
+.cc h3{margin:0;font-size:17px}
+.thumb{height:76px;border-radius:14px;display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:800;font-size:13px;letter-spacing:.3px}
+.s-physics{background:linear-gradient(135deg,#6366f1,#a855f7)}.s-chemistry{background:linear-gradient(135deg,#10b981,#0ea5e9)}.s-biology{background:linear-gradient(135deg,#84cc16,#10b981)}.s-mathematics{background:linear-gradient(135deg,#f59e0b,#ef4444)}.s-arabic{background:linear-gradient(135deg,#0d9488,#0ea5e9)}.s-english{background:linear-gradient(135deg,#2563eb,#6366f1)}.s-french{background:linear-gradient(135deg,#ec4899,#f97316)}.s-geology{background:linear-gradient(135deg,#a16207,#d97706)}.s-history{background:linear-gradient(135deg,#a16207,#92400e)}.s-geography{background:linear-gradient(135deg,#0d9488,#2563eb)}.s-philosophy{background:linear-gradient(135deg,#7c3aed,#4c1d95)}.s-psychology{background:linear-gradient(135deg,#db2777,#7c3aed)}.s-computer{background:linear-gradient(135deg,#0ea5e9,#6366f1)}
+.s-default{background:linear-gradient(135deg,#64748b,#334155)}
+.mut{color:var(--mut);font-size:13px}.cc p{margin:0;color:var(--mut);font-size:14px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#5b4bff1f;color:var(--p)}.tag.d{background:#ffb02033;color:#b86e00}.tag.ok{background:#12a36b1f;color:var(--ok)}.tag.no{background:#e5484d1f;color:var(--bad)}
+.prog{height:7px;border-radius:9px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--a))}
+h2{font-size:23px;margin:26px 0 10px}
+.les{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin:8px 0;cursor:pointer;background:var(--card)}.les .n{width:28px;height:28px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}.les.dn .n{background:var(--ok);color:#fff}
+.lbody{padding:6px 4px 14px;font-size:16px}.lbody p{margin:0 0 10px}
+.q{margin:14px 0}.opt{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:6px 0;cursor:pointer}.opt.ok{border-color:var(--ok);background:#12a36b1a}.opt.no{border-color:var(--bad);background:#e5484d1a}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}.modal .card{width:100%;max-width:400px}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.stat{flex:1;min-width:100px;background:var(--bg);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:20px}
+.rq{border-top:1px solid var(--line);padding:12px 0}.rq:first-child{border-top:0}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin:8px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:var(--sh);margin-top:10px}.kpi .stat b{font-size:23px}
+.trow.sj{grid-template-columns:2.2fr 1fr 1fr .55fr}
+.trow{display:grid;grid-template-columns:1.7fr .6fr .6fr .6fr 1fr;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);font-size:14px}
+.trow:first-child{border-top:0}.trow.th{font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.4px;text-transform:uppercase}
+.trow[data-cedit]{cursor:pointer;border-radius:10px}.trow[data-topen]{cursor:pointer;border-radius:10px}.trow[data-topen]:hover{background:color-mix(in srgb,var(--p) 7%,transparent)}.lrow{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0}.lrow:first-child{border-top:0}.ledit{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);width:100%}.addv{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.trow[data-cedit]:hover{background:color-mix(in srgb,var(--p) 7%,transparent)}
+h3.sub{font-size:12px;margin:16px 0 4px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.admhead{margin:-18px -16px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+.subgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:12px}
+.subcard{aspect-ratio:1/1;border-radius:20px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:var(--sh);transition:transform .15s;overflow:hidden}
+.subcard:hover{transform:translateY(-3px)}
+.tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:14px}
+.trackcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:26px 12px;border-radius:20px;background:#fff;box-shadow:var(--sh);border:2px solid transparent;font-size:17px;transition:transform .15s,border-color .15s;text-align:center}
+.trackcard:hover{transform:translateY(-3px);border-color:var(--p,#4f46e5)}
+.trackcard .ico{color:var(--p,#4f46e5)}.trackcard.soon .ico{color:#b9bdc6}
+.trackcard.soon{background:#f1f2f5;color:#9aa0aa;box-shadow:none}
+.trackcard.soon:hover{transform:none;border-color:transparent}
+.trackcard b{font-weight:800}.subcard b{font-size:15px;line-height:1.3;font-weight:800}
+.tcard{display:flex;gap:12px;align-items:center;cursor:pointer}
+.av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;flex:none}
+.badgefree{background:var(--ok);color:#fff;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:800}
+.lockbox{border:1px dashed var(--line);border-radius:14px;padding:14px;margin:8px 0;background:var(--card)}
+footer{text-align:center;color:var(--mut);padding:30px 16px;font-size:14px}
+#lang,#th,#alang{width:auto;margin:0}#alang{max-width:130px}
+/* ---- phone-first shell ---- */
+html{background:#e6e8f2}
+body.dark,html:has(body.dark){background:#05060d}
+header,main,footer{max-width:430px;margin-inline:auto;width:100%}
+main{padding:14px 14px 100px}
+footer{padding:20px 14px 96px}
+#md{max-width:none}
+#nav{display:none}
+@media(min-width:520px){header,main,footer{border-inline:1px solid var(--line);background:var(--bg)}header{background:color-mix(in srgb,var(--bg) 85%,transparent)}}
+.tabbar{position:fixed;bottom:0;left:0;right:0;margin-inline:auto;max-width:430px;display:flex;justify-content:space-around;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px 8px;z-index:30}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;border-radius:12px;color:var(--mut);font-size:11px;font-weight:700}
+.tabbar a.on{color:var(--p)}
+.tabbar a svg{width:22px;height:22px}
+@media all{
+ .grid{grid-template-columns:1fr}
+ .hero{padding:24px 18px;border-radius:22px}
+ .hero h1{font-size:25px}.hero p{font-size:15px;margin-bottom:18px}
+ .tracks{grid-template-columns:1fr}
+ .trackcard{flex-direction:row;justify-content:flex-start;text-align:start;gap:12px;padding:16px}
+ .trackcard b{font-size:16px}
+ .subgrid{grid-template-columns:repeat(2,1fr);gap:12px}
+ h2{font-size:20px;margin:20px 0 8px}
+ .bar{padding:8px 12px;gap:6px;flex-wrap:nowrap}
+ .logo{font-size:17px}.logo i{width:26px;height:26px}
+ .bar .btn,.bar select{font-size:12px;padding:6px 9px}
+ #alang{max-width:88px}
+ .trow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ .trow>div{flex:1 1 auto}
+ .trow>div:first-child{flex:1 1 100%}
+ .trow.th{display:none}
+ .trow select{max-width:150px}
+ .admhead{margin:-14px -14px 14px}
+ .admhead .bar{flex-wrap:wrap;padding:8px 10px;gap:6px}
+ .admhead nav{order:3;flex:1 1 100%}
+ .admhead .logo{font-size:15px}
+ #auth{display:flex;gap:4px;flex:none}
+ .bar{gap:4px}
+ .admhead nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+ .admhead nav a{white-space:nowrap}
+ .card{padding:15px;border-radius:18px}
+ .cert{padding:24px 16px}
+ .stats .stat{min-width:80px}
+ .trow [data-l]::before{content:attr(data-l);display:block;font-size:10px;font-weight:800;color:var(--mut);letter-spacing:.3px;margin-bottom:2px}
+}
+</style></head><body>
+<header id="hdr"><div class="bar"><a class="logo" href="#/"><i></i><span id="brand"></span></a><nav id="nav"></nav><select id="lang" class="btn"></select><button class="btn sm" id="th" aria-label="theme">◐</button><span id="auth"></span></div></header>
+<main id="app"></main><nav id="tabbar" class="tabbar"></nav><footer id="foot"></footer><div id="md"></div>
+<script>/*I18N*/</script>
+<script>/*ADM*/</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L=localStorage.lang&&I18N[localStorage.lang]?localStorage.lang:((navigator.language||'en').slice(0,2));if(!I18N[L])L='en';
+const t=k=>I18N[L][k]??I18N.en[k]??k;
+const TX={en:{subjectsH:'Choose your subject',coursesH:'Courses',teachersH:'Teachers of this subject',freeVideo:'Free video',lockedMsg:'Subscribe to watch',lockedHint:'This lesson is part of the full course. Send a subscription request and the administration will open it for you.',subCta:'Subscribe',age:'Age',nid:'National ID',optional:'optional',nidHint:'Only the administration sees it, never shown on your profile.',subTitle:'Subscription request',noTeachers:'No teachers yet for this subject.',demoTag:'demo',teachCourses:'Courses',subscribedNow:'You are already subscribed',subscribedHint:'All the lessons in this course are open for you.',goCourse:'Open the course'},
+ar:{subjectsH:'اختار المادة',coursesH:'الدورات',teachersH:'مدرسو المادة',freeVideo:'فيديو مجاني',lockedMsg:'اشترك للمشاهدة',lockedHint:'الدرس ده جزء من الدورة الكاملة. ابعت طلب اشتراك والإدارة هتفتحهولك.',subCta:'اشترك',age:'السن',nid:'الرقم القومي',optional:'اختياري',nidHint:'بيشوفه الإدارة بس، ومش بيظهر في صفحتك.',subTitle:'طلب اشتراك',noTeachers:'لا يوجد مدرسون لهذه المادة بعد.',demoTag:'تجريبي',teachCourses:'الدورات',subscribedNow:'أنت مشترك بالفعل',subscribedHint:'كل دروس الدورة مفتوحة لك.',goCourse:'افتح الدورة'},
+fr:{subjectsH:'Choisissez votre matière',coursesH:'Cours',teachersH:'Professeurs de cette matière',freeVideo:'Vidéo gratuite',lockedMsg:'Abonnez-vous pour regarder',lockedHint:'Cette leçon fait partie du cours complet. Envoyez une demande et l administration vous l ouvrira.',subCta:'S abonner',age:'Âge',nid:'Numéro national',optional:'facultatif',nidHint:'Visible par l administration uniquement, jamais sur votre profil.',subTitle:'Demande d abonnement',noTeachers:'Aucun professeur pour cette matière.',demoTag:'démo',teachCourses:'Cours',subscribedNow:'Vous êtes déjà abonné',subscribedHint:'Toutes les leçons de ce cours sont ouvertes pour vous.',goCourse:'Ouvrir le cours'},
+es:{subjectsH:'Elige tu materia',coursesH:'Cursos',teachersH:'Profesores de esta materia',freeVideo:'Vídeo gratis',lockedMsg:'Suscríbete para ver',lockedHint:'Esta lección es parte del curso completo. Envía una solicitud y la administración te la abrirá.',subCta:'Suscribirse',age:'Edad',nid:'Documento de identidad',optional:'opcional',nidHint:'Solo lo ve la administración, nunca se muestra en tu perfil.',subTitle:'Solicitud de suscripción',noTeachers:'Aún no hay profesores para esta materia.',demoTag:'demo',teachCourses:'Cursos',subscribedNow:'Ya estás suscrito',subscribedHint:'Todas las lecciones de este curso están abiertas para ti.',goCourse:'Abrir el curso'}};
+const x=k=>(TX[L]||TX.en)[k]??TX.en[k]??k;
+Object.assign(TX.en,{tracksH:'Choose your track',track_sci:'Scientific',track_lit:'Literary',track_bac:'Baccalaureate',branch_sci_sci:'Science',branch_sci_math:'Mathematics',soon:'Coming soon',branch_pick:'Choose your branch',track_sci_desc:'Physics, chemistry, biology',track_lit_desc:'Languages, humanities',track_bac_desc:'New system',branch_sci_sci_desc:'Physics · Chemistry · Biology',branch_sci_math_desc:'Mathematics · Physics'});
+Object.assign(TX.ar=TX.ar||{},{tracksH:'اختار مسارك',track_sci:'علمي',track_lit:'أدبي',track_bac:'بكالوريا',branch_sci_sci:'علمي علوم',branch_sci_math:'علمي رياضة',soon:'سيتوفر قريباً',branch_pick:'اختار الفرع',track_sci_desc:'فيزياء وكيمياء وأحياء',track_lit_desc:'لغات وأدب وفلسفة',track_bac_desc:'نظام جديد',branch_sci_sci_desc:'فيزياء · كيمياء · أحياء',branch_sci_math_desc:'رياضة · فيزياء'});
+Object.assign(TX.fr=TX.fr||{},{tracksH:'Choisissez votre filière',track_sci:'Scientifique',track_lit:'Littéraire',track_bac:'Baccalauréat',branch_sci_sci:'Sciences',branch_sci_math:'Mathématiques',soon:'Bientôt disponible',branch_pick:'Choisissez la branche'});
+Object.assign(TX.es=TX.es||{},{tracksH:'Elige tu rama',track_sci:'Científico',track_lit:'Literario',track_bac:'Bachillerato',branch_sci_sci:'Ciencias',branch_sci_math:'Matemáticas',soon:'Próximamente',branch_pick:'Elige la rama'});
+const LOC=()=>L==='ar'?'ar-EG-u-nu-latn':L;
+const dfmt=d=>new Date(d).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'});
+const dtfmt=d=>new Date(d).toLocaleString(LOC(),{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'});
+const TX3={
+en:{certH:'Certificate of completion',certHint:'You finished every lesson in this course.',certBtn:'View certificate',certPrint:'Print or save as PDF',certLine:'This certifies that',qaH:'Questions on this lesson',qaAsk:'Ask the administration',qaSend:'Send question',qaEmpty:'No questions on this lesson yet.',qaAnswer:'Answer from the administration',qaWaiting:'Waiting for an answer',msgs:'Messages',msgSend:'Send',msgEmpty:'No messages yet. Write to the administration.',msgHint:'Messages go to the administration only.',msgPh:'Write your message...',adminLbl:'Administration',youLbl:'You',certNeed:'Finish all the lessons to get your certificate.'},
+ar:{certH:'شهادة إتمام',certHint:'خلصت كل دروس الدورة دي.',certBtn:'اعرض الشهادة',certPrint:'طباعة أو حفظ PDF',certLine:'تشهد منصة لومينا أن',qaH:'أسئلة على الدرس ده',qaAsk:'اسأل الإدارة',qaSend:'ابعت السؤال',qaEmpty:'مفيش أسئلة على الدرس ده لسه.',qaAnswer:'رد الإدارة',qaWaiting:'في انتظار رد الإدارة',msgs:'الرسائل',msgSend:'إرسال',msgEmpty:'مفيش رسائل لسه. اكتب للإدارة.',msgHint:'رسائلك بتوصل للإدارة بس.',msgPh:'اكتب رسالتك...',adminLbl:'الإدارة',youLbl:'أنت',certNeed:'خلّص كل دروس الدورة عشان تاخد الشهادة.'},
+fr:{certH:'Certificat de fin',certHint:'Vous avez terminé toutes les leçons de ce cours.',certBtn:'Voir le certificat',certPrint:'Imprimer ou enregistrer en PDF',certLine:'Ceci certifie que',qaH:'Questions sur cette leçon',qaAsk:'Demander à l administration',qaSend:'Envoyer la question',qaEmpty:'Pas encore de questions.',qaAnswer:'Réponse de l administration',qaWaiting:'En attente de réponse',msgs:'Messages',msgSend:'Envoyer',msgEmpty:'Pas encore de messages.',msgHint:'Vos messages vont uniquement à l administration.',msgPh:'Écrivez votre message...',adminLbl:'Administration',youLbl:'Vous',certNeed:'Terminez toutes les leçons pour obtenir le certificat.'},
+es:{certH:'Certificado de finalización',certHint:'Has terminado todas las lecciones de este curso.',certBtn:'Ver certificado',certPrint:'Imprimir o guardar en PDF',certLine:'Esto certifica que',qaH:'Preguntas sobre esta lección',qaAsk:'Preguntar a la administración',qaSend:'Enviar pregunta',qaEmpty:'Aún no hay preguntas.',qaAnswer:'Respuesta de la administración',qaWaiting:'Esperando respuesta',msgs:'Mensajes',msgSend:'Enviar',msgEmpty:'Aún no hay mensajes.',msgHint:'Tus mensajes van solo a la administración.',msgPh:'Escribe tu mensaje...',adminLbl:'Administración',youLbl:'Tú',certNeed:'Termina todas las lecciones para obtener el certificado.'}};Object.keys(TX3).forEach(k=>{if(TX[k])Object.assign(TX[k],TX3[k])});
+const TX2={
+en:{emptyCoursesT:'No courses published yet',emptyCoursesH:'Courses are added by the administration. Pick a subject above, or message us on WhatsApp if you need a specific course.',noResultsT:'No matches for this search',noResultsH:'Try another word or change the school year.',clearF:'Clear search',noLessonsT:'No lessons in this course yet',noLessonsH:'The administration is adding lessons. Check back soon.',noSubjectsT:'No subjects added yet',noSubjectsH:'Subjects are added by the administration.',noLearnT:'You are not subscribed to any course yet',noLearnH:'Pick a course on the home page and send a subscription request. The administration will open it for you.',noTeachersH:'Teachers are added by the administration. Try another subject.',noTeacherCoursesT:'No courses for this teacher yet',noTeacherCoursesH:'The administration is adding courses. Check back soon.'},
+ar:{emptyCoursesT:'لسه مفيش دورات منشورة',emptyCoursesH:'الدورات بتتضاف من الإدارة. اختار مادة من فوق، ولو محتاج دورة معينة كلمنا على واتساب.',noResultsT:'مفيش نتايج للبحث ده',noResultsH:'جرّب كلمة تانية أو غيّر الصف الدراسي.',clearF:'مسح البحث',noLessonsT:'لسه مفيش دروس في الدورة دي',noLessonsH:'الإدارة بتضيف الدروس. ارجع تاني قريب.',noSubjectsT:'لسه مفيش مواد مضافة',noSubjectsH:'المواد بتتضاف من الإدارة.',noLearnT:'لسه مش مشترك في أي دورة',noLearnH:'اختار دورة من الرئيسية وابعت طلب اشتراك، والإدارة هتفتحهولك.',noTeachersH:'المدرسون بيتضافوا من الإدارة. جرّب مادة تانية.',noTeacherCoursesT:'لسه مفيش دورات للمدرس ده',noTeacherCoursesH:'الإدارة بتضيف الدورات. ارجع تاني قريب.'},
+fr:{emptyCoursesT:'Pas encore de cours publiés',emptyCoursesH:'Les cours sont ajoutés par l administration. Choisissez une matière ci-dessus, ou écrivez-nous sur WhatsApp.',noResultsT:'Aucun résultat pour cette recherche',noResultsH:'Essayez un autre mot ou changez l année scolaire.',clearF:'Effacer la recherche',noLessonsT:'Pas encore de leçons dans ce cours',noLessonsH:'L administration ajoute les leçons. Revenez bientôt.',noSubjectsT:'Pas encore de matières',noSubjectsH:'Les matières sont ajoutées par l administration.',noLearnT:'Vous n êtes abonné à aucun cours',noLearnH:'Choisissez un cours sur la page d accueil et envoyez une demande. L administration l ouvrira pour vous.',noTeachersH:'Les professeurs sont ajoutés par l administration. Essayez une autre matière.',noTeacherCoursesT:'Pas encore de cours pour ce professeur',noTeacherCoursesH:'L administration ajoute les cours. Revenez bientôt.'},
+es:{emptyCoursesT:'Aún no hay cursos publicados',emptyCoursesH:'Los cursos los añade la administración. Elige una materia arriba o escríbenos por WhatsApp.',noResultsT:'Sin resultados para esta búsqueda',noResultsH:'Prueba otra palabra o cambia el curso escolar.',clearF:'Borrar búsqueda',noLessonsT:'Aún no hay lecciones en este curso',noLessonsH:'La administración está añadiendo lecciones. Vuelve pronto.',noSubjectsT:'Aún no hay materias',noSubjectsH:'Las materias las añade la administración.',noLearnT:'Todavía no estás suscrito a ningún curso',noLearnH:'Elige un curso en la página principal y envía una solicitud. La administración te lo abrirá.',noTeachersH:'Los profesores los añade la administración. Prueba otra materia.',noTeacherCoursesT:'Aún no hay cursos de este profesor',noTeacherCoursesH:'La administración está añadiendo cursos. Vuelve pronto.'}};Object.keys(TX2).forEach(k=>{if(TX[k])Object.assign(TX[k],TX2[k])});
+const IC={
+physics:'<circle cx="22" cy="22" r="4"/><ellipse cx="22" cy="22" rx="17" ry="7"/><ellipse cx="22" cy="22" rx="17" ry="7" transform="rotate(60 22 22)"/><ellipse cx="22" cy="22" rx="17" ry="7" transform="rotate(120 22 22)"/>',
+chemistry:'<path d="M18 8h8M20 8v9l-8 13a3 3 0 0 0 3 5h14a3 3 0 0 0 3-5l-8-13V8"/><path d="M15 26h14"/>',
+biology:'<path d="M22 38c0-9 6-16 14-16-0 9-6 16-14 16z"/><path d="M22 38c0-9-6-16-14-16 0 9 6 16 14 16z"/><path d="M22 38V22"/>',
+mathematics:'<path d="M12 14h8l-8 16h8"/><path d="M26 14h8"/><path d="M30 10v8"/><path d="M26 30h8"/>',
+arabic:'<path d="M8 10h12a6 6 0 0 1 6 6v18a5 5 0 0 0-5-5H8z"/><path d="M36 10H30a6 6 0 0 0-6 6v18a5 5 0 0 1 5-5h7z"/>',
+english:'<circle cx="22" cy="22" r="15"/><path d="M7 22h30"/><path d="M22 7c5 4 5 26 0 30-5-4-5-26 0-30z"/>',
+french:'<path d="M8 12h28v18H20l-8 7v-7H8z"/><path d="M15 20h14"/>',
+geology:'<path d="M4 34l10-16 7 10 6-9 11 15z"/><circle cx="14" cy="12" r="3"/>',
+history:'<path d="M12 8h20M12 36h20"/><path d="M14 8c0 8 8 10 8 14s-8 6-8 14"/><path d="M30 8c0 8-8 10-8 14s8 6 8 14"/>',
+geography:'<circle cx="22" cy="22" r="15"/><path d="M22 7c-6 5-6 25 0 30 6-5 6-25 0-30z"/><path d="M7 22h30"/>',
+philosophy:'<path d="M8 10h28v18H22l-8 7v-7H8z"/><path d="M18 16a4 4 0 1 1 5 4c-1 .5-1 1.5-1 2"/><circle cx="22" cy="25" r="1"/>',
+computer:'<rect x="6" y="10" width="32" height="20" rx="3"/><path d="M16 36h12"/><path d="M22 30v6"/>'
+};
+const icon=s=>`<svg class="ic" width="46" height="46" viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC[s]||IC.computer}</svg>`;
+const initials=n=>String(n||'').replace(/^أ\.\s*/,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('');
+const tcardH=tc=>`<div class="card tcard" data-tid="${tc.id}"><div class="av s-${esc(tc.subject)}">${esc(initials(tc.name))}</div><div><b dir="auto">${esc(tc.name)}</b><div class="mut" dir="auto">${esc(tc.bio||'')}</div><div class="mut">${tc.courses} ${x('teachCourses')}</div></div></div>`;
+const STAGES=['first','second','third'];
+const LEVELS=['beginner','intermediate','advanced'];
+let me=null,tok=localStorage.tok||'',SET={},SUBJ=[];
+const api=async(p,o={})=>{const r=await fetch('/api/'+p,{method:o.body?'POST':'GET',headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},body:o.body?JSON.stringify(o.body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'err'),{code:j.error});return j};
+const isAdmin=()=>/\/admin\/?$/.test(location.pathname);
+const subjName=s=>{const x=SUBJ.find(y=>y.slug===s);return x?(L==='ar'&&x.name_ar?x.name_ar:x.name):s};
+const waUrl=course=>'https://wa.me/'+(SET.wa_number||'')+'?text='+encodeURIComponent(t('waCourseMsg').replace('{name}',me?me.name:'').replace('{course}',course.title).replace('{stage}',(t('stage')||{})[course.stage]||course.stage));
+const openWa=u=>window.open(u,'_blank','noopener');
+if(localStorage.theme==='dark'||(!localStorage.theme&&matchMedia('(prefers-color-scheme:dark)').matches))document.body.classList.add('dark');
+$('#th').onclick=()=>{document.body.classList.toggle('dark');localStorage.theme=document.body.classList.contains('dark')?'dark':'light'};
+$('#lang').innerHTML=Object.keys(I18N).map(k=>`<option value="${k}">${I18N[k].name}</option>`).join('');
+$('#lang').value=L;$('#lang').onchange=e=>{localStorage.lang=e.target.value;L=e.target.value;shell();route()};
+function shell(){document.documentElement.lang=L;document.documentElement.dir=t('dir');document.title=t('brand')+' · '+t('tag');$('#brand').textContent=t('brand');const y=new Date().getFullYear();
+ $('#foot').innerHTML=`<div>${esc(t('brand')+' · '+t('footer'))}</div><div dir="ltr" style="unicode-bidi:isolate">© ${y} RAKANOO. All rights reserved.</div><div dir="rtl" style="unicode-bidi:isolate">جميع الحقوق محفوظة © ${y} RAKANOO</div>`;
+ const h=location.hash||'#/';$('#nav').innerHTML=`<a href="#/" class="${h==='#/'?'on':''}">${t('courses')}</a>${me?`<a href="#/dash" class="${h==='#/dash'?'on':''}">${t('dash')}</a> <a href="#/msgs" class="${h==='#/msgs'?'on':''}">${x('msgs')}</a>`:''}`;
+ $('#auth').innerHTML=me?`<button class="btn sm" id="lo">${t('logout')}</button>`:`<button class="btn sm" id="li">${t('login')}</button> <button class="btn p sm" id="su">${t('signup')}</button>`;
+ const ICH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>';
+ const ICU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>';
+ const ICC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.4-4.7A8 8 0 1 1 21 12z"/></svg>';
+ const tb=[['#/',t('courses'),ICH]];if(me)tb.push(['#/dash',t('dash'),ICU],['#/msgs',x('msgs'),ICC]);else tb.push(['#login',t('login'),ICU]);
+ $('#tabbar').innerHTML=tb.map(([hh,ll,ii])=>`<a href="${hh}" class="${h===hh?'on':''}"${hh==='#login'?' data-login="1"':''}>${ii}<span>${ll}</span></a>`).join('');
+ const lg=$('#tabbar [data-login]');if(lg)lg.onclick=e=>{e.preventDefault();authBox('login')};
  if(me)$('#lo').onclick=async()=>{try{await api('logout',{body:{}})}catch(e){}tok='';localStorage.tok='';me=null;location.hash='#/';shell();route()};else{$('#li').onclick=()=>authBox('login');$('#su').onclick=()=>authBox('signup')}}
 function authBox(m){const s=m==='signup';$('#md').innerHTML=`<div class="modal" id="mm"><div class="card"><h2 style="margin-top:0">${t(m)}</h2>${s?`<label>${t('name_')}</label><input id="an">`:''}<label>${t('email')}</label><input id="ae" type="email"><label>${t('password')}</label><input id="ap" type="password"><div class="err" id="ar_e"></div><button class="btn p" id="ag" style="width:100%">${t(m)}</button></div></div>`;
  $('#mm').onclick=e=>{if(e.target.id==='mm')$('#md').innerHTML=''};
