@@ -31,7 +31,8 @@ async function schema(){
   `ALTER TABLE courses ADD COLUMN IF NOT EXISTS position INT DEFAULT 0`,
   `CREATE TABLE IF NOT EXISTS subjects(id SERIAL PRIMARY KEY,slug TEXT UNIQUE NOT NULL,name TEXT NOT NULL,name_ar TEXT DEFAULT '',position INT DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY,v TEXT DEFAULT '')`,
-  `CREATE TABLE IF NOT EXISTS subs(id SERIAL PRIMARY KEY,student_id INT REFERENCES users(id) ON DELETE CASCADE,teacher_id INT,stage TEXT NOT NULL,course_id INT REFERENCES courses(id) ON DELETE SET NULL,school TEXT DEFAULT '',phone TEXT DEFAULT '',note TEXT DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TIMESTAMPTZ DEFAULT now())`];
+  `CREATE TABLE IF NOT EXISTS subs(id SERIAL PRIMARY KEY,student_id INT REFERENCES users(id) ON DELETE CASCADE,teacher_id INT,stage TEXT NOT NULL,course_id INT REFERENCES courses(id) ON DELETE SET NULL,school TEXT DEFAULT '',phone TEXT DEFAULT '',note TEXT DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TIMESTAMPTZ DEFAULT now())`,
+  `ALTER TABLE subs ADD COLUMN IF NOT EXISTS course_id INT REFERENCES courses(id) ON DELETE SET NULL`];
   for(const s of A)await run(s);
 }
 module.exports={init,q};
