@@ -121,6 +121,15 @@ footer{padding:20px 14px 96px}
 .lpend.on{display:flex}.lpend b{font-size:15px;line-height:1.45}.lpend .lperr{color:#ffc2c2;font-size:12px;margin:0}
 .pbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--p2))}
  .lpbar{display:flex;align-items:center;gap:10px;margin-top:8px}
+ .lpwrap{display:block}
+ .lpfs{margin-inline-start:auto;border:0;background:transparent;color:inherit;font-size:20px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:8px}
+ .lpfs:hover{background:rgba(127,127,127,.18)}
+ .lpwrap:fullscreen{display:flex;flex-direction:column;justify-content:center;width:100vw;height:100vh;background:#000;border-radius:0}
+ .lpwrap:-webkit-full-screen{display:flex;flex-direction:column;justify-content:center;width:100vw;height:100vh;background:#000;border-radius:0}
+ .lpwrap:fullscreen .lpframe,.lpwrap:-webkit-full-screen .lpframe{flex:1;min-height:0;border-radius:0;background:#000}
+ .lpwrap:fullscreen .lpframe>.lpv,.lpwrap:fullscreen .lpframe>iframe,.lpwrap:-webkit-full-screen .lpframe>.lpv,.lpwrap:-webkit-full-screen .lpframe>iframe{width:100%;height:100%;aspect-ratio:auto}
+ .lpwrap:fullscreen .lpbar,.lpwrap:-webkit-full-screen .lpbar{background:#0a0b12;color:#fff;margin:0;padding:10px 14px}
+ .lpwrap:fullscreen .lptrack,.lpwrap:-webkit-full-screen .lptrack{background:rgba(255,255,255,.28)}
  .lpplay{width:40px;height:40px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:15px;display:grid;place-items:center;flex:none}
  .lptrack{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
  .lptrack i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--p2))}
@@ -287,13 +296,23 @@ function lessonPlayer(box,l,onWatched,onDone){
   const id=vidId(l.video_url);
   if(!id)return;
   const el=document.createElement('div'); el.className='lp';
-  el.innerHTML=`<div class="lpframe"><div class="lpv"></div><div class="lpshield"></div><div class="lpend"><b>${x('endTitle')}</b><button class="btn sm p" type="button" data-end>${t('markDone')}</button><p class="lperr" hidden></p></div></div>
-    <div class="lpbar"><button class="lpplay" type="button" aria-label="play">▶</button><div class="lptrack"><i></i></div><span class="lptime mut">0:00</span></div>
+  el.innerHTML=`<div class="lpwrap"><div class="lpframe"><div class="lpv"></div><div class="lpshield"></div><div class="lpend"><b>${x('endTitle')}</b><button class="btn sm p" type="button" data-end>${t('markDone')}</button><p class="lperr" hidden></p></div></div>
+    <div class="lpbar"><button class="lpplay" type="button" aria-label="play">▶</button><div class="lptrack"><i></i></div><span class="lptime mut">0:00</span><button class="lpfs" type="button" aria-label="fullscreen" title="fullscreen">⛶</button></div></div>
     <p class="mut lphint">${x('watchHint')}</p>`;
   box.appendChild(el);
   const endBtn=el.querySelector('[data-end]');
   if(endBtn)endBtn.onclick=()=>{ if(typeof onDone==='function')onDone(); };
   const hint=el.querySelector('.lphint'), bar=el.querySelector('.lptrack i'), time=el.querySelector('.lptime'), btn=el.querySelector('.lpplay');
+ const wrap=el.querySelector('.lpwrap'), fsb=el.querySelector('.lpfs');
+ const fsSet=on=>{ if(fsb){fsb.textContent=on?'⤡':'⛶';fsb.setAttribute('aria-label',on?'exit fullscreen':'fullscreen');} };
+ const fsChange=()=>fsSet(!!(document.fullscreenElement||document.webkitFullscreenElement));
+ document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange);
+ if(fsb)fsb.onclick=()=>{ const d=document, cur=d.fullscreenElement||d.webkitFullscreenElement;
+   if(cur){ const ex=d.exitFullscreen||d.webkitExitFullscreen; if(ex)ex.call(d); return; }
+   const rq=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
+   if(!rq)return;
+   try{ const pr=rq.call(wrap); if(pr&&pr.then)pr.then(()=>{ try{ if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} }).catch(()=>{}); }catch(e){}
+ };
   let pl=null, dur=0, last=0, done=!!l.watched, timer=null, guard=null;
   const unlock=(soft)=>{ if(done)return; done=true; hint.textContent=soft?x('watchErr'):x('watchDone'); if(!soft){const e2=el.querySelector('.lpend'); if(e2)e2.classList.add('on');} if(typeof onWatched==='function')onWatched(!!soft); };
   if(done){hint.textContent=x('watchDone');const ec=el.querySelector('.lpend'),eb=el.querySelector('[data-end]');if(ec)ec.classList.add('on');if(eb&&l.done)eb.hidden=true;}
