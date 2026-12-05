@@ -1,0 +1,155 @@
+/* Admin area. Loaded before the student app; only defines functions. */
+const ADM={
+en:{admin:'Admin',login:'Admin login',claim:'Create the admin account',claimHint:'No admin account exists yet. Create the first one for this site.',name:'Name',email:'Email',password:'Password (8+ characters)',enter:'Enter',bad:'Wrong email or password.',err:'Something went wrong.',logout:'Log out',needLogin:'Sign in to the admin area.',
+over:'Overview',courses:'Courses',students:'Students',requests:'Requests',subjects:'Subjects',settings:'Settings',
+students_n:'Students',courses_n:'Courses',published:'Published courses',lessons:'Lessons',questions:'Questions',enrollments:'Enrollments',attempts:'Quiz attempts',avg:'Average quiz score',pending:'Pending requests',
+newCourse:'New course',editCourse:'Edit course',title:'Title',subject:'Subject',stage:'School year',level:'Level',desc:'Description',trial:'Free trial video (YouTube link)',pub:'Published',save:'Save',saved:'Saved',del:'Delete',delConfirm:'Delete this? It cannot be undone.',add:'Add',back:'Back to courses',
+lessonTitle:'Lesson title',video:'Video link (YouTube)',body:'Lesson text',addLesson:'Add lesson',addQ:'Add question',question:'Question',options:'Options, one per line',correct:'Correct option number',explain:'Explanation',
+student:'Student',joined:'Joined',coursesOf:'Courses',reqOf:'Requests',status:'Status',approve:'Approve',decline:'Decline',pendingS:'Pending',approved:'Approved',rejected:'Declined',all:'All',
+school:'School',phone:'Phone',note:'Note',course:'Course',
+subjectName:'Subject name (English)',subjectNameAr:'Subject name (Arabic)',addSubject:'Add subject',inUse:'Cannot delete: courses use this subject.',
+wa:'WhatsApp number (country code, no +)',heroEnT:'Hero title (English)',heroEnS:'Hero subtitle (English)',heroArT:'Hero title (Arabic)',heroArS:'Hero subtitle (Arabic)',siteContent:'Site content',
+analytics:'Analytics',learners:'Learners',completions:'Completions',perLesson:'Completions per lesson',enrolledStudents:'Enrolled students',none:'Nothing here yet.',noData:'No data yet.',openSite:'Open the site'},
+ar:{admin:'الإدارة',login:'دخول الإدارة',claim:'إنشاء حساب الإدارة',claimHint:'لا يوجد حساب إدارة بعد. أنشئ أول حساب إدارة للمنصة.',name:'الاسم',email:'البريد الإلكتروني',password:'كلمة المرور (٨ أحرف أو أكثر)',enter:'دخول',bad:'البريد أو كلمة المرور غير صحيحة.',err:'حدث خطأ.',logout:'خروج',needLogin:'سجّل الدخول للوحة الإدارة.',
+over:'نظرة عامة',courses:'الدورات',students:'الطلاب',requests:'طلبات الاشتراك',subjects:'المواد',settings:'إعدادات الموقع',
+students_n:'الطلاب',courses_n:'الدورات',published:'دورات منشورة',lessons:'الدروس',questions:'الأسئلة',enrollments:'اشتراكات',attempts:'محاولات الاختبار',avg:'متوسط النتيجة',pending:'طلبات قيد المراجعة',
+newCourse:'دورة جديدة',editCourse:'تعديل الدورة',title:'العنوان',subject:'المادة',stage:'الصف الدراسي',level:'المستوى',desc:'الوصف',trial:'فيديو تجريبي مجاني (رابط يوتيوب)',pub:'منشورة',save:'حفظ',saved:'تم الحفظ',del:'حذف',delConfirm:'تأكيد الحذف؟ لا يمكن الرجوع.',add:'إضافة',back:'رجوع للدورات',
+lessonTitle:'عنوان الدرس',video:'رابط الفيديو (يوتيوب)',body:'نص الدرس',addLesson:'إضافة درس',addQ:'إضافة سؤال',question:'السؤال',options:'الاختيارات، كل اختيار في سطر',correct:'رقم الاختيار الصحيح',explain:'الشرح',
+student:'الطالب',joined:'تاريخ التسجيل',coursesOf:'الدورات',reqOf:'الطلبات',status:'الحالة',approve:'قبول',decline:'رفض',pendingS:'قيد المراجعة',approved:'مقبول',rejected:'مرفوض',all:'الكل',
+school:'المدرسة',phone:'الموبايل',note:'ملاحظة',course:'الدورة',
+subjectName:'اسم المادة بالإنجليزي',subjectNameAr:'اسم المادة بالعربي',addSubject:'إضافة مادة',inUse:'لا يمكن الحذف: توجد دورات تستخدم هذه المادة.',
+wa:'رقم واتساب (بكود الدولة بدون +)',heroEnT:'عنوان الصفحة الرئيسية (إنجليزي)',heroEnS:'الوصف (إنجليزي)',heroArT:'عنوان الصفحة الرئيسية (عربي)',heroArS:'الوصف (عربي)',siteContent:'محتوى الموقع',
+analytics:'التحليلات',learners:'الطلاب',completions:'مرات الإكمال',perLesson:'مرات الإكمال لكل درس',enrolledStudents:'الطلاب المشتركون',none:'لا يوجد شيء بعد.',noData:'لا توجد بيانات بعد.',openSite:'افتح الموقع'}
+};
+let atok=localStorage.atok||'';
+let A={tab:'over',cid:null};
+const aesc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ta=k=>{const d=ADM[L]||ADM.en;return d[k]??ADM.en[k]??k};
+const aapi=async(p,o={})=>{const r=await fetch('/api/'+p,{method:o.body?'POST':'GET',headers:{'content-type':'application/json',...(atok?{authorization:'Bearer '+atok}:{})},body:o.body?JSON.stringify(o.body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'err'),{code:j.error});return j};
+const adate=d=>new Date(d).toLocaleDateString(L==='ar'?'ar-EG':L,{day:'numeric',month:'short',year:'numeric'});
+const aopts=(list,sel)=>list.map(x=>`<option value="${aesc(x[0])}" ${sel===x[0]?'selected':''}>${aesc(x[1])}</option>`).join('');
+async function adminBoot(){
+ document.documentElement.dir=t('dir');
+ const hdr=document.getElementById('hdr');if(hdr)hdr.style.display='none';
+ const ft=document.getElementById('foot');if(ft)ft.style.display='none';
+ try{SET=await aapi('settings');SUBJ=await aapi('subjects')}catch(e){SUBJ=SUBJ||[]}
+ if(!atok)return adminLogin();
+ try{await adminHome()}catch(e){atok='';localStorage.atok='';return adminLogin()}
+}
+async function adminLogin(msg){
+ let st={hasAdmin:true};
+ try{const r=await fetch('/api/admin/state');st=await r.json()}catch(e){}
+ const claim=!st.hasAdmin;
+ document.getElementById('app').innerHTML=`<div class="card" style="max-width:440px;margin:40px auto"><div class="logo" style="margin-bottom:16px"><i></i><span>Lumina · ${ta('admin')}</span></div>
+ <h2 style="margin-top:0">${claim?ta('claim'):ta('login')}</h2>${claim?`<p class="mut" style="margin-top:0">${ta('claimHint')}</p>`:''}
+ ${claim?`<label>${ta('name')}</label><input id="an">`:''}<label>${ta('email')}</label><input id="ae" type="email" autocomplete="username"><label>${ta('password')}</label><input id="ap" type="password" autocomplete="current-password"><div class="err" id="aerr">${msg?aesc(msg):''}</div><button class="btn p" id="ago" style="width:100%">${claim?ta('claim'):ta('enter')}</button><p style="margin-bottom:0"><a class="mut" href="/">← ${ta('openSite')}</a></p></div>`;
+ document.getElementById('ago').onclick=async()=>{
+  try{
+   const r=claim?await aapi('admin/claim',{body:{name:document.getElementById('an').value,email:document.getElementById('ae').value,password:document.getElementById('ap').value}})
+                 :await aapi('login',{body:{email:document.getElementById('ae').value,password:document.getElementById('ap').value}});
+   if(r.user.role!=='admin')return document.getElementById('aerr').textContent=ta('bad');
+   atok=r.token;localStorage.atok=atok;await adminHome();
+  }catch(e){document.getElementById('aerr').textContent=e.code==='bad'?ta('bad'):ta('err')}
+ };
+}
+async function adminHome(){
+ const [sum,sbs]=await Promise.all([aapi('admin/summary'),aapi('admin/subjects')]);
+ SUBJ=sbs||[];
+ const tabs=[['over',ta('over')],['courses',ta('courses')],['students',ta('students')],['requests',ta('requests')],['subjects',ta('subjects')],['settings',ta('settings')]];
+ document.getElementById('app').innerHTML=`<div class="admhead"><div class="bar"><div class="logo"><i></i><span>Lumina · ${ta('admin')}</span></div><nav>${tabs.map(([k,l])=>`<a href="#" data-tab="${k}" class="${A.tab===k?'on':''}">${l}</a>`).join('')}</nav><select id="alang" class="btn">${Object.keys(I18N).map(k=>`<option value="${k}" ${L===k?'selected':''}>${I18N[k].name}</option>`).join('')}</select><button class="btn sm" id="aout">${ta('logout')}</button></div></div><div id="panel"></div>`;
+ document.getElementById('alang').onchange=e=>{localStorage.lang=e.target.value;L=e.target.value;adminHome()};
+ document.getElementById('aout').onclick=async()=>{try{await aapi('logout',{body:{}})}catch(e){}atok='';localStorage.atok='';adminLogin()};
+ document.querySelectorAll('[data-tab]').forEach(a=>a.onclick=e=>{e.preventDefault();A.tab=a.dataset.tab;A.cid=null;adminHome()});
+ const p=document.getElementById('panel');
+ if(A.tab==='over')p.innerHTML=admOverview(sum);
+ else if(A.tab==='courses')p.innerHTML=A.cid?await admCourse(A.cid):await admCourses();
+ else if(A.tab==='students')p.innerHTML=await admStudents();
+ else if(A.tab==='requests')p.innerHTML=await admRequests();
+ else if(A.tab==='subjects')p.innerHTML=admSubjects();
+ else p.innerHTML=await admSettings();
+ wirePanel();
+}
+function admOverview(sum){
+ const T=sum.totals||{};
+ const kp=[['students_n',T.students],['courses_n',T.courses],['published',T.published],['lessons',T.lessons],['enrollments',T.enrollments],['attempts',T.attempts],['avg',T.avg_score!=null?T.avg_score+'%':'–'],['pending',T.pending]];
+ const reqs=(sum.recent||[]).map(r=>`<div class="rq"><div class="row" style="justify-content:space-between"><div><b dir="auto">${aesc(r.name)}</b> <span class="mut" dir="ltr">${aesc(r.email)}</span></div><span class="tag ${r.status==='approved'?'ok':r.status==='rejected'?'no':'d'}">${r.status==='pending'?ta('pendingS'):r.status==='approved'?ta('approved'):ta('rejected')}</span></div><div class="mut" style="margin-top:4px">${aesc(r.course||'')} · ${aesc((t('stage')||{})[r.stage]||r.stage)}${r.school?' · '+aesc(r.school):''}${r.phone?' · '+aesc(r.phone):''} · ${adate(r.created_at)}</div>${r.status==='pending'?`<div class="row" style="margin-top:8px"><button class="btn p sm" data-ok="${r.id}">${ta('approve')}</button><button class="btn sm" data-no="${r.id}">${ta('decline')}</button></div>`:''}</div>`).join('');
+ return `<div class="stats kpi">${kp.map(([k,v])=>`<div class="stat"><b>${v??0}</b><span class="mut">${ta(k)}</span></div>`).join('')}</div><h2>${ta('requests')}</h2><div class="card">${reqs||`<p class="mut">${ta('none')}</p>`}</div>`;
+}
+async function admCourses(){
+ const cs=await aapi('admin/courses');
+ const rows=cs.map(c=>`<div class="trow" data-cedit="${c.id}"><div><b dir="auto">${aesc(c.title)}</b><div class="mut">${aesc((t('stage')||{})[c.stage]||'')} · ${c.published?`<span class="tag">${ta('pub')}</span>`:`<span class="tag d">${t('draft')}</span>`}</div></div><div>${c.lessons}</div><div>${c.questions}</div><div>${c.learners}</div><div class="mut">${aesc(c.subject)}</div></div>`).join('');
+ return `<div class="row" style="justify-content:space-between"><h2 style="margin-top:6px">${ta('courses')}</h2><button class="btn p" id="cnew">+ ${ta('newCourse')}</button></div>
+ <div class="card"><div class="trow th"><span>${ta('title')}</span><span>${ta('lessons')}</span><span>${ta('questions')}</span><span>${ta('learners')}</span><span>${ta('subject')}</span></div>${rows||`<p class="mut">${ta('none')}</p>`}</div>
+ <div id="cform"></div>`;
+}
+async function admCourse(id){
+ const d=await aapi('admin/courses/'+id),c=d.course;
+ const bars=(d.bars||[]).map(b=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span dir="auto">${aesc(b.title)}</span><span class="mut">${b.done}</span></div><div class="prog"><i style="width:${Math.min(100,b.done*20)}%"></i></div></div>`).join('');
+ const ls=(d.lessons||[]).map(l=>`<div class="card" data-lid="${l.id}" style="margin-bottom:10px"><label>${ta('lessonTitle')}</label><input class="lt" value="${aesc(l.title)}"><label>${ta('video')}</label><input class="lv" value="${aesc(l.video_url)}"><label>${ta('body')}</label><textarea class="lb">${aesc(l.body)}</textarea><div class="row"><button class="btn p sm" data-lsave="${l.id}">${ta('save')}</button><button class="btn d sm" data-ldel="${l.id}">${ta('del')}</button><span class="mut"></span></div></div>`).join('');
+ const qs=(d.questions||[]).map(q=>`<div class="card" style="margin-bottom:10px"><b dir="auto">${aesc(q.q)}</b><div class="mut" style="margin-top:4px">${q.options.map((o,j)=>`${j+1}. ${aesc(o)}`).join(' · ')}</div><div class="mut">${ta('correct')}: ${q.correct+1}${q.explain?' · '+aesc(q.explain):''}</div><button class="btn d sm" style="margin-top:8px" data-qdel="${q.id}">${ta('del')}</button></div>`).join('');
+ const st=d.stat||{};
+ return `<a href="#" data-tab="courses">← ${ta('back')}</a>
+ <div class="card" style="margin-top:10px"><h2 style="margin-top:0">${ta('editCourse')}</h2>
+ <label>${ta('title')}</label><input id="ct" value="${aesc(c.title)}">
+ <div class="row"><div style="flex:1;min-width:140px"><label>${ta('subject')}</label><select id="cs">${aopts(SUBJ.map(x=>[x.slug,(L==='ar'&&x.name_ar?x.name_ar:x.name)]),c.subject)}</select></div>
+ <div style="flex:1;min-width:140px"><label>${ta('stage')}</label><select id="cst">${aopts(STAGES.map(s=>[s,t('stage')[s]]),c.stage)}</select></div>
+ <div style="flex:1;min-width:140px"><label>${ta('level')}</label><select id="cl">${aopts(LEVELS.map(s=>[s,t('lv')[s]]),c.level)}</select></div></div>
+ <label>${ta('desc')}</label><textarea id="cd">${aesc(c.description)}</textarea>
+ <label>${ta('trial')}</label><input id="cv" value="${aesc(c.trial_video)}" placeholder="https://www.youtube.com/watch?v=...">
+ <label style="display:block;margin-top:8px"><input type="checkbox" id="cp" ${c.published?'checked':''} style="width:auto;margin-inline-end:6px">${ta('pub')}</label>
+ <div class="row" style="margin-top:12px"><button class="btn p" id="csave">${ta('save')}</button><button class="btn d" id="cdel">${ta('del')}</button><span class="mut" id="cok"></span></div></div>
+ <h2>${ta('analytics')}</h2><div class="card"><div class="stats"><div class="stat"><b>${st.learners||0}</b><span class="mut">${ta('learners')}</span></div><div class="stat"><b>${st.completions||0}</b><span class="mut">${ta('completions')}</span></div><div class="stat"><b>${st.attempts||0}</b><span class="mut">${ta('attempts')}</span></div><div class="stat"><b>${st.avg_score!=null?st.avg_score+'%':'–'}</b><span class="mut">${ta('avg')}</span></div></div>${bars?`<h3 class="sub">${ta('perLesson')}</h3>${bars}`:''}${(d.learners||[]).length?`<h3 class="sub">${ta('enrolledStudents')}</h3>${d.learners.map(x=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><span dir="auto">${aesc(x.name)}</span><span class="mut" dir="ltr">${aesc(x.email)}</span></div>`).join('')}`:''}</div>
+ <h2>${ta('lessons')} (${(d.lessons||[]).length})</h2>${ls||`<p class="mut">${ta('none')}</p>`}
+ <div class="card" id="newlesson"><b>${ta('addLesson')}</b><label>${ta('lessonTitle')}</label><input id="nl_t"><label>${ta('video')}</label><input id="nl_v"><label>${ta('body')}</label><textarea id="nl_b"></textarea><div class="err" id="nl_e"></div><button class="btn p" id="nl_add">${ta('add')}</button></div>
+ <h2>${ta('questions')} (${(d.questions||[]).length})</h2>${qs||`<p class="mut">${ta('none')}</p>`}
+ <div class="card"><b>${ta('addQ')}</b><label>${ta('question')}</label><input id="nq_q"><label>${ta('options')}</label><textarea id="nq_o"></textarea><label>${ta('correct')}</label><input id="nq_c" type="number" min="1"><label>${ta('explain')}</label><input id="nq_e"><div class="err" id="nq_err"></div><button class="btn p" id="nq_add">${ta('add')}</button></div>`;
+}
+async function admStudents(){
+ const xs=await aapi('admin/students');
+ const rows=xs.map(s=>`<div class="trow"><div><b dir="auto">${aesc(s.name)}</b><div class="mut" dir="ltr">${aesc(s.email)}</div></div><div>${s.courses}</div><div>${s.pending}</div><div class="mut">${adate(s.created_at)}</div><div><button class="btn d sm" data-sdel="${s.id}">${ta('del')}</button></div></div>`).join('');
+ return `<h2 style="margin-top:6px">${ta('students')} (${xs.length})</h2><div class="card"><div class="trow th"><span>${ta('student')}</span><span>${ta('coursesOf')}</span><span>${ta('pending')}</span><span>${ta('joined')}</span><span></span></div>${rows||`<p class="mut">${ta('none')}</p>`}</div>`;
+}
+async function admRequests(){
+ const xs=await aapi('admin/subs'+(A.rfilter?'?status='+A.rfilter:''));
+ const rows=xs.map(r=>`<div class="rq"><div class="row" style="justify-content:space-between"><div><b dir="auto">${aesc(r.name)}</b> <span class="mut" dir="ltr">${aesc(r.email)}</span></div><span class="tag ${r.status==='approved'?'ok':r.status==='rejected'?'no':'d'}">${r.status==='pending'?ta('pendingS'):r.status==='approved'?ta('approved'):ta('rejected')}</span></div><div class="mut" style="margin-top:4px">${aesc(r.course||'')} · ${aesc((t('stage')||{})[r.stage]||r.stage)}${r.school?' · '+aesc(r.school):''}${r.phone?' · '+aesc(r.phone):''}${r.note?' · '+aesc(r.note):''} · ${adate(r.created_at)}</div>${r.status==='pending'?`<div class="row" style="margin-top:8px"><button class="btn p sm" data-ok="${r.id}">${ta('approve')}</button><button class="btn sm" data-no="${r.id}">${ta('decline')}</button></div>`:''}</div>`).join('');
+ const f=[['',ta('all')],['pending',ta('pendingS')],['approved',ta('approved')],['rejected',ta('rejected')]];
+ return `<h2 style="margin-top:6px">${ta('requests')}</h2><div class="chips">${f.map(([k,l])=>`<span class="chip ${(A.rfilter||'')===k?'on':''}" data-rf="${k}">${l}</span>`).join('')}</div><div class="card">${rows||`<p class="mut">${ta('none')}</p>`}</div>`;
+}
+function admSubjects(){
+ const rows=SUBJ.map(s=>`<div class="trow"><div><b dir="auto">${aesc(s.name)}</b> <span class="mut" dir="auto">${aesc(s.name_ar||'')}</span><div class="mut" dir="ltr">${aesc(s.slug)}</div></div><div>${s.courses}</div><div></div><div></div><div><button class="btn d sm" data-subdel="${s.id}">${ta('del')}</button></div></div>`).join('');
+ return `<h2 style="margin-top:6px">${ta('subjects')}</h2><div class="card"><div class="trow th"><span>${ta('subject')}</span><span>${ta('courses_n')}</span><span></span><span></span><span></span></div>${rows||`<p class="mut">${ta('none')}</p>`}</div>
+ <div class="card" style="margin-top:14px"><b>${ta('addSubject')}</b><div class="row"><div style="flex:1;min-width:160px"><label>${ta('subjectName')}</label><input id="sb_n"></div><div style="flex:1;min-width:160px"><label>${ta('subjectNameAr')}</label><input id="sb_a"></div></div><div class="err" id="sb_e"></div><button class="btn p" id="sb_add">${ta('add')}</button></div>`;
+}
+async function admSettings(){
+ const s=await aapi('admin/settings');
+ return `<h2 style="margin-top:6px">${ta('siteContent')}</h2><div class="card">
+ <label>${ta('wa')}</label><input id="st_wa" dir="ltr" value="${aesc(s.wa_number||'')}">
+ <div class="row"><div style="flex:1;min-width:220px"><label>${ta('heroEnT')}</label><input id="st_te" dir="auto" value="${aesc(s.hero_t_en||'')}"></div><div style="flex:1;min-width:220px"><label>${ta('heroEnS')}</label><input id="st_se" dir="auto" value="${aesc(s.hero_s_en||'')}"></div></div>
+ <div class="row"><div style="flex:1;min-width:220px"><label>${ta('heroArT')}</label><input id="st_ta" dir="auto" value="${aesc(s.hero_t_ar||'')}"></div><div style="flex:1;min-width:220px"><label>${ta('heroArS')}</label><input id="st_sa" dir="auto" value="${aesc(s.hero_s_ar||'')}"></div></div>
+ <div class="row" style="margin-top:12px"><button class="btn p" id="st_save">${ta('save')}</button><span class="mut" id="st_ok"></span></div></div>`;
+}
+function wirePanel(){
+ const p=document.getElementById('panel');
+ if(!p)return;
+ const reload=()=>adminHome();
+ p.querySelectorAll('[data-cedit]').forEach(e=>e.onclick=()=>{A.cid=+e.dataset.cedit;adminHome()});
+ if(p.querySelector('#cnew'))p.querySelector('#cnew').onclick=()=>{
+  p.querySelector('#cform').innerHTML=`<div class="card"><h2 style="margin-top:0">${ta('newCourse')}</h2><label>${ta('title')}</label><input id="ct"><div class="row"><div style="flex:1;min-width:140px"><label>${ta('subject')}</label><select id="cs">${aopts(SUBJ.map(x=>[x.slug,(L==='ar'&&x.name_ar?x.name_ar:x.name)]),SUBJ[0]&&SUBJ[0].slug)}</select></div><div style="flex:1;min-width:140px"><label>${ta('stage')}</label><select id="cst">${aopts(STAGES.map(s=>[s,t('stage')[s]]),'first')}</select></div><div style="flex:1;min-width:140px"><label>${ta('level')}</label><select id="cl">${aopts(LEVELS.map(s=>[s,t('lv')[s]]),'beginner')}</select></div></div><label>${ta('desc')}</label><textarea id="cd"></textarea><label>${ta('trial')}</label><input id="cv"><label style="display:block;margin-top:8px"><input type="checkbox" id="cp" style="width:auto;margin-inline-end:6px">${ta('pub')}</label><div class="err" id="cerr"></div><button class="btn p" id="csave">${ta('save')}</button></div>`;
+  p.querySelector('#csave').onclick=async()=>{try{await aapi('admin/courses',{body:{title:p.querySelector('#ct').value,subject:p.querySelector('#cs').value,stage:p.querySelector('#cst').value,level:p.querySelector('#cl').value,description:p.querySelector('#cd').value,trial_video:p.querySelector('#cv').value,published:p.querySelector('#cp').checked}});reload()}catch(e){p.querySelector('#cerr').textContent=ta('err')}};
+ };
+ if(p.querySelector('#csave')&&p.querySelector('#ct')&&!p.querySelector('#cnew'))p.querySelector('#csave').onclick=async()=>{
+  try{await aapi('admin/courses',{body:{id:A.cid,title:p.querySelector('#ct').value,subject:p.querySelector('#cs').value,stage:p.querySelector('#cst').value,level:p.querySelector('#cl').value,description:p.querySelector('#cd').value,trial_video:p.querySelector('#cv').value,published:p.querySelector('#cp').checked}});p.querySelector('#cok').textContent=ta('saved');await adminHome()}catch(e){p.querySelector('#cok').textContent=ta('err')}};
+ if(p.querySelector('#cdel'))p.querySelector('#cdel').onclick=async()=>{if(!confirm(ta('delConfirm')))return;await aapi('admin/courses/'+A.cid+'/delete',{body:{}});A.cid=null;A.tab='courses';await adminHome()};
+ if(p.querySelector('#nl_add'))p.querySelector('#nl_add').onclick=async()=>{try{await aapi('admin/courses/'+A.cid+'/lessons',{body:{title:p.querySelector('#nl_t').value,video_url:p.querySelector('#nl_v').value,body:p.querySelector('#nl_b').value}});await adminHome()}catch(e){p.querySelector('#nl_e').textContent=ta('err')}};
+ p.querySelectorAll('[data-lsave]').forEach(b=>b.onclick=async()=>{const card=b.closest('[data-lid]');await aapi('admin/lessons/'+b.dataset.lsave,{body:{title:card.querySelector('.lt').value,video_url:card.querySelector('.lv').value,body:card.querySelector('.lb').value,position:0}});b.parentElement.querySelector('.mut').textContent=ta('saved')});
+ p.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=async()=>{if(!confirm(ta('delConfirm')))return;await aapi('admin/lessons/'+b.dataset.ldel+'/delete',{body:{}});await adminHome()});
+ if(p.querySelector('#nq_add'))p.querySelector('#nq_add').onclick=async()=>{try{await aapi('admin/courses/'+A.cid+'/questions',{body:{q:p.querySelector('#nq_q').value,options:p.querySelector('#nq_o').value.split('\n'),correct:+p.querySelector('#nq_c').value-1,explain:p.querySelector('#nq_e').value}});await adminHome()}catch(e){p.querySelector('#nq_err').textContent=ta('err')}};
+ p.querySelectorAll('[data-qdel]').forEach(b=>b.onclick=async()=>{if(!confirm(ta('delConfirm')))return;await aapi('admin/questions/'+b.dataset.qdel+'/delete',{body:{}});await adminHome()});
+ p.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async()=>{await aapi('admin/subs/'+b.dataset.ok+'/approve',{body:{}});await adminHome()});
+ p.querySelectorAll('[data-no]').forEach(b=>b.onclick=async()=>{await aapi('admin/subs/'+b.dataset.no+'/reject',{body:{}});await adminHome()});
+ p.querySelectorAll('[data-rf]').forEach(c=>c.onclick=()=>{A.rfilter=c.dataset.rf;adminHome()});
+ p.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=async()=>{if(!confirm(ta('delConfirm')))return;await aapi('admin/students/'+b.dataset.sdel+'/delete',{body:{}});await adminHome()});
+ p.querySelectorAll('[data-subdel]').forEach(b=>b.onclick=async()=>{try{await aapi('admin/subjects/'+b.dataset.subdel+'/delete',{body:{}});await adminHome()}catch(e){alert(e.code==='inuse'?ta('inUse'):ta('err'))}});
+ if(p.querySelector('#sb_add'))p.querySelector('#sb_add').onclick=async()=>{try{await aapi('admin/subjects',{body:{name:p.querySelector('#sb_n').value,name_ar:p.querySelector('#sb_a').value}});await adminHome()}catch(e){p.querySelector('#sb_e').textContent=ta('err')}};
+ if(p.querySelector('#st_save'))p.querySelector('#st_save').onclick=async()=>{try{await aapi('admin/settings',{body:{wa_number:p.querySelector('#st_wa').value,hero_t_en:p.querySelector('#st_te').value,hero_s_en:p.querySelector('#st_se').value,hero_t_ar:p.querySelector('#st_ta').value,hero_s_ar:p.querySelector('#st_sa').value}});p.querySelector('#st_ok').textContent=ta('saved')}catch(e){p.querySelector('#st_ok').textContent=ta('err')}};
+}
