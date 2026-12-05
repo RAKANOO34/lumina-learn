@@ -39,15 +39,15 @@ app.post('/api/login',wrap(async(req,res)=>{
 }));
 app.post('/api/logout',auth,wrap(async(req,res)=>{await db.q('DELETE FROM sessions WHERE token=$1',[(req.headers.authorization||'').replace('Bearer ','')]);res.json({ok:true})}));
 app.get('/api/me',auth,(req,res)=>res.json(req.user));
-const LIST=`SELECT c.id,c.title,c.subject,c.stage,c.level,c.lang,c.description,c.trial_video,c.published,
+const LIST=`SELECT c.id,c.title,c.subject,c.stage,c.level,c.lang,c.description,c.trial_video,c.published,c.teacher,(SELECT t.name FROM teachers t WHERE t.id=c.teacher) teacher_name,
  (SELECT count(*) FROM lessons l WHERE l.course_id=c.id)::int lessons,
  (SELECT count(*) FROM enrollments e WHERE e.course_id=c.id)::int learners,
  (SELECT count(*) FROM progress p JOIN lessons l ON l.id=p.lesson_id WHERE l.course_id=c.id AND p.user_id=$1)::int done,
  EXISTS(SELECT 1 FROM enrollments e WHERE e.course_id=c.id AND e.user_id=$1) enrolled
  FROM courses c`;
 app.get('/api/courses',opt,wrap(async(req,res)=>{
-  const uid=req.user?req.user.id:0,s=String(req.query.q||'').trim().toLowerCase(),sub=String(req.query.subject||''),lv=String(req.query.level||''),stg=String(req.query.stage||'');
-  const rows=await db.q(LIST+" WHERE c.published AND ($2='' OR lower(c.title||' '||c.description) LIKE '%'||$2||'%') AND ($3='' OR c.subject=$3) AND ($4='' OR c.level=$4) AND ($5='' OR c.stage=$5) ORDER BY c.position,c.id DESC",[uid,s,sub,lv,stg]);
+  const uid=req.user?req.user.id:0,s=String(req.query.q||'').trim().toLowerCase(),sub=String(req.query.subject||''),lv=String(req.query.level||''),stg=String(req.query.stage||''),tch=+req.query.teacher||0;
+  const rows=await db.q(LIST+" WHERE c.published AND ($2='' OR lower(c.title||' '||c.description) LIKE '%'||$2||'%') AND ($3='' OR c.subject=$3) AND ($4='' OR c.level=$4) AND ($5='' OR c.stage=$5) AND ($6=0 OR c.teacher=$6) ORDER BY c.position,c.id DESC",[uid,s,sub,lv,stg,tch]);
   res.json(rows);
 }));
 app.get('/api/my',auth,student,wrap(async(req,res)=>{
@@ -57,12 +57,14 @@ app.get('/api/courses/:id',opt,wrap(async(req,res)=>{
   const uid=req.user?req.user.id:0,id=+req.params.id||0;
   const c=(await db.q(LIST+' WHERE c.id=$2 AND c.published',[uid,id]))[0];
   if(!c)return res.status(404).json({error:'none'});
-  const ls=await db.q('SELECT l.id,l.title,l.video_url,l.body,l.position,EXISTS(SELECT 1 FROM progress p WHERE p.lesson_id=l.id AND p.user_id=$1) done FROM lessons l WHERE l.course_id=$2 ORDER BY l.position,l.id',[uid,id]);
+  const ls=await db.q('SELECT l.id,l.title,l.video_url,l.body,l.position,coalesce(l.free,false) free,EXISTS(SELECT 1 FROM progress p WHERE p.lesson_id=l.id AND p.user_id=$1) done FROM lessons l WHERE l.course_id=$2 ORDER BY l.position,l.id',[uid,id]);
+  const fi=ls.findIndex(l=>l.free),fidx=fi>=0?fi:0;
+  const tch=(await db.q('SELECT id,name,bio,subject,is_demo FROM teachers WHERE id=$1',[c.teacher||0]))[0]||null;
   const qs=(await db.q('SELECT id,q,options FROM questions WHERE course_id=$1 ORDER BY id',[id])).map(x=>({id:x.id,q:x.q,options:JSON.parse(x.options)}));
   const best=uid?(await db.q('SELECT max(score) s,max(total) t FROM attempts WHERE user_id=$1 AND course_id=$2',[uid,id]))[0]:null;
   const canSee=c.enrolled;
   const rq=uid?(await db.q('SELECT status FROM subs WHERE student_id=$1 AND course_id=$2 ORDER BY id DESC LIMIT 1',[uid,id]))[0]:null;
-  res.json({...c,request:rq?rq.status:null,lessons_list:ls.map(l=>canSee?l:{id:l.id,title:l.title,position:l.position,locked:true}),questions:qs.length&&canSee?qs:[],question_count:qs.length,best});
+  res.json({...c,teacher_info:tch,request:rq?rq.status:null,lessons_list:ls.map((l,i)=>canSee?{...l,free:l.free||i===fidx}:i===fidx?{...l,free:true}:{id:l.id,title:l.title,position:l.position,free:false,locked:true}),questions:qs.length&&canSee?qs:[],question_count:qs.length,best});
 }));
 app.post('/api/lessons/:id/complete',auth,student,wrap(async(req,res)=>{
   const l=(await db.q('SELECT l.id FROM lessons l JOIN enrollments e ON e.course_id=l.course_id AND e.user_id=$1 WHERE l.id=$2',[req.user.id,+req.params.id||0]))[0];
@@ -85,13 +87,96 @@ app.post('/api/subscribe',auth,student,wrap(async(req,res)=>{
   if(!c)return res.status(404).json({error:'none'});
   if((await db.q("SELECT 1 FROM subs WHERE student_id=$1 AND course_id=$2 AND status IN ('pending','approved')",[req.user.id,cid])).length)return res.status(409).json({error:'exists'});
   if((await db.q('SELECT 1 FROM enrollments WHERE user_id=$1 AND course_id=$2',[req.user.id,cid])).length)return res.status(409).json({error:'exists'});
-  await db.q('INSERT INTO subs(student_id,stage,course_id,school,phone,note) VALUES($1,$2,$3,$4,$5,$6)',[req.user.id,c.stage,cid,String(b.school||'').slice(0,120),String(b.phone||'').slice(0,40),String(b.note||'').slice(0,600)]);
+  const age=+b.age||0,nid=String(b.national_id||'').replace(/[^0-9]/g,'').slice(0,20),stg=STAGES.includes(b.stage)?b.stage:c.stage;
+  await db.q('INSERT INTO subs(student_id,stage,course_id,school,phone,note,age,national_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[req.user.id,stg,cid,String(b.school||'').slice(0,120),String(b.phone||'').slice(0,40),String(b.note||'').slice(0,600),age>0&&age<120?age:null,nid]);
   res.json({ok:true});
 }));
 app.get('/api/subs',auth,student,wrap(async(req,res)=>{
   const requests=await db.q(`SELECT s.id,s.stage,s.status,s.created_at,s.course_id,c.title course,c.subject
     FROM subs s LEFT JOIN courses c ON c.id=s.course_id WHERE s.student_id=$1 ORDER BY s.id DESC LIMIT 50`,[req.user.id]);
   res.json({requests,pending:requests.filter(r=>r.status==='pending').length});
+}));
+
+// ---------- teachers (content, not accounts) ----------
+app.get('/api/teachers',wrap(async(req,res)=>{
+  const sub=String(req.query.subject||'');
+  res.json(await db.q(`SELECT t.id,t.name,t.bio,t.subject,t.is_demo,
+   (SELECT count(*) FROM courses c WHERE c.teacher=t.id AND c.published)::int courses
+   FROM teachers t WHERE ($1='' OR t.subject=$1) ORDER BY t.position,t.id`,[sub]));
+}));
+app.get('/api/teachers/:id',opt,wrap(async(req,res)=>{
+  const uid=req.user?req.user.id:0,id=+req.params.id||0;
+  const t=(await db.q('SELECT id,name,bio,subject,is_demo FROM teachers WHERE id=$1',[id]))[0];
+  if(!t)return res.status(404).json({error:'none'});
+  const courses=await db.q(LIST+' WHERE c.published AND c.teacher=$2 ORDER BY c.position,c.id DESC',[uid,id]);
+  res.json({teacher:t,courses});
+}));
+app.get('/api/admin/teachers',auth,admin,wrap(async(req,res)=>{
+  res.json(await db.q(`SELECT t.id,t.name,t.bio,t.subject,t.is_demo,t.position,
+   (SELECT count(*) FROM courses c WHERE c.teacher=t.id)::int courses
+   FROM teachers t ORDER BY t.subject,t.position,t.id`));
+}));
+app.post('/api/admin/teachers',auth,admin,wrap(async(req,res)=>{
+  const b=req.body||{},id=+b.id||0,name=String(b.name||'').trim(),sub=String(b.subject||'').trim();
+  if(!name||name.length>120||!sub)return res.status(400).json({error:'invalid'});
+  const bio=String(b.bio||'').slice(0,900);
+  if(id)await db.q('UPDATE teachers SET name=$1,bio=$2,subject=$3 WHERE id=$4',[name,bio,sub,id]);
+  else await db.q('INSERT INTO teachers(name,bio,subject,is_demo) VALUES($1,$2,$3,$4)',[name,bio,sub,!!b.is_demo]);
+  res.json({ok:true});
+}));
+app.post('/api/admin/teachers/:id/delete',auth,admin,wrap(async(req,res)=>{
+  const id=+req.params.id||0;
+  await db.q('DELETE FROM courses WHERE teacher=$1',[id]);
+  await db.q('DELETE FROM teachers WHERE id=$1',[id]);
+  res.json({ok:true});
+}));
+const DEMO={
+ physics:['أ. محمد عبد الرحمن','أ. نهى الشريف','أ. طارق الجندي'],
+ chemistry:['أ. سارة إبراهيم','أ. هشام الديب','أ. مي عبد الله'],
+ biology:['أ. أحمد فتحي','أ. رانيا سليم','أ. كريم أبو زيد'],
+ mathematics:['أ. هالة منصور','أ. شريف العشري','أ. دينا مصطفى'],
+ arabic:['أ. خالد السيد','أ. منى الحلواني','أ. سامح رشدي'],
+ english:['أ. نورا حسن','أ. عمرو لطفي','أ. ريم فؤاد'],
+ french:['أ. مينا عادل','أ. جورج سمير','أ. ماريان نبيل'],
+ geology:['أ. ياسر كمال','أ. سلوى حجازي','أ. أشرف بدوي'],
+ history:['أ. دعاء رمضان','أ. حسام الشامي','أ. نادية عزت'],
+ geography:['أ. عمرو صبري','أ. وليد فهمي','أ. أمل زكي'],
+ philosophy:['أ. إيمان لطفي','أ. مجدي شاكر','أ. سلمى نجيب'],
+ computer:['أ. زياد مصطفى','أ. مروان عاطف','أ. يارا سمير']
+};
+const DEMOBIO={
+ physics:'شرح الفيزياء بأسلوب مبسط مع مسائل متدرجة ومراجعات دورية.',
+ chemistry:'الكيمياء بالفهم قبل الحفظ، مع حل أسئلة الامتحانات خطوة بخطوة.',
+ biology:'أحياء بالرسوم والتجارب، ومراجعات سريعة قبل الامتحان.',
+ mathematics:'رياضيات من الأساسيات إلى أسئلة الامتحان، بحل مشترك لكل مسألة.',
+ arabic:'نحو وبلاغة وأدب، بتدريب على أسئلة الامتحان وصياغة الإجابة.',
+ english:'قواعد وقراءة وتدريب على أسئلة الامتحان في الإنجليزي.',
+ french:'تأسيس الفرنساوي من الأول، قراءة ومحادثة بسيطة.',
+ geology:'جيولوجيا بالخرائط والصور، ومراجعة نهائية مرتبة.',
+ history:'تاريخ بسرد منظم وتلخيص للأحداث والشخصيات المهمة.',
+ geography:'جغرافيا بخرائط ومفاهيم، وتدريب على أسئلة الامتحان.',
+ philosophy:'فلسفة ومنطق، شرح المقالات وأسئلة التفكير.',
+ computer:'أساسيات البرمجة ومهارات الحاسب، بأمثلة عملية.'
+};
+app.post('/api/admin/teachers/demo',auth,admin,wrap(async(req,res)=>{
+  const subs=await db.q('SELECT slug FROM subjects ORDER BY position,id');
+  let made=0;
+  for(const row of subs){
+    const names=DEMO[row.slug]||[];
+    const bio=DEMOBIO[row.slug]||'مدرس تجريبي لعرض شكل المنصة.';
+    const have=(await db.q('SELECT count(*)::int n FROM teachers WHERE subject=$1 AND is_demo',[row.slug]))[0].n;
+    for(let i=have;i<3;i++){
+      const nm=names[i]||('مدرس تجريبي '+(i+1));
+      await db.q('INSERT INTO teachers(name,bio,subject,is_demo,position) VALUES($1,$2,$3,true,$4)',[nm,bio,row.slug,i]);
+      made++;
+    }
+  }
+  res.json({ok:true,made});
+}));
+app.post('/api/admin/teachers/demo-clear',auth,admin,wrap(async(req,res)=>{
+  await db.q('DELETE FROM courses WHERE teacher IN (SELECT id FROM teachers WHERE is_demo)');
+  await db.q('DELETE FROM teachers WHERE is_demo');
+  res.json({ok:true});
 }));
 // ---------- admin ----------
 const adminState=async()=>({hasAdmin:(await db.q("SELECT 1 FROM users WHERE role='admin' LIMIT 1")).length>0});
@@ -116,12 +201,12 @@ app.get('/api/admin/summary',auth,admin,wrap(async(req,res)=>{
    (SELECT count(*) FROM attempts)::int attempts,
    (SELECT round(100.0*sum(score)/nullif(sum(total),0))::int FROM attempts) avg_score,
    (SELECT count(*) FROM subs WHERE status='pending')::int pending`))[0];
-  const recent=await db.q(`SELECT s.id,s.stage,s.school,s.phone,s.note,s.status,s.created_at,u.name,u.email,c.title course
+  const recent=await db.q(`SELECT s.id,s.stage,s.school,s.phone,s.note,s.status,s.created_at,s.age,CASE WHEN coalesce(s.national_id,'')<>'' THEN '**** '||right(s.national_id,4) ELSE '' END nid,u.name,u.email,c.title course
     FROM subs s JOIN users u ON u.id=s.student_id LEFT JOIN courses c ON c.id=s.course_id ORDER BY s.id DESC LIMIT 8`);
   res.json({totals:t,recent});
 }));
 app.get('/api/admin/courses',auth,admin,wrap(async(req,res)=>{
-  res.json(await db.q(`SELECT c.id,c.title,c.subject,c.stage,c.level,c.description,c.trial_video,c.published,c.position,
+  res.json(await db.q(`SELECT c.id,c.title,c.subject,c.stage,c.level,c.description,c.trial_video,c.published,c.position,c.teacher,(SELECT t.name FROM teachers t WHERE t.id=c.teacher) teacher_name,
    (SELECT count(*) FROM lessons l WHERE l.course_id=c.id)::int lessons,
    (SELECT count(*) FROM questions q WHERE q.course_id=c.id)::int questions,
    (SELECT count(*) FROM enrollments e WHERE e.course_id=c.id)::int learners
@@ -134,8 +219,9 @@ const saveCourse=async(req,res)=>{
   const tv=String(b.trial_video||'').trim();
   if(tv&&!/^https:\/\//.test(tv))return res.status(400).json({error:'invalid'});
   const st=STAGES.includes(b.stage)?b.stage:'first',lv=LEVELS.includes(b.level)?b.level:'beginner';
-  if(id)await db.q('UPDATE courses SET title=$1,subject=$2,stage=$3,level=$4,description=$5,trial_video=$6,published=$7 WHERE id=$8',[title,subject,st,lv,String(b.description||'').slice(0,1500),tv,!!b.published,id]);
-  else await db.q('INSERT INTO courses(title,subject,stage,level,description,trial_video,published,lang) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[title,subject,st,lv,String(b.description||'').slice(0,1500),tv,!!b.published,String(b.lang||'ar').slice(0,5)]);
+  const tch=+b.teacher||0;
+  if(id)await db.q('UPDATE courses SET title=$1,subject=$2,stage=$3,level=$4,description=$5,trial_video=$6,published=$7,teacher=$9 WHERE id=$8',[title,subject,st,lv,String(b.description||'').slice(0,1500),tv,!!b.published,id,tch||null]);
+  else await db.q('INSERT INTO courses(title,subject,stage,level,description,trial_video,published,lang,teacher) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',[title,subject,st,lv,String(b.description||'').slice(0,1500),tv,!!b.published,String(b.lang||'ar').slice(0,5),tch||null]);
   res.json({ok:true});
 };
 app.post('/api/admin/courses',auth,admin,wrap(saveCourse));
@@ -160,13 +246,13 @@ app.post('/api/admin/courses/:id/lessons',auth,admin,wrap(async(req,res)=>{
   if(!title)return res.status(400).json({error:'invalid'});
   const v=String(b.video_url||'').trim();if(v&&!/^https:\/\//.test(v))return res.status(400).json({error:'invalid'});
   const n=(await db.q('SELECT count(*)::int n FROM lessons WHERE course_id=$1',[id]))[0].n;
-  await db.q('INSERT INTO lessons(course_id,title,video_url,body,position) VALUES($1,$2,$3,$4,$5)',[id,title.slice(0,180),v,String(b.body||'').slice(0,40000),n]);
+  await db.q('INSERT INTO lessons(course_id,title,video_url,body,position,free) VALUES($1,$2,$3,$4,$5,$6)',[id,title.slice(0,180),v,String(b.body||'').slice(0,40000),n,!!b.free]);
   res.json({ok:true});
 }));
 app.post('/api/admin/lessons/:id',auth,admin,wrap(async(req,res)=>{
   const id=+req.params.id||0,b=req.body||{};
   const v=String(b.video_url||'').trim();if(v&&!/^https:\/\//.test(v))return res.status(400).json({error:'invalid'});
-  await db.q('UPDATE lessons SET title=$1,video_url=$2,body=$3,position=$4 WHERE id=$5',[String(b.title||'').slice(0,180),v,String(b.body||'').slice(0,40000),+b.position||0,id]);
+  await db.q('UPDATE lessons SET title=$1,video_url=$2,body=$3,position=$4,free=$6 WHERE id=$5',[String(b.title||'').slice(0,180),v,String(b.body||'').slice(0,40000),+b.position||0,id,!!b.free]);
   res.json({ok:true});
 }));
 app.post('/api/admin/lessons/:id/delete',auth,admin,wrap(async(req,res)=>{await db.q('DELETE FROM lessons WHERE id=$1',[+req.params.id||0]);res.json({ok:true})}));
@@ -188,7 +274,7 @@ app.get('/api/admin/students',auth,admin,wrap(async(req,res)=>{
 app.post('/api/admin/students/:id/delete',auth,admin,wrap(async(req,res)=>{await db.q("DELETE FROM users WHERE id=$1 AND role='student'",[+req.params.id||0]);res.json({ok:true})}));
 app.get('/api/admin/subs',auth,admin,wrap(async(req,res)=>{
   const st=String(req.query.status||'');
-  res.json(await db.q(`SELECT s.id,s.stage,s.school,s.phone,s.note,s.status,s.created_at,u.name,u.email,c.title course,c.id course_id
+  res.json(await db.q(`SELECT s.id,s.stage,s.school,s.phone,s.note,s.status,s.created_at,s.age,CASE WHEN coalesce(s.national_id,'')<>'' THEN '**** '||right(s.national_id,4) ELSE '' END nid,u.name,u.email,c.title course,c.id course_id
    FROM subs s JOIN users u ON u.id=s.student_id LEFT JOIN courses c ON c.id=s.course_id
    WHERE ($1='' OR s.status=$1) ORDER BY CASE s.status WHEN 'pending' THEN 0 ELSE 1 END,s.id DESC LIMIT 200`,[st]));
 }));
