@@ -65,7 +65,7 @@ app.get('/api/courses/:id',opt,wrap(async(req,res)=>{
   const uid=req.user?req.user.id:0,id=+req.params.id||0;
   const c=(await db.q(LIST+' WHERE c.id=$2 AND c.published',[uid,id]))[0];
   if(!c)return res.status(404).json({error:'none'});
-  const ls=await db.q('SELECT l.id,l.title,l.video_url,l.body,l.position,coalesce(l.free,false) free,EXISTS(SELECT 1 FROM progress p WHERE p.lesson_id=l.id AND p.user_id=$1) done FROM lessons l WHERE l.course_id=$2 ORDER BY l.position,l.id',[uid,id]);
+  const ls=await db.q('SELECT l.id,l.title,l.video_url,l.body,l.position,coalesce(l.free,false) free,EXISTS(SELECT 1 FROM progress p WHERE p.lesson_id=l.id AND p.user_id=$1) done,(SELECT coalesce(v.watched_end,false) FROM lesson_views v WHERE v.lesson_id=l.id AND v.user_id=$1) watched FROM lessons l WHERE l.course_id=$2 ORDER BY l.position,l.id',[uid,id]);
   const fi=ls.findIndex(l=>l.free),fidx=fi>=0?fi:0;
   const tch=(await db.q('SELECT id,name,bio,subject,is_demo FROM teachers WHERE id=$1',[c.teacher||0]))[0]||null;
   const qs=(await db.q('SELECT id,q,options FROM questions WHERE course_id=$1 ORDER BY id',[id])).map(x=>({id:x.id,q:x.q,options:JSON.parse(x.options)}));
@@ -143,7 +143,8 @@ app.post('/api/lessons/:id/view',auth,student,wrap(async(req,res)=>{
    WHERE l.id=$2 AND (e.user_id IS NOT NULL OR coalesce(l.free,false)
     OR l.id=(SELECT id FROM lessons WHERE course_id=l.course_id ORDER BY position,id LIMIT 1))`,[req.user.id,lid]))[0];
   if(!l)return res.status(403).json({error:'locked'});
-  await db.q('INSERT INTO lesson_views(user_id,lesson_id) VALUES($1,$2) ON CONFLICT(user_id,lesson_id) DO UPDATE SET views=lesson_views.views+1,last_seen=now()',[req.user.id,lid]);
+  const watched=!!(req.body&&req.body.watched);
+  await db.q('INSERT INTO lesson_views(user_id,lesson_id,watched_end) VALUES($1,$2,$3) ON CONFLICT(user_id,lesson_id) DO UPDATE SET views=lesson_views.views+1,last_seen=now(),watched_end=lesson_views.watched_end OR $3',[req.user.id,lid,watched]);
   res.json({ok:true});
 }));
 app.post('/api/courses/:id/quiz',auth,student,wrap(async(req,res)=>{
