@@ -127,7 +127,7 @@ footer{padding:20px 14px 96px}
  .fico{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--p) 12%,transparent);color:var(--p)}
  .trow [data-l]::before{content:attr(data-l);display:block;font-size:10px;font-weight:800;color:var(--mut);letter-spacing:.3px;margin-bottom:2px}
 }
-</style></head><body>
+@media(max-width:599px){.bar{flex-wrap:wrap;row-gap:6px}}</style></head><body>
 <header id="hdr"><div class="bar"><a class="logo" href="#/"><i></i><span id="brand"></span></a><nav id="nav"></nav><select id="lang" class="btn"></select><button class="btn sm" id="th" aria-label="theme">◐</button><span id="auth"></span></div></header>
 <main id="app"></main><nav id="tabbar" class="tabbar"></nav><footer id="foot"></footer><div id="md"></div>
 <script>window.I18N={
@@ -566,7 +566,7 @@ const LEVELS=['beginner','intermediate','advanced'];
 let me=null,tok=localStorage.tok||'',SET={},SUBJ=[];
 const api=async(p,o={})=>{const r=await fetch('/api/'+p,{method:o.body?'POST':'GET',headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},body:o.body?JSON.stringify(o.body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'err'),{code:j.error});return j};
 const isAdmin=()=>/\/admin\/?$/.test(location.pathname);
-const subjName=s=>{const x=SUBJ.find(y=>y.slug===s);return x?(L==='ar'&&x.name_ar?x.name_ar:x.name):s};
+const SUBJ_I18N={fr:{physics:'Physique',chemistry:'Chimie',biology:'Biologie',mathematics:'Mathématiques',arabic:'Arabe',english:'Anglais',french:'Français',geology:'Géologie',history:'Histoire',geography:'Géographie',philosophy:'Philosophie',psychology:'Psychologie',computer:'Informatique'},es:{physics:'Física',chemistry:'Química',biology:'Biología',mathematics:'Matemáticas',arabic:'Árabe',english:'Inglés',french:'Francés',geology:'Geología',history:'Historia',geography:'Geografía',philosophy:'Filosofía',psychology:'Psicología',computer:'Informática'}};const subjName=s=>{const m=(SUBJ_I18N[L]||{})[s];if(m)return m;const x=SUBJ.find(y=>y.slug===s);return x?(L==='ar'&&x.name_ar?x.name_ar:x.name):s};
 const waUrl=course=>'https://wa.me/'+(SET.wa_number||'')+'?text='+encodeURIComponent(t('waCourseMsg').replace('{name}',me?me.name:'').replace('{course}',course.title).replace('{stage}',(t('stage')||{})[course.stage]||course.stage));
 const openWa=u=>window.open(u,'_blank','noopener');
 if(localStorage.theme==='dark'||(!localStorage.theme&&matchMedia('(prefers-color-scheme:dark)').matches))document.body.classList.add('dark');
@@ -607,7 +607,7 @@ function featBlock(){
 async function coursesPage(){
  $('#app').innerHTML=`<h1 style="margin:6px 0 10px">${x('coursesH')}</h1>
  ${F.stage||F.subject?`<div class="card" style="border-color:var(--p);margin-bottom:10px"><b>${x('onbFiltered')}</b> <a href="#" id="onbClear" class="mut">${x('onbClear')}</a></div>`:''}
- <div class="row"><input id="sq" placeholder="${esc(t('search'))}" value="${esc(F.q)}" style="flex:2;min-width:160px"><select id="sg" style="flex:1;min-width:120px"><option value="">${t('allStages')}</option>${STAGES.map(s=>`<option value="${s}" ${F.stage===s?'selected':''}>${t('stage')[s]}</option>`).join('')}</select><select id="ssb" style="flex:1;min-width:120px"><option value="">${x('allSubjects')}</option>${SUBJ.map(s=>`<option value="${esc(s.slug)}" ${F.subject===s.slug?'selected':''}>${esc(L==='ar'&&s.name_ar?s.name_ar:s.name)}</option>`).join('')}</select></div>
+ <div class="row"><input id="sq" placeholder="${esc(t('search'))}" value="${esc(F.q)}" style="flex:2;min-width:160px"><select id="sg" style="flex:1;min-width:120px"><option value="">${t('allStages')}</option>${STAGES.map(s=>`<option value="${s}" ${F.stage===s?'selected':''}>${t('stage')[s]}</option>`).join('')}</select><select id="ssb" style="flex:1;min-width:120px"><option value="">${x('allSubjects')}</option>${SUBJ.map(s=>`<option value="${esc(s.slug)}" ${F.subject===s.slug?'selected':''}>${esc(subjName(s.slug))}</option>`).join('')}</select></div>
  <div id="list" class="grid" style="margin-top:14px"></div>`;
  let tm;const load=async()=>{const p=new URLSearchParams(F).toString();const xs=await api('courses?'+p);const flt=!!(F.q||F.stage||F.subject);$('#list').innerHTML=xs.length?xs.map(cardH).join(''):(flt?empCard(x('noResultsT'),x('noResultsH'),`<button class="btn sm" id="clr">${x('clearF')}</button>`):empCard(x('emptyCoursesT'),x('emptyCoursesH')));const clr=$('#clr');if(clr)clr.onclick=()=>{F.q='';F.stage='';F.subject='';$('#sq').value='';$('#sg').value='';$('#ssb').value='';load()};document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id)};
  $('#sq').oninput=e=>{F.q=e.target.value;clearTimeout(tm);tm=setTimeout(load,250)};$('#sg').onchange=e=>{F.stage=e.target.value;load()};$('#ssb').onchange=e=>{F.subject=e.target.value;load()};
@@ -740,7 +740,7 @@ function ago(d){const diff=(new Date(d).getTime()-Date.now())/1000,r=new Intl.Re
  if(a<86400)return r.format(Math.round(diff/3600),'hour');
  if(a<2592000)return r.format(Math.round(diff/86400),'day');
  return new Date(d).toLocaleDateString(L==='ar'?'ar-EG':L,{day:'numeric',month:'short'})}
-const onbCard=()=>`<h2>${x('onbH')}</h2><div class="card" style="border-color:var(--p)"><p class="mut" style="margin:0 0 10px">${x('onbIntro')}</p><div style="margin:6px 0"><b>${x('onbStage')}</b><div class="row" style="margin-top:6px">${STAGES.map(s=>`<button class="btn sm ${ONB&&ONB.stage===s?'p':''}" data-os="${s}">${t('stage')[s]}</button>`).join('')}</div></div><div style="margin:10px 0"><b>${x('onbSubj')}</b><div class="row" style="margin-top:6px">${SUBJ.map(s=>`<button class="btn sm ${ONB&&ONB.subject===s.slug?'p':''}" data-ob="${esc(s.slug)}">${esc(L==='ar'&&s.name_ar?s.name_ar:s.name)}</button>`).join('')}</div></div><div class="err" id="onbE"></div><button class="btn p" id="onbGo">${x('onbGo')}</button></div>`;
+const onbCard=()=>`<h2>${x('onbH')}</h2><div class="card" style="border-color:var(--p)"><p class="mut" style="margin:0 0 10px">${x('onbIntro')}</p><div style="margin:6px 0"><b>${x('onbStage')}</b><div class="row" style="margin-top:6px">${STAGES.map(s=>`<button class="btn sm ${ONB&&ONB.stage===s?'p':''}" data-os="${s}">${t('stage')[s]}</button>`).join('')}</div></div><div style="margin:10px 0"><b>${x('onbSubj')}</b><div class="row" style="margin-top:6px">${SUBJ.map(s=>`<button class="btn sm ${ONB&&ONB.subject===s.slug?'p':''}" data-ob="${esc(s.slug)}">${esc(subjName(s.slug))}</button>`).join('')}</div></div><div class="err" id="onbE"></div><button class="btn p" id="onbGo">${x('onbGo')}</button></div>`;
 const onbSteps=()=>`<div class="card" style="margin-top:12px"><b>${x('onbStepsH')}</b><ol class="mut" style="margin:8px 0 0;padding-inline-start:18px;line-height:1.7"><li>${x('onbS1')}</li><li>${x('onbS2')}</li><li>${x('onbS3')}</li></ol><a class="btn w" style="margin-top:10px" href="https://wa.me/${esc(SET.wa_number||'')}?text=${encodeURIComponent(x('onbWaMsg'))}" target="_blank" rel="noopener">${x('onbWa')}</a></div>`;
 async function dash(){
  if(!me){location.hash='#/';return}
