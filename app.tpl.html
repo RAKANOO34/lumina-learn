@@ -109,6 +109,16 @@ footer{padding:20px 14px 96px}
  .feat{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--sh)}
  .feat b{font-size:15px}
  .feat p{margin:2px 0 0;font-size:13px;line-height:1.5}
+ .lp{margin:8px 0}
+ .lpframe{position:relative;border-radius:14px;overflow:hidden;background:#000}
+ .lpframe iframe,.lpframe>div{width:100%;aspect-ratio:16/9;display:block;border:0}
+ .lpshield{position:absolute;inset:0;z-index:2;background:transparent}
+ .lpbar{display:flex;align-items:center;gap:10px;margin-top:8px}
+ .lpplay{width:40px;height:40px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:15px;display:grid;place-items:center;flex:none}
+ .lptrack{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+ .lptrack i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--p2))}
+ .lphint{font-size:12px;margin:6px 0 0}
+ .btn[disabled]{opacity:.45;cursor:not-allowed}
  .fico{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--p) 12%,transparent);color:var(--p)}
  .trow [data-l]::before{content:attr(data-l);display:block;font-size:10px;font-weight:800;color:var(--mut);letter-spacing:.3px;margin-bottom:2px}
 }
@@ -128,11 +138,13 @@ fr:{subjectsH:'Choisissez votre matière',coursesH:'Cours',teachersH:'Professeur
 es:{subjectsH:'Elige tu materia',coursesH:'Cursos',teachersH:'Profesores de esta materia',freeVideo:'Vídeo gratis',lockedMsg:'Suscríbete para ver',lockedHint:'Esta lección es parte del curso completo. Envía una solicitud y la administración te la abrirá.',subCta:'Suscribirse',age:'Edad',nid:'Documento de identidad',optional:'opcional',nidHint:'Solo lo ve la administración, nunca se muestra en tu perfil.',subTitle:'Solicitud de suscripción',noTeachers:'Aún no hay profesores para esta materia.',demoTag:'demo',teachCourses:'Cursos',subscribedNow:'Ya estás suscrito',subscribedHint:'Todas las lecciones de este curso están abiertas para ti.',goCourse:'Abrir el curso'}};
 const x=k=>(TX[L]||TX.en)[k]??TX.en[k]??k;
 Object.assign(TX.en,{tracksH:'Choose your track',track_sci:'Scientific',track_lit:'Literary',track_bac:'Baccalaureate',branch_sci_sci:'Science',branch_sci_math:'Mathematics',soon:'Coming soon',branch_pick:'Choose your branch',track_sci_desc:'Physics, chemistry, biology',track_lit_desc:'Languages, humanities',track_bac_desc:'New system',branch_sci_sci_desc:'Physics · Chemistry · Biology',branch_sci_math_desc:'Mathematics · Physics'});
-Object.assign(TX.en,{homeTab:'Home',aboutH:'About Tafawuq',featSub:'Everything a secondary student needs, in one app.',f1t:'Lessons by track',f1d:'Scientific or literary, with each subject split into its own lessons in order.',f2t:'Free trial lesson',f2d:'Watch a full lesson before you subscribe to anything.',f3t:'Progress tracking',f3d:'We keep count of every lesson you finish and every course you are in.',f4t:'Completion certificate',f4d:'A certificate in your name when you finish a course.',f5t:'Ask about any lesson',f5d:'Ask your question under the lesson and the administration answers you.',f6t:'Talk to the administration',f6d:'Direct messages for any question, from inside the app.'});
-Object.assign(TX.ar,{homeTab:'الرئيسية',aboutH:'عن المنصة',featSub:'كل اللي طالب الثانوي محتاجه في مكان واحد.',f1t:'دروس مرتبة حسب مسارك',f1d:'علمي أو أدبي، وكل مادة ليها دروسها بالترتيب من أول درس لآخر درس.',f2t:'درس تجريبي مجاني',f2d:'اتفرج على درس كامل قبل ما تشترك في أي حاجة.',f3t:'متابعة تقدمك',f3d:'بنحسبلك كل درس خلصته وكل دورة انت مشترك فيها.',f4t:'شهادة إتمام',f4d:'شهادة باسمك بعد ما تخلص الدورة كاملة.',f5t:'اسأل في أي درس',f5d:'اكتب سؤالك تحت الدرس والإدارة بترد عليك.',f6t:'كلّم الإدارة',f6d:'رسائل مباشرة لأي استفسار من جوه المنصة.'});
+Object.assign(TX.en,{watchHint:'Watch the video to the end to unlock “Mark as done”.',watchDone:'Watched to the end. You can mark the lesson done.',watchSeek:'Seeking is off in lessons. Watch it in order.',homeTab:'Home',aboutH:'About Tafawuq',featSub:'Everything a secondary student needs, in one app.',f1t:'Lessons by track',f1d:'Scientific or literary, with each subject split into its own lessons in order.',f2t:'Free trial lesson',f2d:'Watch a full lesson before you subscribe to anything.',f3t:'Progress tracking',f3d:'We keep count of every lesson you finish and every course you are in.',f4t:'Completion certificate',f4d:'A certificate in your name when you finish a course.',f5t:'Ask about any lesson',f5d:'Ask your question under the lesson and the administration answers you.',f6t:'Talk to the administration',f6d:'Direct messages for any question, from inside the app.',watchErr:'The video could not load. You can mark the lesson done and the administration will check it.'});
+Object.assign(TX.ar,{watchHint:'اتفرج على الفيديو لآخره عشان تقدر تعلّم الدرس كـ«تم الإنجاز».',watchDone:'خلّصت الفيديو. تقدر تعلّم الدرس كـ«تم الإنجاز».',watchSeek:'تقديم وتأخير الفيديو مقفول في الدروس. اتفرج بالترتيب.',homeTab:'الرئيسية',aboutH:'عن المنصة',featSub:'كل اللي طالب الثانوي محتاجه في مكان واحد.',f1t:'دروس مرتبة حسب مسارك',f1d:'علمي أو أدبي، وكل مادة ليها دروسها بالترتيب من أول درس لآخر درس.',f2t:'درس تجريبي مجاني',f2d:'اتفرج على درس كامل قبل ما تشترك في أي حاجة.',f3t:'متابعة تقدمك',f3d:'بنحسبلك كل درس خلصته وكل دورة انت مشترك فيها.',f4t:'شهادة إتمام',f4d:'شهادة باسمك بعد ما تخلص الدورة كاملة.',f5t:'اسأل في أي درس',f5d:'اكتب سؤالك تحت الدرس والإدارة بترد عليك.',f6t:'كلّم الإدارة',f6d:'رسائل مباشرة لأي استفسار من جوه المنصة.',watchErr:'الفيديو مش راضي يحمّل. تقدر تعلّم الدرس كـ«تم الإنجاز» والإدارة هتراجعه.'});
 Object.assign(TX.ar=TX.ar||{},{tracksH:'اختار مسارك',track_sci:'علمي',track_lit:'أدبي',track_bac:'بكالوريا',branch_sci_sci:'علمي علوم',branch_sci_math:'علمي رياضة',soon:'سيتوفر قريباً',branch_pick:'اختار الفرع',track_sci_desc:'فيزياء وكيمياء وأحياء',track_lit_desc:'لغات وأدب وفلسفة',track_bac_desc:'نظام جديد',branch_sci_sci_desc:'فيزياء · كيمياء · أحياء',branch_sci_math_desc:'رياضة · فيزياء'});
 Object.assign(TX.fr=TX.fr||{},{tracksH:'Choisissez votre filière',track_sci:'Scientifique',track_lit:'Littéraire',track_bac:'Baccalauréat',branch_sci_sci:'Sciences',branch_sci_math:'Mathématiques',soon:'Bientôt disponible',branch_pick:'Choisissez la branche'});
 Object.assign(TX.es=TX.es||{},{tracksH:'Elige tu rama',track_sci:'Científico',track_lit:'Literario',track_bac:'Bachillerato',branch_sci_sci:'Ciencias',branch_sci_math:'Matemáticas',soon:'Próximamente',branch_pick:'Elige la rama'});
+Object.assign(TX.fr=TX.fr||{},{watchErr:'La vidéo n\'a pas pu se charger. Vous pouvez marquer la leçon comme faite.'});
+Object.assign(TX.es=TX.es||{},{watchErr:'El vídeo no se pudo cargar. Puedes marcar la lección como hecha.'});
 const LOC=()=>L==='ar'?'ar-EG-u-nu-latn':L;
 const dfmt=d=>new Date(d).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'});
 const dtfmt=d=>new Date(d).toLocaleString(LOC(),{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'});
@@ -239,6 +251,41 @@ async function subscribePage(id){
  <div class="mut" style="margin-top:10px">${t('waHint')} <b dir="ltr">${esc(SET.wa_number||'')}</b></div><div class="err" id="se"></div><button class="btn p" id="send">${t('waBtn')}</button><div class="mut" id="sok"></div></div>`;
  $('#send').onclick=async()=>{try{await api('subscribe',{body:{course_id:c.id,age:$('#sa').value,stage:$('#ss').value,school:$('#sc').value,phone:$('#sp').value,national_id:$('#sn').value,note:$('#snote').value}});$('#sok').textContent=t('reqSent');$('#se').textContent=''}catch(e){$('#se').textContent=e.code==='exists'?t('reqExists'):t('err');return}openWa(waUrl(c))};
 }
+
+let YTREADY=null;
+function loadYT(){ if(window.YT&&window.YT.Player)return Promise.resolve(); if(!YTREADY){ YTREADY=new Promise(res=>{ const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); window.onYouTubeIframeAPIReady=()=>res(); }); } return YTREADY; }
+function vidId(u){ const m=String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/); return m?m[1]:''; }
+function fmtT(t){ t=Math.max(0,Math.floor(t||0)); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); }
+function lessonPlayer(box,l,onWatched){
+  const id=vidId(l.video_url);
+  if(!id)return;
+  const el=document.createElement('div'); el.className='lp';
+  el.innerHTML=`<div class="lpframe"><div class="lpv"></div><div class="lpshield"></div></div>
+    <div class="lpbar"><button class="lpplay" type="button" aria-label="play">▶</button><div class="lptrack"><i></i></div><span class="lptime mut">0:00</span></div>
+    <p class="mut lphint">${x('watchHint')}</p>`;
+  box.appendChild(el);
+  const hint=el.querySelector('.lphint'), bar=el.querySelector('.lptrack i'), time=el.querySelector('.lptime'), btn=el.querySelector('.lpplay');
+  let pl=null, dur=0, last=0, done=!!l.watched, timer=null, guard=null;
+  const unlock=(soft)=>{ if(done)return; done=true; hint.textContent=soft?x('watchErr'):x('watchDone'); if(typeof onWatched==='function')onWatched(!!soft); };
+  if(done)hint.textContent=x('watchDone');
+  guard=setTimeout(()=>{ if(!pl)unlock(true); },10000);
+  loadYT().then(()=>{
+    pl=new YT.Player(el.querySelector('.lpv'),{videoId:id,playerVars:{controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,playsinline:1,iv_load_policy:3,cc_load_policy:0},events:{
+      onReady:e=>{ clearTimeout(guard); dur=e.target.getDuration()||0; if(l.watched)unlock(); },
+      onError:()=>unlock(true),
+      onStateChange:e=>{ if(e.data===1){ btn.textContent='❚❚'; tick(); } else { btn.textContent='▶'; clearInterval(timer); if(e.data===0&&dur)unlock(false); } }
+    }});
+  });
+  function tick(){ clearInterval(timer); timer=setInterval(()=>{
+    if(!pl||typeof pl.getCurrentTime!=='function')return;
+    const t=pl.getCurrentTime()||0; const d=pl.getDuration()||dur||0;
+    if(d){ dur=d; bar.style.width=Math.min(100,(t/d)*100)+'%'; time.textContent=fmtT(t)+' / '+fmtT(d); }
+    if(t>last+1.6){ try{ pl.seekTo(last,true); }catch(e){} hint.textContent=x('watchSeek'); return; }
+    last=t;
+    if(d&&t>=d-1.5) unlock();
+  },700); }
+  btn.onclick=()=>{ if(!pl||typeof pl.playVideo!=='function')return; const st=pl.getPlayerState&&pl.getPlayerState(); if(st===1){pl.pauseVideo()}else{pl.playVideo()} };
+}
 function ytEmbed(u){const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);return m?`<div class="ytw"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=1" allow="accelerometer;autoplay;encrypted-media;gyroscope;picture-in-picture;fullscreen" allowfullscreen loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"></iframe><div class="yts" aria-hidden="true"></div></div>`:`<p><a class="tag" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></p>`}
 function lessonHtml(body){return String(body).split('\n').filter(l=>!/^\[lab:[a-z]+\]$/i.test(l.trim())).map(l=>l.trim()?`<p>${esc(l)}</p>`:'').join('')}
 const subBox=c=>{
@@ -258,7 +305,8 @@ async function course(id){
  if($('#en2'))$('#en2').onclick=()=>authBox('signup');
  if($('#rq'))$('#rq').onclick=async()=>{try{await api('subscribe',{body:{course_id:c.id,school:$('#rsc').value,phone:$('#rp').value,note:$('#rn').value}});$('#rok').textContent=t('reqSent');$('#re').textContent=''}catch(e){$('#re').textContent=e.code==='exists'?t('reqExists'):t('err')}openWa(waUrl(c))};
  document.querySelectorAll('.les').forEach(e=>e.onclick=()=>{const l=c.lessons_list[+e.dataset.i],b=$('#lb'+e.dataset.i);if(l.locked){b.hidden=false;b.innerHTML=`<div class="lockbox"><b>${x('lockedMsg')}</b><p class="mut" style="margin:6px 0 10px">${x('lockedHint')}</p><a class="btn p" href="#/subscribe/${c.id}">${x('subCta')}</a></div>`;return}
-  b.hidden=!b.hidden;if(!b.hidden){if(st)api('lessons/'+l.id+'/view',{body:{}}).catch(()=>{});b.innerHTML=`${l.video_url?ytEmbed(l.video_url):''}<div class="lbody">${lessonHtml(l.body)}</div>${st&&!l.done?`<button class="btn sm p" data-d="${l.id}">${t('markDone')}</button>`:''}${st?`<div class="qabox"><b>${x('qaH')}</b><div class="qalist"></div><label style="margin-top:8px">${x('qaAsk')}</label><textarea class="qat" rows="2"></textarea><div class="err"></div><button class="btn sm p" data-qask="${l.id}">${x('qaSend')}</button></div>`:''}`;
+  b.hidden=!b.hidden;if(!b.hidden){if(st)api('lessons/'+l.id+'/view',{body:{}}).catch(()=>{});b.innerHTML=`<div class="lpbox"></div><div class="lbody">${lessonHtml(l.body)}</div>${st&&!l.done?`<button class="btn sm p" data-d="${l.id}"${l.video_url&&!l.watched?' disabled':''}>${t('markDone')}</button>`:''}${st?`<div class="qabox"><b>${x('qaH')}</b><div class="qalist"></div><label style="margin-top:8px">${x('qaAsk')}</label><textarea class="qat" rows="2"></textarea><div class="err"></div><button class="btn sm p" data-qask="${l.id}">${x('qaSend')}</button></div>`:''}`;
+  if(l.video_url){lessonPlayer(b.querySelector('.lpbox'),l,(soft)=>{const db2=b.querySelector('[data-d]');if(db2)db2.disabled=false;if(!soft)api('lessons/'+l.id+'/view',{body:{watched:true}}).catch(()=>{});});}
   const d=b.querySelector('[data-d]');if(d)d.onclick=async()=>{await api('lessons/'+l.id+'/complete',{body:{}});course(id)};
   const qk=b.querySelector('[data-qask]');if(qk){loadQA(b,l.id);qk.onclick=async()=>{try{await api('lessons/'+l.id+'/ask',{body:{body:b.querySelector('.qat').value}});b.querySelector('.qat').value='';loadQA(b,l.id)}catch(e){b.querySelector('.err').textContent=t('err')}}}
  }});
