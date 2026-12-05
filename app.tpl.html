@@ -124,12 +124,12 @@ footer{padding:20px 14px 96px}
  .lpwrap{display:block}
  .lpfs{margin-inline-start:auto;border:0;background:transparent;color:inherit;font-size:20px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:8px}
  .lpfs:hover{background:rgba(127,127,127,.18)}
- .lpwrap:fullscreen{display:flex;flex-direction:column;justify-content:center;width:100vw;height:100vh;background:#000;border-radius:0}
- .lpwrap:-webkit-full-screen{display:flex;flex-direction:column;justify-content:center;width:100vw;height:100vh;background:#000;border-radius:0}
- .lpwrap:fullscreen .lpframe,.lpwrap:-webkit-full-screen .lpframe{flex:1;min-height:0;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center}
- .lpwrap:fullscreen .lpframe>.lpv,.lpwrap:fullscreen .lpframe>iframe,.lpwrap:-webkit-full-screen .lpframe>.lpv,.lpwrap:-webkit-full-screen .lpframe>iframe{width:100%;height:auto;aspect-ratio:16/9;max-height:100%}
- .lpwrap:fullscreen .lpbar,.lpwrap:-webkit-full-screen .lpbar{background:#0a0b12;color:#fff;margin:0;padding:10px 14px}
- .lpwrap:fullscreen .lptrack,.lpwrap:-webkit-full-screen .lptrack{background:rgba(255,255,255,.28)}
+ .lpwrap:fullscreen,.lpwrap:-webkit-full-screen,.lpwrap.lpfsfall{display:flex;flex-direction:column;justify-content:center;width:100vw;height:100vh;background:#000;border-radius:0}
+ .lpwrap.lpfsfall{position:fixed;inset:0;z-index:99999;margin:0;max-width:none}
+ .lpwrap:fullscreen .lpframe,.lpwrap:-webkit-full-screen .lpframe,.lpwrap.lpfsfall .lpframe{flex:1;min-height:0;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center}
+ .lpwrap:fullscreen .lpframe>.lpv,.lpwrap:fullscreen .lpframe>iframe,.lpwrap:-webkit-full-screen .lpframe>.lpv,.lpwrap:-webkit-full-screen .lpframe>iframe,.lpwrap.lpfsfall .lpframe>.lpv,.lpwrap.lpfsfall .lpframe>iframe{width:100%;height:auto;aspect-ratio:16/9;max-height:100%}
+ .lpwrap:fullscreen .lpbar,.lpwrap:-webkit-full-screen .lpbar,.lpwrap.lpfsfall .lpbar{background:#0a0b12;color:#fff;margin:0;padding:10px 14px}
+ .lpwrap:fullscreen .lptrack,.lpwrap:-webkit-full-screen .lptrack,.lpwrap.lpfsfall .lptrack{background:rgba(255,255,255,.28)}
  .lpplay{width:40px;height:40px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:15px;display:grid;place-items:center;flex:none}
  .lptrack{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
  .lptrack i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--p2))}
@@ -304,14 +304,27 @@ function lessonPlayer(box,l,onWatched,onDone){
   if(endBtn)endBtn.onclick=()=>{ if(typeof onDone==='function')onDone(); };
   const hint=el.querySelector('.lphint'), bar=el.querySelector('.lptrack i'), time=el.querySelector('.lptime'), btn=el.querySelector('.lpplay');
  const wrap=el.querySelector('.lpwrap'), fsb=el.querySelector('.lpfs');
- const fsSet=on=>{ if(fsb){fsb.textContent=on?'⤡':'⛶';fsb.setAttribute('aria-label',on?'exit fullscreen':'fullscreen');} };
- const fsChange=()=>fsSet(!!(document.fullscreenElement||document.webkitFullscreenElement));
+ const fsSet=on=>{ if(fsb){fsb.textContent=on?'⤡':'⛶';fsb.setAttribute('aria-label',on?'exit fullscreen':'fullscreen');fsb.title=on?'exit fullscreen':'fullscreen';} };
+ const fsBridge=()=>{ try{ return window.AndroidFS||null; }catch(e){ return null; } };
+ const fsNative=on=>{ const b=fsBridge(); if(b){ try{ on?b.enter():b.exit(); }catch(e){} } };
+ const fsActive=()=>!!(document.fullscreenElement||document.webkitFullscreenElement||wrap.classList.contains('lpfsfall'));
+ const fsLock=()=>{ try{ if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} };
+ const fsApply=on=>{ fsSet(on); fsNative(on); if(on)fsLock(); };
+ const fsChange=()=>{ const on=fsActive(); if(!on)wrap.classList.remove('lpfsfall'); fsApply(on); };
  document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange);
- if(fsb)fsb.onclick=()=>{ const d=document, cur=d.fullscreenElement||d.webkitFullscreenElement;
-   if(cur){ const ex=d.exitFullscreen||d.webkitExitFullscreen; if(ex)ex.call(d); return; }
+ const fsFall=()=>{ wrap.classList.add('lpfsfall'); fsApply(true); };
+ const fsExit=()=>{ const d=document; wrap.classList.remove('lpfsfall');
+   const ex=d.exitFullscreen||d.webkitExitFullscreen;
+   if((d.fullscreenElement||d.webkitFullscreenElement)&&ex){ try{ ex.call(d); }catch(e){} }
+   fsApply(false);
+ };
+ if(fsb)fsb.onclick=()=>{ const d=document;
+   if(fsActive()){ fsExit(); return; }
    const rq=wrap.requestFullscreen||wrap.webkitRequestFullscreen;
-   if(!rq)return;
-   try{ const pr=rq.call(wrap); if(pr&&pr.then)pr.then(()=>{ try{ if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} }).catch(()=>{}); }catch(e){}
+   let started=false;
+   if(rq){ try{ const pr=rq.call(wrap); started=true; if(pr&&pr.then)pr.then(()=>fsApply(true)).catch(()=>{}); }catch(e){ started=false; } }
+   if(!started){ fsFall(); return; }
+   setTimeout(()=>{ if(!(d.fullscreenElement||d.webkitFullscreenElement))fsFall(); },260);
  };
   let pl=null, dur=0, last=0, done=!!l.watched, timer=null, guard=null;
   const unlock=(soft)=>{ if(done)return; done=true; hint.textContent=soft?x('watchErr'):x('watchDone'); if(!soft){const e2=el.querySelector('.lpend'); if(e2)e2.classList.add('on');} if(typeof onWatched==='function')onWatched(!!soft); };
