@@ -217,6 +217,14 @@ app.post('/api/admin/subjects/:id/delete',auth,admin,wrap(async(req,res)=>{
   if((await db.q('SELECT 1 FROM courses WHERE subject=$1 LIMIT 1',[s.slug])).length)return res.status(409).json({error:'inuse'});
   await db.q('DELETE FROM subjects WHERE id=$1',[s.id]);res.json({ok:true});
 }));
+app.post('/api/admin/password',auth,admin,wrap(async(req,res)=>{
+  const {current,next}=req.body||{};
+  if(!next||String(next).length<8)return res.status(400).json({error:'invalid'});
+  const u=(await db.q('SELECT pass FROM users WHERE id=$1',[req.user.id]))[0];
+  if(!check(String(current||''),u.pass))return res.status(400).json({error:'bad'});
+  await db.q('UPDATE users SET pass=$1 WHERE id=$2',[hash(String(next)),req.user.id]);
+  res.json({ok:true});
+}));
 app.get('/api/admin/settings',auth,admin,wrap(async(req,res)=>{
   const rows=await db.q('SELECT k,v FROM settings');
   const o={};for(const r of rows)o[r.k]=r.v;res.json(o);
