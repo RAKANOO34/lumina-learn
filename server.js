@@ -64,7 +64,64 @@ app.get('/api/courses/:id',opt,wrap(async(req,res)=>{
   const best=uid?(await db.q('SELECT max(score) s,max(total) t FROM attempts WHERE user_id=$1 AND course_id=$2',[uid,id]))[0]:null;
   const canSee=c.enrolled;
   const rq=uid?(await db.q('SELECT status FROM subs WHERE student_id=$1 AND course_id=$2 ORDER BY id DESC LIMIT 1',[uid,id]))[0]:null;
-  res.json({...c,teacher_info:tch,request:rq?rq.status:null,lessons_list:ls.map((l,i)=>canSee?{...l,free:l.free||i===fidx}:i===fidx?{...l,free:true}:{id:l.id,title:l.title,position:l.position,free:false,locked:true}),questions:qs.length&&canSee?qs:[],question_count:qs.length,best});
+  const doneCount=ls.filter(l=>l.done).length;
+  const completed=!!canSee&&ls.length>0&&doneCount===ls.length;
+  res.json({...c,completed,done_count:doneCount,teacher_info:tch,request:rq?rq.status:null,lessons_list:ls.map((l,i)=>canSee?{...l,free:l.free||i===fidx}:i===fidx?{...l,free:true}:{id:l.id,title:l.title,position:l.position,free:false,locked:true}),questions:qs.length&&canSee?qs:[],question_count:qs.length,best});
+}));
+const enrolledIn=async(uid,lid)=>(await db.q('SELECT l.id,l.course_id FROM lessons l JOIN enrollments e ON e.course_id=l.course_id AND e.user_id=$1 WHERE l.id=$2',[uid,lid]))[0];
+app.get('/api/lessons/:id/qa',auth,wrap(async(req,res)=>{
+  const lid=+req.params.id||0;
+  const l=await enrolledIn(req.user.id,lid);
+  if(!l&&req.user.role!=='admin')return res.status(403).json({error:'forbidden'});
+  res.json(await db.q(`SELECT q.id,q.body,q.answer,q.answered_at,q.created_at,q.user_id,u.name FROM qa q JOIN users u ON u.id=q.user_id WHERE q.lesson_id=$1 ORDER BY q.id DESC LIMIT 50`,[lid]));
+}));
+app.post('/api/lessons/:id/ask',auth,student,wrap(async(req,res)=>{
+  const body=String((req.body||{}).body||'').trim();
+  if(!body||body.length>1200)return res.status(400).json({error:'invalid'});
+  const l=await enrolledIn(req.user.id,+req.params.id||0);
+  if(!l)return res.status(403).json({error:'forbidden'});
+  await db.q('INSERT INTO qa(lesson_id,user_id,body) VALUES($1,$2,$3)',[l.id,req.user.id,body]);
+  res.json({ok:true});
+}));
+app.get('/api/messages',auth,wrap(async(req,res)=>{
+  await db.q('UPDATE dm SET read_by_student=true WHERE user_id=$1 AND from_admin',[req.user.id]);
+  const rs=await db.q('SELECT id,from_admin,body,created_at FROM dm WHERE user_id=$1 ORDER BY id DESC LIMIT 100',[req.user.id]);
+  res.json(rs.reverse());
+}));
+app.post('/api/messages',auth,student,wrap(async(req,res)=>{
+  const body=String((req.body||{}).body||'').trim();
+  if(!body||body.length>1500)return res.status(400).json({error:'invalid'});
+  await db.q('INSERT INTO dm(user_id,from_admin,body,read_by_student) VALUES($1,false,$2,true)',[req.user.id,body]);
+  res.json({ok:true});
+}));
+app.get('/api/admin/qa',auth,admin,wrap(async(req,res)=>{
+  const open=req.query.filter==='open';
+  const where=open?"WHERE coalesce(q.answer,'')='' ":"";
+  res.json(await db.q(`SELECT q.id,q.body,q.answer,q.created_at,q.answered_at,q.lesson_id,l.title lesson,u.name,u.email FROM qa q JOIN lessons l ON l.id=q.lesson_id JOIN users u ON u.id=q.user_id ${where}ORDER BY (coalesce(q.answer,'')='') DESC, q.id DESC LIMIT 200`));
+}));
+app.post('/api/admin/qa/:id/answer',auth,admin,wrap(async(req,res)=>{
+  const answer=String((req.body||{}).answer||'').trim();
+  if(!answer||answer.length>1500)return res.status(400).json({error:'invalid'});
+  await db.q('UPDATE qa SET answer=$1,answered_at=now() WHERE id=$2',[answer,+req.params.id||0]);
+  res.json({ok:true});
+}));
+app.get('/api/admin/threads',auth,admin,wrap(async(req,res)=>{
+  res.json(await db.q(`SELECT u.id,u.name,u.email,
+   (SELECT count(*) FROM dm m WHERE m.user_id=u.id AND NOT m.from_admin AND NOT m.read_by_admin)::int unread,
+   (SELECT m.body FROM dm m WHERE m.user_id=u.id ORDER BY m.id DESC LIMIT 1) last,
+   (SELECT m.created_at FROM dm m WHERE m.user_id=u.id ORDER BY m.id DESC LIMIT 1) last_at
+   FROM users u WHERE u.role='student' AND EXISTS(SELECT 1 FROM dm m WHERE m.user_id=u.id) ORDER BY last_at DESC NULLS LAST LIMIT 200`));
+}));
+app.get('/api/admin/thread/:id',auth,admin,wrap(async(req,res)=>{
+  const id=+req.params.id||0;
+  await db.q('UPDATE dm SET read_by_admin=true WHERE user_id=$1 AND NOT from_admin',[id]);
+  res.json(await db.q('SELECT id,from_admin,body,created_at FROM dm WHERE user_id=$1 ORDER BY id LIMIT 200',[id]));
+}));
+app.post('/api/admin/thread/:id',auth,admin,wrap(async(req,res)=>{
+  const body=String((req.body||{}).body||'').trim();
+  if(!body||body.length>1500)return res.status(400).json({error:'invalid'});
+  await db.q('INSERT INTO dm(user_id,from_admin,body,read_by_admin) VALUES($1,true,$2,true)',[+req.params.id||0,body]);
+  res.json({ok:true});
 }));
 app.post('/api/lessons/:id/complete',auth,student,wrap(async(req,res)=>{
   const l=(await db.q('SELECT l.id FROM lessons l JOIN enrollments e ON e.course_id=l.course_id AND e.user_id=$1 WHERE l.id=$2',[req.user.id,+req.params.id||0]))[0];
