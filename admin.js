@@ -22,7 +22,7 @@ wa:'رقم واتساب (بكود الدولة بدون +)',heroEnT:'عنوان 
 changePw:'تغيير كلمة المرور',current:'كلمة المرور الحالية',newPw:'كلمة المرور الجديدة (٨ أحرف أو أكثر)',pwChanged:'تم تغيير كلمة المرور.',pwBad:'كلمة المرور الحالية غير صحيحة.',analytics:'التحليلات',learners:'الطلاب',completions:'مرات الإكمال',perLesson:'مرات الإكمال لكل درس',enrolledStudents:'الطلاب المشتركون',none:'لا يوجد شيء بعد.',noData:'لا توجد بيانات بعد.',openSite:'افتح الموقع'}
 };
 let atok=localStorage.atok||'';
-let A={tab:'teachers',cid:null,tpage:null};
+let A={tab:'teachers',cid:null,tpage:null,qfilter:'',thread:null};
 const aesc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ta=k=>{const d=ADM[L]||ADM.en;return d[k]??ADM.en[k]??k};
 const ADM2={
@@ -35,6 +35,9 @@ en:{edit:'Edit',addVideo:'Add video',videos:'Videos',noVideos:'No videos in this
 ar:{edit:'تعديل',addVideo:'إضافة فيديو',videos:'الفيديوهات',noVideos:'مفيش فيديوهات في الدورة دي لسه.',noVideo:'مفيش رابط فيديو لسه',noCoursesT:'لسه مفيش دورات للمدرس ده',noCoursesH:'أضف دورة الأول، وبعدها ضيف فيها الفيديوهات.',noBio:'مفيش نبذة لسه',freeBadge:'مجاني',open:'افتح'},
 fr:{edit:'Modifier',addVideo:'Ajouter une vidéo',videos:'Vidéos',noVideos:'Pas encore de vidéos dans ce cours.',noVideo:'Pas encore de lien',noCoursesT:'Pas encore de cours pour ce professeur',noCoursesH:'Ajoutez un cours, puis ses vidéos.',noBio:'Pas encore de présentation',freeBadge:'Gratuit',open:'Ouvrir'},
 es:{edit:'Editar',addVideo:'Añadir vídeo',videos:'Vídeos',noVideos:'Aún no hay vídeos en este curso.',noVideo:'Aún sin enlace de vídeo',noCoursesT:'Aún no hay cursos de este profesor',noCoursesH:'Añade un curso y luego sus vídeos.',noBio:'Aún sin presentación',freeBadge:'Gratis',open:'Abrir'}};Object.keys(ADM3).forEach(k=>{if(ADM[k])Object.assign(ADM[k],ADM3[k])});
+const ADM4={
+en:{qaTab:'Questions',msgsTab:'Messages',answered:'Answered',unanswered:'Waiting',answerLbl:'Your answer',sendAnswer:'Send answer',noQA:'No questions yet',noQAH:'Student questions on lessons appear here.',noMsgs:'No messages yet',noMsgsH:'Messages students send from their Messages page appear here.',send:'Send',answer:'Answer',threadFor:'Conversation with'},
+ar:{qaTab:'أسئلة الطلاب',msgsTab:'الرسائل',answered:'تم الرد',unanswered:'بدون رد',answerLbl:'ردك',sendAnswer:'ابعت الرد',noQA:'لا توجد أسئلة بعد',noQAH:'أسئلة الطلاب على الدروس بتظهر هنا.',noMsgs:'لا توجد رسائل بعد',noMsgsH:'رسائل الطلاب من صفحة الرسائل بتظهر هنا.',send:'إرسال',answer:'الرد',threadFor:'محادثة مع'}};Object.keys(ADM4).forEach(k=>{if(ADM[k])Object.assign(ADM[k],ADM4[k])});
 const aemp=(t1,h)=>`<div class="card emp"><b dir="auto">${aesc(t1)}</b><p class="mut" dir="auto">${aesc(h)}</p></div>`;
 const aapi=async(p,o={})=>{const r=await fetch('/api/'+p,{method:o.body?'POST':'GET',headers:{'content-type':'application/json',...(atok?{authorization:'Bearer '+atok}:{})},body:o.body?JSON.stringify(o.body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'err'),{code:j.error});return j};
 const subjLbl=s=>{const x=SUBJ.find(y=>y.slug===s);return x?(L==='ar'&&x.name_ar?x.name_ar:x.name):s};
@@ -67,15 +70,17 @@ async function adminLogin(msg){
 async function adminHome(){
  const [sum,sbs]=await Promise.all([aapi('admin/summary'),aapi('admin/subjects')]);
  SUBJ=sbs||[];
- const tabs=[['teachers',ta('teachers')],['courses',ta('courses')],['over',ta('over')],['students',ta('students')],['requests',ta('requests')],['subjects',ta('subjects')],['settings',ta('settings')]];
+ const tabs=[['teachers',ta('teachers')],['qa',ta('qaTab')],['msgs',ta('msgsTab')],['courses',ta('courses')],['over',ta('over')],['students',ta('students')],['requests',ta('requests')],['subjects',ta('subjects')],['settings',ta('settings')]];
  document.getElementById('app').innerHTML=`<div class="admhead"><div class="bar"><div class="logo"><i></i><span>Lumina · ${ta('admin')}</span></div><nav>${tabs.map(([k,l])=>`<a href="#" data-tab="${k}" class="${A.tab===k?'on':''}">${l}</a>`).join('')}</nav><select id="alang" class="btn">${Object.keys(I18N).map(k=>`<option value="${k}" ${L===k?'selected':''}>${I18N[k].name}</option>`).join('')}</select><button class="btn sm" id="aout">${ta('logout')}</button></div></div><div id="panel"></div>`;
  document.getElementById('alang').onchange=e=>{localStorage.lang=e.target.value;L=e.target.value;adminHome()};
  document.getElementById('aout').onclick=async()=>{try{await aapi('logout',{body:{}})}catch(e){}atok='';localStorage.atok='';adminLogin()};
- document.querySelectorAll('[data-tab]').forEach(a=>a.onclick=e=>{e.preventDefault();A.tab=a.dataset.tab;A.cid=null;A.tpage=null;adminHome()});
+ document.querySelectorAll('[data-tab]').forEach(a=>a.onclick=e=>{e.preventDefault();A.tab=a.dataset.tab;A.cid=null;A.tpage=null;A.thread=null;adminHome()});
  const p=document.getElementById('panel');
  if(A.tab==='over')p.innerHTML=admOverview(sum);
  else if(A.tab==='courses')p.innerHTML=A.cid?await admCourse(A.cid):await admCourses();
  else if(A.tab==='teachers')p.innerHTML=A.tpage?await admTeacherPage(A.tpage):await admTeachers();
+ else if(A.tab==='qa')p.innerHTML=await admQA();
+ else if(A.tab==='msgs')p.innerHTML=A.thread?await admThread(A.thread):await admThreads();
  else if(A.tab==='students')p.innerHTML=await admStudents();
  else if(A.tab==='requests')p.innerHTML=await admRequests();
  else if(A.tab==='subjects')p.innerHTML=admSubjects();
@@ -146,6 +151,23 @@ async function admTeacherPage(id){
  ${cs||aemp(ta('noCoursesT'),ta('noCoursesH'))}
  <div id="cform"></div><div id="tform"></div>`;
 }
+async function admQA(){
+ const open=(A.qfilter||'')!=='all';
+ const xs=await aapi('admin/qa'+(open?'?filter=open':''));
+ const rows=xs.map(q=>`<div class="rq"><div class="row" style="justify-content:space-between"><div><b dir="auto">${aesc(q.name)}</b> <span class="mut" dir="ltr">${aesc(q.email)}</span></div><span class="tag ${q.answer?'ok':'d'}">${q.answer?ta('answered'):ta('unanswered')}</span></div><div class="mut" style="margin-top:4px">${aesc(q.lesson||'')} · ${adate(q.created_at)}</div><div style="margin-top:6px" dir="auto">${aesc(q.body)}</div>${q.answer?`<div class="qans" dir="auto" style="margin-top:8px"><b class="mut">${ta('answerLbl')}:</b> ${aesc(q.answer)}</div>`:`<div style="margin-top:8px"><textarea data-qat="${q.id}" rows="2"></textarea><div class="row" style="margin-top:6px"><button class="btn p sm" data-qans="${q.id}">${ta('sendAnswer')}</button><span class="mut"></span></div></div>`}</div>`).join('');
+ return `<h2 style="margin-top:6px">${ta('qaTab')} (${xs.length})</h2><div class="chips"><span class="chip ${(A.qfilter||'')!=='all'?'on':''}" data-qf="">${ta('unanswered')}</span><span class="chip ${A.qfilter==='all'?'on':''}" data-qf="all">${ta('all')}</span></div><div class="card">${rows||aemp(ta('noQA'),ta('noQAH'))}</div>`;
+}
+async function admThreads(){
+ const xs=await aapi('admin/threads');window.__TH=xs;
+ const rows=xs.map(t=>`<div class="trow" data-tmsg="${t.id}" style="grid-template-columns:1.5fr 1.7fr .5fr .7fr"><div><b dir="auto">${aesc(t.name)}</b><div class="mut" dir="ltr">${aesc(t.email)}</div></div><div class="mut" dir="auto">${aesc(String(t.last||'').slice(0,80))}</div><div>${t.unread?`<span class="tag d">${t.unread}</span>`:''}</div><div class="mut">${t.last_at?adate(t.last_at):''}</div></div>`).join('');
+ return `<h2 style="margin-top:6px">${ta('msgsTab')} (${xs.length})</h2><div class="card">${rows||aemp(ta('noMsgs'),ta('noMsgsH'))}</div>`;
+}
+async function admThread(uid){
+ const xs=await aapi('admin/thread/'+uid);
+ const u=(window.__TH||[]).find(x=>x.id===uid)||{};
+ const rows=xs.map(m=>`<div class="bub ${m.from_admin?'s':'a'}"><div dir="auto">${aesc(m.body)}</div><div class="mut" style="font-size:11px">${new Date(m.created_at).toLocaleString(L==='ar'?'ar-EG':L)}</div></div>`).join('');
+ return `<a href="#" data-tback2="1">← ${ta('msgsTab')}</a><h2 style="margin-top:10px">${aesc(u.name||'')} <span class="mut" dir="ltr">${aesc(u.email||'')}</span></h2><div class="card">${rows||`<p class="mut">${ta('none')}</p>`}</div><div class="card" style="margin-top:12px"><textarea id="mt2" rows="3"></textarea><div class="err" id="mte"></div><button class="btn p" id="msend2">${ta('send')}</button></div>`;
+}
 async function admStudents(){
  const xs=await aapi('admin/students');
  const rows=xs.map(s=>`<div class="trow"><div><b dir="auto">${aesc(s.name)}</b><div class="mut" dir="ltr">${aesc(s.email)}</div></div><div>${s.courses}</div><div>${s.pending}</div><div class="mut">${adate(s.created_at)}</div><div><button class="btn d sm" data-sdel="${s.id}">${ta('del')}</button></div></div>`).join('');
@@ -203,6 +225,11 @@ function wirePanel(){
   el.querySelector('#tsave').onclick=async()=>{try{await aapi('admin/teachers',{body:{id:A.tid||0,name:el.querySelector('#tn').value,bio:el.querySelector('#tb').value,subject:el.querySelector('#tsub').value}});A.tid=null;await adminHome()}catch(e){el.querySelector('#te').textContent=ta('err')}};
   if(el.querySelector('#tdel2'))el.querySelector('#tdel2').onclick=async()=>{if(!confirm(ta('delConfirm')))return;await aapi('admin/teachers/'+A.tid+'/delete',{body:{}});A.tid=null;await adminHome()};
  };
+ p.querySelectorAll('[data-qf]').forEach(c=>c.onclick=()=>{A.qfilter=c.dataset.qf;adminHome()});
+ p.querySelectorAll('[data-qans]').forEach(b=>b.onclick=async()=>{const box=b.closest('.rq');const out=b.parentElement.querySelector('.mut');try{await aapi('admin/qa/'+b.dataset.qans+'/answer',{body:{answer:box.querySelector('[data-qat]').value}});await adminHome()}catch(e){out.textContent=ta('err')}});
+ p.querySelectorAll('[data-tmsg]').forEach(e=>e.onclick=()=>{A.thread=+e.dataset.tmsg;adminHome()});
+ if(p.querySelector('[data-tback2]'))p.querySelector('[data-tback2]').onclick=e=>{e.preventDefault();A.thread=null;adminHome()};
+ if(p.querySelector('#msend2'))p.querySelector('#msend2').onclick=async()=>{try{await aapi('admin/thread/'+A.thread,{body:{body:p.querySelector('#mt2').value}});await adminHome()}catch(e){p.querySelector('#mte').textContent=ta('err')}};
  p.querySelectorAll('[data-topen]').forEach(e=>e.onclick=()=>{A.tpage=+e.dataset.topen;A.cid=null;adminHome()});
  if(p.querySelector('[data-tback]'))p.querySelector('[data-tback]').onclick=e=>{e.preventDefault();A.tpage=null;A.cid=null;adminHome()};
  p.querySelectorAll('[data-ltoggle]').forEach(b=>b.onclick=()=>{const ed=b.closest('[data-lid]').querySelector('.ledit');ed.hidden=!ed.hidden});
