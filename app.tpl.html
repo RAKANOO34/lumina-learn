@@ -77,7 +77,7 @@ footer{padding:20px 14px 96px}
 .tabbar a.on{color:var(--p)}
 .tabbar a svg{width:22px;height:22px}
 /* lift the bottom tabs above the host-injected badge strip so it never covers a tab */
-@media(max-width:860px){.tabbar{bottom:62px}main{padding-bottom:162px}footer{padding-bottom:158px}}
+@media(max-width:860px){.tabbar{bottom:62px}main{padding-bottom:200px}footer{padding-bottom:170px}body::after{content:'';display:block;height:150px}}
 @media all{
  .grid{grid-template-columns:1fr}
  .hero{padding:24px 18px;border-radius:22px}
@@ -375,7 +375,9 @@ function ago(d){const diff=(new Date(d).getTime()-Date.now())/1000,r=new Intl.Re
  if(a<86400)return r.format(Math.round(diff/3600),'hour');
  if(a<2592000)return r.format(Math.round(diff/86400),'day');
  return new Date(d).toLocaleDateString(L==='ar'?'ar-EG':L,{day:'numeric',month:'short'})}
-const onbCard=()=>`<h2>${x('onbH')}</h2><div class="card" style="border-color:var(--p)"><p class="mut" style="margin:0 0 10px">${x('onbIntro')}</p><div style="margin:6px 0"><b>${x('onbStage')}</b><div class="row" style="margin-top:6px">${STAGES.map(s=>`<button class="btn sm ${ONB&&ONB.stage===s?'p':''}" data-os="${s}">${t('stage')[s]}</button>`).join('')}</div></div><div style="margin:10px 0"><b>${x('onbSubj')}</b><div class="row" style="margin-top:6px">${SUBJ.map(s=>`<button class="btn sm ${ONB&&ONB.subject===s.slug?'p':''}" data-ob="${esc(s.slug)}">${esc(subjName(s.slug))}</button>`).join('')}</div></div><div class="err" id="onbE"></div><button class="btn p" id="onbGo">${x('onbGo')}</button></div>`;
+let ONB_EDIT=false;
+Object.assign(TX.en,{onbChange:'Change'});Object.assign(TX.ar,{onbChange:'تغيير'});Object.assign(TX.fr,{onbChange:'Changer'});Object.assign(TX.es,{onbChange:'Cambiar'});
+const onbCard=()=>{const done=ONB&&ONB.stage&&ONB.subject&&!ONB_EDIT;if(done)return `<h2>${x('onbH')}</h2><div class="card" style="border-color:var(--p)"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><div><b>${t('stage')[ONB.stage]} · ${esc(subjName(ONB.subject))}</b><p class="mut" style="margin:2px 0 0">${x('onbIntro')}</p></div><button class="btn sm" id="onbCh">${x('onbChange')}</button></div></div>`;return `<h2>${x('onbH')}</h2><div class="card" style="border-color:var(--p)"><p class="mut" style="margin:0 0 10px">${x('onbIntro')}</p><div style="margin:6px 0"><b>${x('onbStage')}</b><div class="row" style="margin-top:6px">${STAGES.map(s=>`<button class="btn sm ${ONB&&ONB.stage===s?'p':''}" data-os="${s}">${t('stage')[s]}</button>`).join('')}</div></div><div style="margin:10px 0"><b>${x('onbSubj')}</b><div class="row" style="margin-top:6px">${SUBJ.map(s=>`<button class="btn sm ${ONB&&ONB.subject===s.slug?'p':''}" data-ob="${esc(s.slug)}">${esc(subjName(s.slug))}</button>`).join('')}</div></div><div class="err" id="onbE"></div><button class="btn p" id="onbGo">${x('onbGo')}</button></div>`};
 const onbSteps=()=>`<div class="card" style="margin-top:12px"><b>${x('onbStepsH')}</b><ol class="mut" style="margin:8px 0 0;padding-inline-start:18px;line-height:1.7"><li>${x('onbS1')}</li><li>${x('onbS2')}</li><li>${x('onbS3')}</li></ol><a class="btn w" style="margin-top:10px" href="https://wa.me/${esc(SET.wa_number||'')}?text=${encodeURIComponent(x('onbWaMsg'))}" target="_blank" rel="noopener">${x('onbWa')}</a></div>`;
 async function dash(){
  if(!me){location.hash='#/';return}
@@ -389,7 +391,7 @@ async function dash(){
   const pick=(k,v)=>{ONB=ONB||{};ONB[k]=v;localStorage.onb=JSON.stringify(ONB);dash()};
   document.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>pick('stage',b.dataset.os));
   document.querySelectorAll('[data-ob]').forEach(b=>b.onclick=()=>pick('subject',b.dataset.ob));
-  if($('#onbGo'))$('#onbGo').onclick=()=>{if(!ONB||!ONB.stage){$('#onbE').textContent=x('onbNeedStage');return}F.stage=ONB.stage;F.subject=ONB.subject||'';location.hash='#/courses'};
+  if($('#onbCh'))$('#onbCh').onclick=()=>{ONB_EDIT=true;dash()};if($('#onbGo'))$('#onbGo').onclick=()=>{ONB_EDIT=false;if(!ONB||!ONB.stage){$('#onbE').textContent=x('onbNeedStage');return}F.stage=ONB.stage;F.subject=ONB.subject||'';location.hash='#/courses'};
  }
  document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id);
 }
