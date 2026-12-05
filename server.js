@@ -103,6 +103,37 @@ app.post('/api/courses/:id/quiz',auth,need('student'),wrap(async(req,res)=>{
   await db.q('INSERT INTO attempts(user_id,course_id,score,total) VALUES($1,$2,$3,$4)',[req.user.id,id,score,qs.length]);
   res.json({score,total:qs.length,review});
 }));
+app.get('/api/teacher/stats',auth,need('teacher'),wrap(async(req,res)=>{
+  const uid=req.user.id;
+  const courses=await db.q(`SELECT c.id,c.title,c.subject,c.level,c.published,
+   (SELECT count(*) FROM lessons l WHERE l.course_id=c.id)::int lessons,
+   (SELECT count(*) FROM enrollments e WHERE e.course_id=c.id)::int learners,
+   (SELECT count(*) FROM progress p JOIN lessons l ON l.id=p.lesson_id WHERE l.course_id=c.id)::int completions,
+   (SELECT count(*) FROM attempts a WHERE a.course_id=c.id)::int attempts,
+   (SELECT round(100.0*sum(a.score)/nullif(sum(a.total),0))::int FROM attempts a WHERE a.course_id=c.id) avg_score,
+   (SELECT max(p.done_at) FROM progress p JOIN lessons l ON l.id=p.lesson_id WHERE l.course_id=c.id) last_done,
+   (SELECT max(e.created_at) FROM enrollments e WHERE e.course_id=c.id) last_enroll
+   FROM courses c WHERE c.teacher_id=$1 ORDER BY c.id DESC`,[uid]);
+  const totals=(await db.q(`SELECT
+   (SELECT count(DISTINCT e.user_id) FROM enrollments e JOIN courses c ON c.id=e.course_id WHERE c.teacher_id=$1)::int learners,
+   (SELECT count(*) FROM enrollments e JOIN courses c ON c.id=e.course_id WHERE c.teacher_id=$1)::int enrollments,
+   (SELECT count(*) FROM progress p JOIN lessons l ON l.id=p.lesson_id JOIN courses c ON c.id=l.course_id WHERE c.teacher_id=$1)::int completions,
+   (SELECT count(*) FROM attempts a JOIN courses c ON c.id=a.course_id WHERE c.teacher_id=$1)::int attempts,
+   (SELECT round(100.0*sum(a.score)/nullif(sum(a.total),0))::int FROM attempts a JOIN courses c ON c.id=a.course_id WHERE c.teacher_id=$1) avg_score`,[uid]))[0];
+  res.json({totals,courses});
+}));
+app.get('/api/courses/:id/analytics',auth,need('teacher'),wrap(async(req,res)=>{
+  const c=await owner(req,res);if(!c)return;
+  const lessons=await db.q('SELECT l.id,l.title,l.position,(SELECT count(*) FROM progress p WHERE p.lesson_id=l.id)::int done FROM lessons l WHERE l.course_id=$1 ORDER BY l.position,l.id',[c.id]);
+  const learners=await db.q(`SELECT u.name,e.created_at,
+    (SELECT count(*) FROM progress p JOIN lessons l ON l.id=p.lesson_id WHERE l.course_id=$1 AND p.user_id=u.id)::int done,
+    (SELECT max(p.done_at) FROM progress p JOIN lessons l ON l.id=p.lesson_id WHERE l.course_id=$1 AND p.user_id=u.id) last_done,
+    (SELECT max(a.score) FROM attempts a WHERE a.course_id=$1 AND a.user_id=u.id) best,
+    (SELECT max(a.total) FROM attempts a WHERE a.course_id=$1 AND a.user_id=u.id) best_total
+    FROM enrollments e JOIN users u ON u.id=e.user_id WHERE e.course_id=$1 ORDER BY last_done DESC NULLS LAST,e.created_at DESC LIMIT 50`,[c.id]);
+  const attempts=await db.q('SELECT u.name,a.score,a.total,a.created_at FROM attempts a JOIN users u ON u.id=a.user_id WHERE a.course_id=$1 ORDER BY a.id DESC LIMIT 10',[c.id]);
+  res.json({lessons,learners,attempts});
+}));
 const ready=(async()=>{await db.init(()=>require('./seed')(db))})();
 module.exports=app;app.app=app;app.ready=ready;
 if(require.main===module){ready.then(()=>app.listen(process.env.PORT||3000,()=>console.log('up')))}
