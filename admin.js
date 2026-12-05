@@ -9,7 +9,7 @@ student:'Student',joined:'Joined',coursesOf:'Courses',reqOf:'Requests',status:'S
 school:'School',phone:'Phone',note:'Note',course:'Course',
 subjectName:'Subject name (English)',subjectNameAr:'Subject name (Arabic)',addSubject:'Add subject',inUse:'Cannot delete: courses use this subject.',
 wa:'WhatsApp number (country code, no +)',heroEnT:'Hero title (English)',heroEnS:'Hero subtitle (English)',heroArT:'Hero title (Arabic)',heroArS:'Hero subtitle (Arabic)',siteContent:'Site content',
-analytics:'Analytics',learners:'Learners',completions:'Completions',perLesson:'Completions per lesson',enrolledStudents:'Enrolled students',none:'Nothing here yet.',noData:'No data yet.',openSite:'Open the site'},
+changePw:'Change password',current:'Current password',newPw:'New password (8+ characters)',pwChanged:'Password changed.',pwBad:'Current password is wrong.',analytics:'Analytics',learners:'Learners',completions:'Completions',perLesson:'Completions per lesson',enrolledStudents:'Enrolled students',none:'Nothing here yet.',noData:'No data yet.',openSite:'Open the site'},
 ar:{admin:'الإدارة',login:'دخول الإدارة',claim:'إنشاء حساب الإدارة',claimHint:'لا يوجد حساب إدارة بعد. أنشئ أول حساب إدارة للمنصة.',name:'الاسم',email:'البريد الإلكتروني',password:'كلمة المرور (٨ أحرف أو أكثر)',enter:'دخول',bad:'البريد أو كلمة المرور غير صحيحة.',err:'حدث خطأ.',logout:'خروج',needLogin:'سجّل الدخول للوحة الإدارة.',
 over:'نظرة عامة',courses:'الدورات',students:'الطلاب',requests:'طلبات الاشتراك',subjects:'المواد',settings:'إعدادات الموقع',
 students_n:'الطلاب',courses_n:'الدورات',published:'دورات منشورة',lessons:'الدروس',questions:'الأسئلة',enrollments:'اشتراكات',attempts:'محاولات الاختبار',avg:'متوسط النتيجة',pending:'طلبات قيد المراجعة',
@@ -19,7 +19,7 @@ student:'الطالب',joined:'تاريخ التسجيل',coursesOf:'الدور�
 school:'المدرسة',phone:'الموبايل',note:'ملاحظة',course:'الدورة',
 subjectName:'اسم المادة بالإنجليزي',subjectNameAr:'اسم المادة بالعربي',addSubject:'إضافة مادة',inUse:'لا يمكن الحذف: توجد دورات تستخدم هذه المادة.',
 wa:'رقم واتساب (بكود الدولة بدون +)',heroEnT:'عنوان الصفحة الرئيسية (إنجليزي)',heroEnS:'الوصف (إنجليزي)',heroArT:'عنوان الصفحة الرئيسية (عربي)',heroArS:'الوصف (عربي)',siteContent:'محتوى الموقع',
-analytics:'التحليلات',learners:'الطلاب',completions:'مرات الإكمال',perLesson:'مرات الإكمال لكل درس',enrolledStudents:'الطلاب المشتركون',none:'لا يوجد شيء بعد.',noData:'لا توجد بيانات بعد.',openSite:'افتح الموقع'}
+changePw:'تغيير كلمة المرور',current:'كلمة المرور الحالية',newPw:'كلمة المرور الجديدة (٨ أحرف أو أكثر)',pwChanged:'تم تغيير كلمة المرور.',pwBad:'كلمة المرور الحالية غير صحيحة.',analytics:'التحليلات',learners:'الطلاب',completions:'مرات الإكمال',perLesson:'مرات الإكمال لكل درس',enrolledStudents:'الطلاب المشتركون',none:'لا يوجد شيء بعد.',noData:'لا توجد بيانات بعد.',openSite:'افتح الموقع'}
 };
 let atok=localStorage.atok||'';
 let A={tab:'over',cid:null};
@@ -126,7 +126,8 @@ async function admSettings(){
  <label>${ta('wa')}</label><input id="st_wa" dir="ltr" value="${aesc(s.wa_number||'')}">
  <div class="row"><div style="flex:1;min-width:220px"><label>${ta('heroEnT')}</label><input id="st_te" dir="auto" value="${aesc(s.hero_t_en||'')}"></div><div style="flex:1;min-width:220px"><label>${ta('heroEnS')}</label><input id="st_se" dir="auto" value="${aesc(s.hero_s_en||'')}"></div></div>
  <div class="row"><div style="flex:1;min-width:220px"><label>${ta('heroArT')}</label><input id="st_ta" dir="auto" value="${aesc(s.hero_t_ar||'')}"></div><div style="flex:1;min-width:220px"><label>${ta('heroArS')}</label><input id="st_sa" dir="auto" value="${aesc(s.hero_s_ar||'')}"></div></div>
- <div class="row" style="margin-top:12px"><button class="btn p" id="st_save">${ta('save')}</button><span class="mut" id="st_ok"></span></div></div>`;
+ <div class="row" style="margin-top:12px"><button class="btn p" id="st_save">${ta('save')}</button><span class="mut" id="st_ok"></span></div></div>
+ <h2>${ta('changePw')}</h2><div class="card"><label>${ta('current')}</label><input id="pw_c" type="password" autocomplete="current-password"><label>${ta('newPw')}</label><input id="pw_n" type="password" autocomplete="new-password"><div class="err" id="pw_e"></div><button class="btn p" id="pw_s">${ta('save')}</button><span class="mut" id="pw_ok"></span></div>`;
 }
 function wirePanel(){
  const p=document.getElementById('panel');
@@ -151,5 +152,6 @@ function wirePanel(){
  p.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=async()=>{if(!confirm(ta('delConfirm')))return;await aapi('admin/students/'+b.dataset.sdel+'/delete',{body:{}});await adminHome()});
  p.querySelectorAll('[data-subdel]').forEach(b=>b.onclick=async()=>{try{await aapi('admin/subjects/'+b.dataset.subdel+'/delete',{body:{}});await adminHome()}catch(e){alert(e.code==='inuse'?ta('inUse'):ta('err'))}});
  if(p.querySelector('#sb_add'))p.querySelector('#sb_add').onclick=async()=>{try{await aapi('admin/subjects',{body:{name:p.querySelector('#sb_n').value,name_ar:p.querySelector('#sb_a').value}});await adminHome()}catch(e){p.querySelector('#sb_e').textContent=ta('err')}};
+ if(p.querySelector('#pw_s'))p.querySelector('#pw_s').onclick=async()=>{try{await aapi('admin/password',{body:{current:p.querySelector('#pw_c').value,next:p.querySelector('#pw_n').value}});p.querySelector('#pw_ok').textContent=ta('pwChanged');p.querySelector('#pw_e').textContent=''}catch(e){p.querySelector('#pw_e').textContent=e.code==='bad'?ta('pwBad'):ta('err')}};
  if(p.querySelector('#st_save'))p.querySelector('#st_save').onclick=async()=>{try{await aapi('admin/settings',{body:{wa_number:p.querySelector('#st_wa').value,hero_t_en:p.querySelector('#st_te').value,hero_s_en:p.querySelector('#st_se').value,hero_t_ar:p.querySelector('#st_ta').value,hero_s_ar:p.querySelector('#st_sa').value}});p.querySelector('#st_ok').textContent=ta('saved')}catch(e){p.querySelector('#st_ok').textContent=ta('err')}};
 }
