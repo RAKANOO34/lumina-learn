@@ -1,0 +1,13 @@
+[build]
+  command = "npm install && node build.js"
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  included_files = ["index.html", "page.js", "apk.js", "apk-admin.js"]
+
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
