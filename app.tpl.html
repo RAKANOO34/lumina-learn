@@ -44,7 +44,13 @@ canvas{width:100%;border-radius:16px;background:linear-gradient(#0f1330,#1d2260)
 footer{text-align:center;color:var(--mut);padding:30px 16px;font-size:14px}
 iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin:8px 0}
 #lang,#th{width:auto;margin:0}.pt{direction:ltr}.stat b,#av,#sv{direction:ltr;unicode-bidi:isolate}.bar{gap:8px}nav a{padding:6px 9px}.logo{font-size:19px}
-.lbody{white-space:normal}.lbody .labemb{white-space:normal;margin:12px 0}.phbox{height:130px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-shadow:0 1px 6px #0006;margin-bottom:10px}.phbox b{font-size:44px}.phbar{height:10px;border-radius:9px;background:linear-gradient(90deg,hsl(0 80% 50%),hsl(60 80% 50%),hsl(130 80% 50%),hsl(260 80% 50%))}h2:first-letter{text-transform:uppercase}
+.lbody{white-space:normal}.lbody .labemb{white-space:normal;margin:12px 0}.phbox{height:130px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-shadow:0 1px 6px #0006;margin-bottom:10px}.phbox b{font-size:44px}.phbar{height:10px;border-radius:9px;background:linear-gradient(90deg,hsl(0 80% 50%),hsl(60 80% 50%),hsl(130 80% 50%),hsl(260 80% 50%))}.trow{display:grid;grid-template-columns:1.7fr .6fr 1.1fr .7fr .9fr;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);font-size:14px}
+.trow:first-child{border-top:0}.trow.th{font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.4px;text-transform:uppercase;padding-bottom:6px}
+.trow[data-c]{cursor:pointer;border-radius:10px}.trow[data-c]:hover{background:color-mix(in srgb,var(--p) 7%,transparent)}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:var(--sh);margin-top:10px}.kpi .stat b{font-size:23px;line-height:1.2}
+.card h3.sub{font-size:12px;margin:16px 0 4px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+@media(max-width:640px){.trow{grid-template-columns:1.4fr .7fr 1fr}.trow.th span:nth-child(4),.trow.th span:nth-child(5),.trow>div:nth-child(4),.trow>div:nth-child(5){display:none}}
+h2:first-letter{text-transform:uppercase}
 </style></head><body>
 <header><div class="bar"><a class="logo" href="#/"><i></i><span id="brand"></span></a><nav id="nav"></nav><select id="lang" class="btn"></select><button class="btn sm" id="th" aria-label="theme">◐</button><span id="auth"></span></div></header>
 <main id="app"></main><footer id="foot"></footer><div id="md"></div>
@@ -60,7 +66,7 @@ if(localStorage.theme==='dark'||(!localStorage.theme&&matchMedia('(prefers-color
 $('#th').onclick=()=>{document.body.classList.toggle('dark');localStorage.theme=document.body.classList.contains('dark')?'dark':'light'};
 $('#lang').innerHTML=Object.keys(I18N).map(k=>`<option value="${k}">${I18N[k].name}</option>`).join('');
 $('#lang').value=L;$('#lang').onchange=e=>{localStorage.lang=e.target.value;L=e.target.value;shell();route()};
-function shell(){document.documentElement.lang=L;document.documentElement.dir=t('dir');document.title=t('brand')+' · '+t('tag');$('#brand').textContent=t('brand');const y=new Date().getFullYear();$('#foot').innerHTML=esc(t('brand')+' · '+t('footer'))+`<br><span dir="ltr">© ${y} RAKANOO. All rights reserved.</span><br><span dir="rtl">جميع الحقوق محفوظة © ${y} RAKANOO</span>`;
+function shell(){document.documentElement.lang=L;document.documentElement.dir=t('dir');document.title=t('brand')+' · '+t('tag');$('#brand').textContent=t('brand');const y=new Date().getFullYear();$('#foot').innerHTML=`<div>${esc(t('brand')+' · '+t('footer'))}</div><div dir="ltr" style="unicode-bidi:isolate">© ${y} RAKANOO. All rights reserved.</div><div dir="rtl" style="unicode-bidi:isolate">جميع الحقوق محفوظة © ${y} RAKANOO</div>`;
  const h=location.hash||'#/';$('#nav').innerHTML=`<a href="#/" class="${h==='#/'?'on':''}">${t('courses')}</a><a href="#/labs" class="${h==='#/labs'?'on':''}">${t('labs')}</a>${me?`<a href="#/dash" class="${h==='#/dash'?'on':''}">${t('dash')}</a>`:''}`;
  $('#auth').innerHTML=me?`<button class="btn sm" id="lo">${t('logout')}</button>`:`<button class="btn sm" id="li">${t('login')}</button> <button class="btn p sm" id="su">${t('signup')}</button>`;
  if(me)$('#lo').onclick=async()=>{try{await api('logout',{body:{}})}catch(e){}tok='';localStorage.tok='';me=null;location.hash='#/';shell();route()};else{$('#li').onclick=()=>authBox('login');$('#su').onclick=()=>authBox('signup')}}
@@ -78,16 +84,16 @@ async function home(){
  let tm;const load=async()=>{const p=new URLSearchParams(F).toString();const cs=await api('courses?'+p);$('#list').innerHTML=cs.length?cs.map(cardH).join(''):`<div class="card">${t('none')}</div>`;document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id)};
  $('#sq').oninput=e=>{F.q=e.target.value;clearTimeout(tm);tm=setTimeout(load,250)};$('#sl').onchange=e=>{F.level=e.target.value;load()};
  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{F.subject=c.dataset.s;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));load()});load()}
-const cardH=c=>`<div class="card cc" data-id="${c.id}"><div class="thumb s-${c.subject}">${esc(t('sub')[c.subject]||c.subject)}</div><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p><div class="row"><span class="tag">${t('lv')[c.level]||c.level}</span>${c.published?'':`<span class="tag d">${t('draft')}</span>`}<span class="mut">${c.lessons} ${t('lessons')} · ${c.learners} ${t('learners')}</span></div>${c.enrolled?`<div class="prog"><i style="width:${c.lessons?Math.round(100*c.done/c.lessons):0}%"></i></div>`:''}<span class="mut">${t('by')} ${esc(c.teacher)}</span></div>`;
+const cardH=c=>`<div class="card cc" data-id="${c.id}"><div class="thumb s-${c.subject}">${esc(t('sub')[c.subject]||c.subject)}</div><h3 dir="auto">${esc(c.title)}</h3><p dir="auto">${esc(c.description)}</p><div class="row"><span class="tag">${t('lv')[c.level]||c.level}</span>${c.published?'':`<span class="tag d">${t('draft')}</span>`}<span class="mut">${c.lessons} ${t(c.lessons===1?'lesson1':'lessons')} · ${c.learners} ${t('learners')}</span></div>${c.enrolled?`<div class="prog"><i style="width:${c.lessons?Math.round(100*c.done/c.lessons):0}%"></i></div>`:''}<span class="mut">${t('by')} ${esc(c.teacher)}</span></div>`;
 function ytEmbed(u){const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/);return m?`<iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" allowfullscreen></iframe>`:`<p><a class="tag" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></p>`}
 async function course(id){
  const c=await api('courses/'+id).catch(()=>null);if(!c){$('#app').innerHTML=`<div class="card">${t('none')}</div>`;return}
  const own=c.own,st=me&&me.role==='student';
- $('#app').innerHTML=`<a href="#/" class="mut">← ${t('back')}</a><div class="card" style="margin-top:10px"><div class="thumb s-${c.subject}">${esc(t('sub')[c.subject]||c.subject)}</div><h1 style="margin:12px 0 4px">${esc(c.title)}</h1><p class="mut">${esc(c.description)}</p><div class="row"><span class="tag">${t('lv')[c.level]}</span><span class="mut">${t('by')} ${esc(c.teacher)} · ${c.lessons} ${t('lessons')} · ${c.learners} ${t('learners')}</span></div>
+ $('#app').innerHTML=`<a href="#/" class="mut">← ${t('back')}</a><div class="card" style="margin-top:10px"><div class="thumb s-${c.subject}">${esc(t('sub')[c.subject]||c.subject)}</div><h1 style="margin:12px 0 4px">${esc(c.title)}</h1><p class="mut">${esc(c.description)}</p><div class="row"><span class="tag">${t('lv')[c.level]}</span><span class="mut">${t('by')} ${esc(c.teacher)} · ${c.lessons} ${t(c.lessons===1?'lesson1':'lessons')} · ${c.learners} ${t('learners')}</span></div>
  <div class="row" style="margin-top:12px">${st&&!c.enrolled?`<button class="btn p" id="en">${t('enroll')}</button>`:''}${c.enrolled?`<span class="tag">${t('enrolled')}</span>`:''}${!me?`<button class="btn p" id="en2">${t('signup')}</button>`:''}${own?`<button class="btn" id="pb">${c.published?t('unpublish'):t('publish')}</button>`:''}</div></div>
- <h2>${t('lessons')}</h2><div id="ls">${c.lessons_list.map((l,i)=>`<div class="les ${l.done?'dn':''}" data-i="${i}"><span class="n">${l.done?'✓':i+1}</span><b>${esc(l.title)}</b>${l.locked?`<span class="mut" style="margin-inline-start:auto">🔒</span>`:''}</div><div class="lb" id="lb${i}" hidden></div>`).join('')}</div>
+ <h2>${t('lessonsH')}</h2><div id="ls">${c.lessons_list.map((l,i)=>`<div class="les ${l.done?'dn':''}" data-i="${i}"><span class="n">${l.done?'✓':i+1}</span><b>${esc(l.title)}</b>${l.locked?`<span class="mut" style="margin-inline-start:auto">🔒</span>`:''}</div><div class="lb" id="lb${i}" hidden></div>`).join('')}</div>
  ${c.questions.length?`<h2>${t('quiz')}</h2><div class="card" id="qz">${c.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<label class="opt"><input type="radio" name="q${q.id}" value="${j}" style="width:auto;margin-inline-end:8px">${esc(o)}</label>`).join('')}<div class="mut" id="ex${q.id}"></div></div>`).join('')}<div id="sc"></div>${st?`<button class="btn p" id="qs">${t('submit')}</button>`:''}</div>`:''}
- ${own?teacherTools(c):''}`;
+ ${own?teacherTools(c):''}${own?'<div id="an"></div>':''}`;
  if($('#en'))$('#en').onclick=async()=>{await api('courses/'+id+'/enroll',{body:{}});course(id)};
  if($('#en2'))$('#en2').onclick=()=>authBox('signup');
  if($('#pb'))$('#pb').onclick=async()=>{await api('courses/'+id+'/publish',{body:{published:!c.published}});course(id)};
@@ -96,16 +102,43 @@ async function course(id){
  if($('#qs'))$('#qs').onclick=async()=>{const a={};c.questions.forEach(q=>{const r=document.querySelector(`input[name=q${q.id}]:checked`);if(r)a[q.id]=+r.value});const r=await api('courses/'+id+'/quiz',{body:{answers:a}});
   r.review.forEach((v,i)=>{const q=c.questions[i];document.querySelectorAll(`input[name=q${q.id}]`).forEach(x=>{const p=x.closest('.opt');p.classList.remove('ok','no');if(+x.value===v.correct)p.classList.add('ok');else if(x.checked)p.classList.add('no')});$('#ex'+q.id).textContent=v.explain||''});
   $('#sc').innerHTML=`<p><b>${t('score')}: ${r.score} / ${r.total}</b></p>`};
- if(own){$('#al').onclick=async()=>{try{await api(`courses/${id}/lessons`,{body:{title:$('#lt').value,video_url:$('#lv').value,body:$('#lbd').value}});course(id)}catch(e){$('#le').textContent=t('err')}};
+ if(own){loadAnalytics(id);$('#al').onclick=async()=>{try{await api(`courses/${id}/lessons`,{body:{title:$('#lt').value,video_url:$('#lv').value,body:$('#lbd').value}});course(id)}catch(e){$('#le').textContent=t('err')}};
   $('#aq').onclick=async()=>{try{await api(`courses/${id}/questions`,{body:{q:$('#qq').value,options:$('#qo').value.split('\n'),correct:+$('#qc').value-1,explain:$('#qe').value}});course(id)}catch(e){$('#qe2').textContent=t('err')}}}}
 const teacherTools=c=>`<h2>${t('addLesson')}</h2><div class="card"><label>${t('lessonTitle')}</label><input id="lt"><label>${t('video')}</label><input id="lv"><label>${t('body')}</label><textarea id="lbd"></textarea><div class="mut">${t('labHint')}</div><div class="err" id="le"></div><button class="btn p" id="al">${t('add')}</button></div>
 <h2>${t('addQ')}</h2><div class="card"><label>${t('question')}</label><input id="qq"><label>${t('opts')}</label><textarea id="qo"></textarea><label>${t('correct')}</label><input id="qc" type="number" min="1"><label>${t('explain')}</label><input id="qe"><div class="err" id="qe2"></div><button class="btn p" id="aq">${t('add')}</button></div>`;
+function ago(d){const diff=(new Date(d).getTime()-Date.now())/1000,r=new Intl.RelativeTimeFormat(L,{numeric:'auto'}),a=Math.abs(diff);
+ if(a<3600)return r.format(Math.round(diff/60),'minute');
+ if(a<86400)return r.format(Math.round(diff/3600),'hour');
+ if(a<2592000)return r.format(Math.round(diff/86400),'day');
+ return new Date(d).toLocaleDateString(L==='ar'?'ar-EG':L,{day:'numeric',month:'short'})}
+const pct=(a,b)=>b>0?Math.round(100*a/b):0;
+function teacherPanel(st){
+ const T=st.totals||{},cs=st.courses||[];
+ const rows=cs.map(c=>{const p=pct(c.completions,Math.max(c.learners*c.lessons,1)),last=c.last_done||c.last_enroll;
+  return `<div class="trow" data-c="${c.id}"><div><b>${esc(c.title)}</b><div class="mut">${esc(t('sub')[c.subject]||c.subject)} · ${c.published?`<span class="tag">${t('published')}</span>`:`<span class="tag d">${t('draft')}</span>`}</div></div><div>${c.learners}</div><div><div class="prog"><i style="width:${p}%"></i></div><span class="mut">${p}%</span></div><div>${c.avg_score!=null?c.avg_score+'%':`<span class="mut">–</span>`}</div><div class="mut">${last?ago(last):t('never')}</div></div>`}).join('');
+ return `<h2>${t('tOverview')}</h2><div class="stats kpi"><div class="stat"><b>${T.learners||0}</b><span class="mut">${t('kLearners')}</span></div><div class="stat"><b>${T.enrollments||0}</b><span class="mut">${t('kEnroll')}</span></div><div class="stat"><b>${T.completions||0}</b><span class="mut">${t('kDone')}</span></div><div class="stat"><b>${T.attempts||0}</b><span class="mut">${t('kAttempts')}</span></div><div class="stat"><b>${T.avg_score!=null?T.avg_score+'%':'–'}</b><span class="mut">${t('kAvg')}</span></div></div>
+ <div class="card" style="margin-top:14px"><div class="trow th"><span>${t('colCourse')}</span><span>${t('kLearners')}</span><span>${t('colProgress')}</span><span>${t('colQuiz')}</span><span>${t('colLast')}</span></div>${rows||`<p class="mut">${t('noData')}</p>`}</div>`;
+}
+async function loadAnalytics(id){
+ if(!$('#an'))return;const a=await api(`courses/${id}/analytics`).catch(()=>null);if(!a||!$('#an'))return;
+ const done=a.lessons.reduce((s,l)=>s+l.done,0),mx=Math.max(1,...a.lessons.map(l=>l.done));
+ const bars=a.lessons.map(l=>`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>${esc(l.title)}</b><span class="mut">${l.done}</span></div><div class="prog"><i style="width:${Math.round(100*l.done/mx)}%"></i></div></div>`).join('');
+ const lr=a.learners.map(x=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:9px 0"><span>${esc(x.name)}</span><span class="mut">${x.done}/${a.lessons.length}${x.best!=null?` · ${t('bestScore')} ${x.best}/${x.best_total}`:` · ${t('noQuiz')}`}${x.last_done?` · ${ago(x.last_done)}`:''}</span></div>`).join('');
+ const att=a.attempts.map(x=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:9px 0"><span>${esc(x.name)}</span><span><b>${x.score}/${x.total}</b> <span class="mut">· ${ago(x.created_at)}</span></span></div>`).join('');
+ const avg=a.attempts.length?Math.round(100*a.attempts.reduce((s,x)=>s+x.score/x.total,0)/a.attempts.length)+'%':'–';
+ $('#an').innerHTML=`<h2>${t('activity')}</h2><div class="card"><div class="stats"><div class="stat"><b>${a.learners.length}</b><span class="mut">${t('kLearners')}</span></div><div class="stat"><b>${done}</b><span class="mut">${t('kDone')}</span></div><div class="stat"><b>${avg}</b><span class="mut">${t('kAvgRecent')}</span></div></div>
+ ${a.lessons.length?`<h3 class="sub">${t('lessonDone')}</h3>${bars}`:''}
+ ${a.learners.length?`<h3 class="sub">${t('kLearners')}</h3>${lr}`:`<p class="mut">${t('noData')}</p>`}
+ ${a.attempts.length?`<h3 class="sub">${t('recentQuiz')}</h3>${att}`:''}</div>`;
+}
 async function dash(){
  if(!me){location.hash='#/';return}
- const cs=await api('my'),tc=me.role==='teacher';
- $('#app').innerHTML=`<h2 style="margin-top:6px">${esc(me.name)}</h2>${tc?`<div class="card"><h3 style="margin-top:0">${t('newCourse')}</h3><label>${t('title')}</label><input id="nt"><div class="row"><div style="flex:1;min-width:150px"><label>${t('subject')}</label><select id="ns">${['mathematics','physics','chemistry','biology','computer','languages','history','geography','other'].map(s=>`<option value="${s}">${t('sub')[s]}</option>`).join('')}</select></div><div style="flex:1;min-width:150px"><label>${t('level')}</label><select id="nl">${['beginner','intermediate','advanced'].map(s=>`<option value="${s}">${t('lv')[s]}</option>`).join('')}</select></div></div><label>${t('desc')}</label><input id="nd"><div class="err" id="ne"></div><button class="btn p" id="nc">${t('create')}</button></div>`:''}
+ const tc=me.role==='teacher';
+ const [cs,st]=await Promise.all([api('my'),tc?api('teacher/stats').catch(()=>null):Promise.resolve(null)]);
+ $('#app').innerHTML=`<h2 style="margin-top:6px">${esc(me.name)}</h2>${st?teacherPanel(st):''}${tc?`<h2>${t('newCourse')}</h2><div class="card"><label>${t('title')}</label><input id="nt"><div class="row"><div style="flex:1;min-width:150px"><label>${t('subject')}</label><select id="ns">${['mathematics','physics','chemistry','biology','computer','languages','history','geography','other'].map(s=>`<option value="${s}">${t('sub')[s]}</option>`).join('')}</select></div><div style="flex:1;min-width:150px"><label>${t('level')}</label><select id="nl">${['beginner','intermediate','advanced'].map(s=>`<option value="${s}">${t('lv')[s]}</option>`).join('')}</select></div></div><label>${t('desc')}</label><input id="nd"><div class="err" id="ne"></div><button class="btn p" id="nc">${t('create')}</button></div>`:''}
  <h2>${tc?t('myTeaching'):t('myLearning')}</h2><div class="grid">${cs.length?cs.map(cardH).join(''):`<div class="card">${t('empty')}</div>`}</div>`;
  document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id);
+ document.querySelectorAll('.trow[data-c]').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.c);
  if(tc)$('#nc').onclick=async()=>{try{const r=await api('courses',{body:{title:$('#nt').value,subject:$('#ns').value,level:$('#nl').value,description:$('#nd').value,lang:L}});location.hash='#/course/'+r.id}catch(e){$('#ne').textContent=t('err')}}}
 const LABS={
 projectile(r){
