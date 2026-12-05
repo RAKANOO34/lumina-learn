@@ -46,6 +46,13 @@ iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin:8px 0}
 .trow[data-cedit]{cursor:pointer;border-radius:10px}.trow[data-cedit]:hover{background:color-mix(in srgb,var(--p) 7%,transparent)}
 h3.sub{font-size:12px;margin:16px 0 4px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
 .admhead{margin:-18px -16px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+.subgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:12px}
+.subcard{aspect-ratio:1/1;border-radius:20px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:var(--sh);transition:transform .15s;overflow:hidden}
+.subcard:hover{transform:translateY(-3px)}.subcard b{font-size:15px;line-height:1.3;font-weight:800}
+.tcard{display:flex;gap:12px;align-items:center;cursor:pointer}
+.av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;flex:none}
+.badgefree{background:var(--ok);color:#fff;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:800}
+.lockbox{border:1px dashed var(--line);border-radius:14px;padding:14px;margin:8px 0;background:var(--card)}
 footer{text-align:center;color:var(--mut);padding:30px 16px;font-size:14px}
 #lang,#th,#alang{width:auto;margin:0}#alang{max-width:130px}
 </style></head><body>
@@ -58,6 +65,28 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let L=localStorage.lang&&I18N[localStorage.lang]?localStorage.lang:((navigator.language||'en').slice(0,2));if(!I18N[L])L='en';
 const t=k=>I18N[L][k]??I18N.en[k]??k;
+const TX={en:{subjectsH:'Choose your subject',coursesH:'Courses',teachersH:'Teachers of this subject',freeVideo:'Free video',lockedMsg:'Subscribe to watch',lockedHint:'This lesson is part of the full course. Send a subscription request and the teacher will open it for you.',subCta:'Subscribe',age:'Age',nid:'National ID',optional:'optional',nidHint:'Only seen by the teacher, never shown on your profile.',subTitle:'Subscription request',noTeachers:'No teachers yet for this subject.',demoTag:'demo',teachCourses:'Courses'},
+ar:{subjectsH:'اختار المادة',coursesH:'الدورات',teachersH:'مدرسو المادة',freeVideo:'فيديو مجاني',lockedMsg:'اشترك للمشاهدة',lockedHint:'الدرس ده جزء من الدورة الكاملة. ابعت طلب اشتراك والمدرس هيفتحهولك.',subCta:'اشترك',age:'السن',nid:'الرقم القومي',optional:'اختياري',nidHint:'بيشوفه المدرس بس، ومش بيظهر في صفحتك.',subTitle:'طلب اشتراك',noTeachers:'لا يوجد مدرسون لهذه المادة بعد.',demoTag:'تجريبي',teachCourses:'الدورات'},
+fr:{subjectsH:'Choisissez votre matière',coursesH:'Cours',teachersH:'Professeurs de cette matière',freeVideo:'Vidéo gratuite',lockedMsg:'Abonnez-vous pour regarder',lockedHint:'Cette leçon fait partie du cours complet. Envoyez une demande et le professeur vous l ouvrira.',subCta:'S abonner',age:'Âge',nid:'Numéro national',optional:'facultatif',nidHint:'Visible par le professeur uniquement, jamais sur votre profil.',subTitle:'Demande d abonnement',noTeachers:'Aucun professeur pour cette matière.',demoTag:'démo',teachCourses:'Cours'},
+es:{subjectsH:'Elige tu materia',coursesH:'Cursos',teachersH:'Profesores de esta materia',freeVideo:'Vídeo gratis',lockedMsg:'Suscríbete para ver',lockedHint:'Esta lección es parte del curso completo. Envía una solicitud y el profesor te la abrirá.',subCta:'Suscribirse',age:'Edad',nid:'Documento de identidad',optional:'opcional',nidHint:'Solo lo ve el profesor, nunca se muestra en tu perfil.',subTitle:'Solicitud de suscripción',noTeachers:'Aún no hay profesores para esta materia.',demoTag:'demo',teachCourses:'Cursos'}};
+const x=k=>(TX[L]||TX.en)[k]??TX.en[k]??k;
+const IC={
+physics:'<circle cx="22" cy="22" r="4"/><ellipse cx="22" cy="22" rx="17" ry="7"/><ellipse cx="22" cy="22" rx="17" ry="7" transform="rotate(60 22 22)"/><ellipse cx="22" cy="22" rx="17" ry="7" transform="rotate(120 22 22)"/>',
+chemistry:'<path d="M18 8h8M20 8v9l-8 13a3 3 0 0 0 3 5h14a3 3 0 0 0 3-5l-8-13V8"/><path d="M15 26h14"/>',
+biology:'<path d="M22 38c0-9 6-16 14-16-0 9-6 16-14 16z"/><path d="M22 38c0-9-6-16-14-16 0 9 6 16 14 16z"/><path d="M22 38V22"/>',
+mathematics:'<path d="M12 14h8l-8 16h8"/><path d="M26 14h8"/><path d="M30 10v8"/><path d="M26 30h8"/>',
+arabic:'<path d="M8 10h12a6 6 0 0 1 6 6v18a5 5 0 0 0-5-5H8z"/><path d="M36 10H30a6 6 0 0 0-6 6v18a5 5 0 0 1 5-5h7z"/>',
+english:'<circle cx="22" cy="22" r="15"/><path d="M7 22h30"/><path d="M22 7c5 4 5 26 0 30-5-4-5-26 0-30z"/>',
+french:'<path d="M8 12h28v18H20l-8 7v-7H8z"/><path d="M15 20h14"/>',
+geology:'<path d="M4 34l10-16 7 10 6-9 11 15z"/><circle cx="14" cy="12" r="3"/>',
+history:'<path d="M12 8h20M12 36h20"/><path d="M14 8c0 8 8 10 8 14s-8 6-8 14"/><path d="M30 8c0 8-8 10-8 14s8 6 8 14"/>',
+geography:'<circle cx="22" cy="22" r="15"/><path d="M22 7c-6 5-6 25 0 30 6-5 6-25 0-30z"/><path d="M7 22h30"/>',
+philosophy:'<path d="M8 10h28v18H22l-8 7v-7H8z"/><path d="M18 16a4 4 0 1 1 5 4c-1 .5-1 1.5-1 2"/><circle cx="22" cy="25" r="1"/>',
+computer:'<rect x="6" y="10" width="32" height="20" rx="3"/><path d="M16 36h12"/><path d="M22 30v6"/>'
+};
+const icon=s=>`<svg class="ic" width="46" height="46" viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC[s]||IC.computer}</svg>`;
+const initials=n=>String(n||'').replace(/^أ\.\s*/,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('');
+const tcardH=tc=>`<div class="card tcard" data-tid="${tc.id}"><div class="av s-${esc(tc.subject)}">${esc(initials(tc.name))}</div><div><b dir="auto">${esc(tc.name)}</b><div class="mut" dir="auto">${esc(tc.bio||'')}</div><div class="mut">${tc.courses} ${x('teachCourses')}</div></div></div>`;
 const STAGES=['first','second','third'];
 const LEVELS=['beginner','intermediate','advanced'];
 let me=null,tok=localStorage.tok||'',SET={},SUBJ=[];
@@ -80,15 +109,44 @@ function authBox(m){const s=m==='signup';$('#md').innerHTML=`<div class="modal" 
  $('#ag').onclick=async()=>{try{const r=await api(s?'register':'login',{body:{name:s&&$('#an').value,email:$('#ae').value,password:$('#ap').value}});tok=r.token;localStorage.tok=tok;me=r.user;$('#md').innerHTML='';shell();route()}catch(e){$('#ar_e').textContent=e.code==='bad'?t('bad'):e.code==='exists'?t('exists'):t('err')}}}
 const atoms=`<svg class="atoms" width="300" height="300" viewBox="0 0 300 300" fill="none" stroke="#fff" stroke-width="3"><ellipse cx="150" cy="150" rx="130" ry="46"/><ellipse cx="150" cy="150" rx="130" ry="46" transform="rotate(60 150 150)"/><ellipse cx="150" cy="150" rx="130" ry="46" transform="rotate(120 150 150)"/><circle cx="150" cy="150" r="16" fill="#fff"/></svg>`;
 let F={q:'',subject:'',stage:''};
-const cardH=c=>`<div class="card cc" data-id="${c.id}"><div class="thumb s-${esc(c.subject)}">${esc(subjName(c.subject))}</div><h3 dir="auto">${esc(c.title)}</h3><p dir="auto">${esc(c.description)}</p><div class="row"><span class="tag">${esc((t('stage')||{})[c.stage]||'')}</span><span class="tag">${esc((t('lv')||{})[c.level]||c.level)}</span>${c.trial_video?`<span class="tag d">${t('trialVideoFree')}</span>`:''}</div><span class="mut">${c.lessons} ${t(c.lessons===1?'lesson1':'lessons')}${c.enrolled?` · ${c.done}/${c.lessons} ${t('done')}`:''}</span></div>`;
+const cardH=c=>`<div class="card cc" data-id="${c.id}"><div class="thumb s-${esc(c.subject)}">${esc(subjName(c.subject))}</div><h3 dir="auto">${esc(c.title)}</h3><p dir="auto">${esc(c.description)}</p><div class="row"><span class="tag">${esc((t('stage')||{})[c.stage]||'')}</span><span class="tag">${esc((t('lv')||{})[c.level]||c.level)}</span>${c.trial_video?`<span class="tag d">${t('trialVideoFree')}</span>`:''}</div><span class="mut">${c.teacher_name?esc(c.teacher_name)+' · ':''}${c.lessons} ${t(c.lessons===1?'lesson1':'lessons')}${c.enrolled?` · ${c.done}/${c.lessons} ${t('done')}`:''}</span></div>`;
 async function home(){
- $('#app').innerHTML=`<div class="hero">${atoms}<h1 dir="auto">${esc(L==='ar'?(SET.hero_t_ar||t('heroT')):(SET.hero_t_en||t('heroT')))}</h1><p dir="auto">${esc(L==='ar'?(SET.hero_s_ar||t('heroS')):(SET.hero_s_en||t('heroS')))}</p><div class="row"><a class="btn w" href="#cl" id="b1">${t('browse')}</a></div></div>
- <div id="cl" style="margin-top:22px"><div class="row"><input id="sq" placeholder="${esc(t('search'))}" value="${esc(F.q)}" style="flex:2;min-width:200px"><select id="sg" style="flex:1;min-width:150px"><option value="">${t('allStages')}</option>${STAGES.map(s=>`<option value="${s}" ${F.stage===s?'selected':''}>${t('stage')[s]}</option>`).join('')}</select></div>
- <div class="chips">${['',...SUBJ.map(x=>x.slug)].map(s=>`<span class="chip ${F.subject===s?'on':''}" data-s="${esc(s)}">${s?esc(subjName(s)):t('all')}</span>`).join('')}</div><div id="list" class="grid"></div></div>`;
- $('#b1').onclick=e=>{e.preventDefault();$('#cl').scrollIntoView({behavior:'smooth'})};
- let tm;const load=async()=>{const p=new URLSearchParams(F).toString();const xs=await api('courses?'+p);$('#list').innerHTML=xs.length?xs.map(cardH).join(''):`<div class="card">${t('none')}</div>`;document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id)};
- $('#sq').oninput=e=>{F.q=e.target.value;clearTimeout(tm);tm=setTimeout(load,250)};$('#sg').onchange=e=>{F.stage=e.target.value;load()};
- document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{F.subject=c.dataset.s;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));load()});load()}
+ $('#app').innerHTML=`<div class="hero">${atoms}<h1 dir="auto">${esc(L==='ar'?(SET.hero_t_ar||t('heroT')):(SET.hero_t_en||t('heroT')))}</h1><p dir="auto">${esc(L==='ar'?(SET.hero_s_ar||t('heroS')):(SET.hero_s_en||t('heroS')))}</p><div class="row"><a class="btn w" href="#subj" id="b1">${t('browse')}</a></div></div>
+ <h2 id="subj">${x('subjectsH')}</h2>
+ <div class="subgrid">${SUBJ.map(s=>`<a class="subcard s-${esc(s.slug)}" href="#/subject/${esc(s.slug)}">${icon(s.slug)}<b dir="auto">${esc(subjName(s.slug))}</b></a>`).join('')}</div>
+ <h2>${x('coursesH')}</h2>
+ <div class="row"><input id="sq" placeholder="${esc(t('search'))}" value="${esc(F.q)}" style="flex:2;min-width:200px"><select id="sg" style="flex:1;min-width:150px"><option value="">${t('allStages')}</option>${STAGES.map(s=>`<option value="${s}" ${F.stage===s?'selected':''}>${t('stage')[s]}</option>`).join('')}</select></div>
+ <div id="list" class="grid" style="margin-top:14px"></div>`;
+ $('#b1').onclick=e=>{e.preventDefault();$('#subj').scrollIntoView({behavior:'smooth'})};
+ let tm;const load=async()=>{const p=new URLSearchParams(F).toString();const xs=await api('courses?'+p);$('#list').innerHTML=xs.length?xs.map(cardH).join(''):`<div class="card mut">${t('none')}</div>`;document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id)};
+ $('#sq').oninput=e=>{F.q=e.target.value;clearTimeout(tm);tm=setTimeout(load,250)};$('#sg').onchange=e=>{F.stage=e.target.value;load()};load()}
+async function subject(slug){
+ const ts=await api('teachers?subject='+encodeURIComponent(slug)).catch(()=>[]);
+ $('#app').innerHTML=`<a href="#/" class="mut">← ${t('back')}</a><h1 style="margin:10px 0 2px" dir="auto">${esc(subjName(slug))}</h1><p class="mut">${x('teachersH')}</p><div class="grid" style="margin-top:12px">${ts.length?ts.map(tcardH).join(''):`<div class="card mut">${x('noTeachers')}</div>`}</div>`;
+ document.querySelectorAll('[data-tid]').forEach(e=>e.onclick=()=>location.hash='#/teacher/'+e.dataset.tid);
+}
+async function teacher(id){
+ const d=await api('teachers/'+id).catch(()=>null);
+ if(!d){$('#app').innerHTML=`<div class="card mut">${t('none')}</div>`;return}
+ const tc=d.teacher;
+ $('#app').innerHTML=`<a href="#/subject/${esc(tc.subject)}" class="mut">← ${esc(subjName(tc.subject))}</a>
+ <div class="card" style="margin-top:10px"><div class="row" style="gap:14px"><div class="av s-${esc(tc.subject)}" style="width:64px;height:64px;font-size:22px">${esc(initials(tc.name))}</div><div><h1 style="margin:0;font-size:25px" dir="auto">${esc(tc.name)}</h1><div class="mut">${esc(subjName(tc.subject))}</div></div></div><p dir="auto" style="margin:12px 0 0">${esc(tc.bio||'')}</p></div>
+ <h2>${x('coursesH')}</h2><div class="grid">${d.courses.length?d.courses.map(cardH).join(''):`<div class="card mut">${t('none')}</div>`}</div>`;
+ document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id);
+}
+async function subscribePage(id){
+ const c=await api('courses/'+id).catch(()=>null);
+ if(!c){$('#app').innerHTML=`<div class="card mut">${t('none')}</div>`;return}
+ if(!me){$('#app').innerHTML=`<a href="#/course/${id}" class="mut">← ${t('back')}</a><div class="card" style="margin-top:10px"><h2 style="margin-top:0">${x('subTitle')}</h2><p class="mut">${esc(c.title)}</p><button class="btn p" id="sg2">${t('signup')}</button></div>`;$('#sg2').onclick=()=>authBox('signup');return}
+ if(c.request==='pending'){$('#app').innerHTML=`<a href="#/course/${id}" class="mut">← ${t('back')}</a><div class="card" style="margin-top:10px"><h2 style="margin-top:0">${x('subTitle')}</h2><span class="tag d">${t('reqPending')}</span><p class="mut" style="margin:8px 0 0">${t('priceNote')}</p></div>`;return}
+ $('#app').innerHTML=`<a href="#/course/${id}" class="mut">← ${t('back')}</a><div class="card" style="margin-top:10px"><h2 style="margin-top:0">${x('subTitle')}</h2><p class="mut" dir="auto">${esc(c.title)}${c.teacher_name?' · '+esc(c.teacher_name):''}</p>
+ <div class="row"><div style="flex:1;min-width:120px"><label>${x('age')}</label><input id="sa" type="number" min="10" max="30" inputmode="numeric"></div><div style="flex:1;min-width:160px"><label>${t('schoolYear')}</label><select id="ss">${STAGES.map(st=>`<option value="${st}" ${c.stage===st?'selected':''}>${t('stage')[st]}</option>`).join('')}</select></div></div>
+ <div class="row"><div style="flex:1;min-width:160px"><label>${t('school')}</label><input id="sc"></div><div style="flex:1;min-width:160px"><label>${t('phone')}</label><input id="sp" type="tel" dir="ltr"></div></div>
+ <label>${x('nid')} <span class="mut">(${x('optional')})</span></label><input id="sn" inputmode="numeric" dir="ltr" autocomplete="off"><div class="mut" style="margin-top:2px">${x('nidHint')}</div>
+ <label style="display:block;margin-top:8px">${t('note')}</label><input id="snote">
+ <div class="mut" style="margin-top:10px">${t('waHint')} <b dir="ltr">${esc(SET.wa_number||'')}</b></div><div class="err" id="se"></div><button class="btn p" id="send">${t('waBtn')}</button><div class="mut" id="sok"></div></div>`;
+ $('#send').onclick=async()=>{try{await api('subscribe',{body:{course_id:c.id,age:$('#sa').value,stage:$('#ss').value,school:$('#sc').value,phone:$('#sp').value,national_id:$('#sn').value,note:$('#snote').value}});$('#sok').textContent=t('reqSent');$('#se').textContent=''}catch(e){$('#se').textContent=e.code==='exists'?t('reqExists'):t('err');return}openWa(waUrl(c))};
+}
 function ytEmbed(u){const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);return m?`<iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" allowfullscreen loading="lazy"></iframe>`:`<p><a class="tag" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></p>`}
 function lessonHtml(body){return String(body).split('\n').filter(l=>!/^\[lab:[a-z]+\]$/i.test(l.trim())).map(l=>l.trim()?`<p>${esc(l)}</p>`:'').join('')}
 const subBox=c=>{
@@ -99,13 +157,13 @@ async function course(id){
  const c=await api('courses/'+id).catch(()=>null);if(!c){$('#app').innerHTML=`<div class="card">${t('none')}</div>`;return}
  const st=me&&me.role==='student';
  $('#app').innerHTML=`<a href="#/" class="mut">← ${t('back')}</a><div class="card" style="margin-top:10px"><div class="thumb s-${esc(c.subject)}">${esc(subjName(c.subject))}</div><h1 style="margin:12px 0 4px" dir="auto">${esc(c.title)}</h1><p class="mut" dir="auto">${esc(c.description)}</p><div class="row"><span class="tag">${esc((t('stage')||{})[c.stage]||'')}</span><span class="tag">${esc((t('lv')||{})[c.level]||c.level)}</span><span class="mut">${c.lessons} ${t(c.lessons===1?'lesson1':'lessons')} · ${c.learners} ${t(c.learners===1?'learner1':'learners')}</span></div><div class="row" style="margin-top:12px">${c.enrolled?`<span class="tag ok">${t('enrolled')}</span>`:''}${!me?`<button class="btn p" id="en2">${t('signup')}</button>`:''}</div></div>
- ${c.trial_video?`<h2>${t('trialVideoFree')}</h2><div class="card">${ytEmbed(c.trial_video)}</div>`:''}
- ${st&&!c.enrolled?subBox(c):''}
- <h2>${t('lessonsH')}</h2><div id="ls">${c.lessons_list.map((l,i)=>`<div class="les ${l.done?'dn':''}" data-i="${i}"><span class="n">${l.done?'✓':i+1}</span><b dir="auto">${esc(l.title)}</b>${l.locked?`<span class="mut" style="margin-inline-start:auto">🔒</span>`:''}</div><div class="lb" id="lb${i}" hidden></div>`).join('')}</div>
+ ${c.trial_video?`<h2>${t('trialVideoFree')} <span class="badgefree">${x('freeVideo')}</span></h2><div class="card">${ytEmbed(c.trial_video)}</div>`:''}
+ ${st&&!c.enrolled&&c.request!=='pending'?`<div class="card" style="margin-top:12px"><b>${t('price')}</b><p class="mut" style="margin:6px 0 10px">${t('priceNote')}</p><a class="btn p" href="#/subscribe/${c.id}">${x('subCta')}</a></div>`:''}
+ <h2>${t('lessonsH')}</h2><div id="ls">${c.lessons_list.map((l,i)=>`<div class="les ${l.done?'dn':''}" data-i="${i}"><span class="n">${l.done?'✓':i+1}</span><b dir="auto">${esc(l.title)}</b><span style="margin-inline-start:auto">${l.free?`<span class="badgefree">${x('freeVideo')}</span>`:l.locked?'🔒':''}</span></div><div class="lb" id="lb${i}" hidden></div>`).join('')}</div>
  ${c.questions.length?`<h2>${t('quiz')}</h2><div class="card" id="qz">${c.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<label class="opt"><input type="radio" name="q${q.id}" value="${j}" style="width:auto;margin-inline-end:8px">${esc(o)}</label>`).join('')}<div class="mut" id="ex${q.id}"></div></div>`).join('')}<div id="sc"></div>${st?`<button class="btn p" id="qs">${t('submit')}</button>`:''}</div>`:''}`;
  if($('#en2'))$('#en2').onclick=()=>authBox('signup');
  if($('#rq'))$('#rq').onclick=async()=>{try{await api('subscribe',{body:{course_id:c.id,school:$('#rsc').value,phone:$('#rp').value,note:$('#rn').value}});$('#rok').textContent=t('reqSent');$('#re').textContent=''}catch(e){$('#re').textContent=e.code==='exists'?t('reqExists'):t('err')}openWa(waUrl(c))};
- document.querySelectorAll('.les').forEach(e=>e.onclick=()=>{const l=c.lessons_list[+e.dataset.i],b=$('#lb'+e.dataset.i);if(l.locked){b.hidden=!b.hidden;b.innerHTML=`<div class="mut" style="padding:6px 4px 12px">${t('locked')}</div>`;return}
+ document.querySelectorAll('.les').forEach(e=>e.onclick=()=>{const l=c.lessons_list[+e.dataset.i],b=$('#lb'+e.dataset.i);if(l.locked){b.hidden=false;b.innerHTML=`<div class="lockbox"><b>${x('lockedMsg')}</b><p class="mut" style="margin:6px 0 10px">${x('lockedHint')}</p><a class="btn p" href="#/subscribe/${c.id}">${x('subCta')}</a></div>`;return}
   b.hidden=!b.hidden;if(!b.hidden){b.innerHTML=`${l.video_url?ytEmbed(l.video_url):''}<div class="lbody">${lessonHtml(l.body)}</div>${st&&!l.done?`<button class="btn sm p" data-d="${l.id}">${t('markDone')}</button>`:''}`;const d=b.querySelector('[data-d]');if(d)d.onclick=async()=>{await api('lessons/'+l.id+'/complete',{body:{}});course(id)}}});
  if($('#qs'))$('#qs').onclick=async()=>{const a={};c.questions.forEach(q=>{const r=document.querySelector(`input[name=q${q.id}]:checked`);if(r)a[q.id]=+r.value});const r=await api('courses/'+id+'/quiz',{body:{answers:a}});
   r.review.forEach((v,i)=>{const q=c.questions[i];document.querySelectorAll(`input[name=q${q.id}]`).forEach(x=>{const p=x.closest('.opt');p.classList.remove('ok','no');if(+x.value===v.correct)p.classList.add('ok');else if(x.checked)p.classList.add('no')});$('#ex'+q.id).textContent=v.explain||''});
@@ -124,7 +182,9 @@ async function dash(){
  $('#app').innerHTML=`<h2 style="margin-top:6px" dir="auto">${esc(me.name)}</h2><h2>${t('myRequests')}</h2><div class="card">${rows||`<p class="mut">${t('noRequests')}</p>`}</div><h2>${t('myLearning')}</h2><div class="grid">${cs.length?cs.map(cardH).join(''):`<div class="card mut">${t('empty')}</div>`}</div>`;
  document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id);
 }
-function route(){shell();const h=location.hash||'#/';window.scrollTo(0,0);const mc=h.match(/^#\/course\/(\d+)/);if(mc)course(mc[1]);else if(h==='#/dash')dash();else home()}
+function route(){shell();const h=location.hash||'#/';window.scrollTo(0,0);
+ const mc=h.match(/^#\/course\/(\d+)/),ms=h.match(/^#\/subject\/([\w-]+)/),mt=h.match(/^#\/teacher\/(\d+)/),msp=h.match(/^#\/subscribe\/(\d+)/);
+ if(mc)course(mc[1]);else if(msp)subscribePage(msp[1]);else if(ms)subject(ms[1]);else if(mt)teacher(mt[1]);else if(h==='#/dash')dash();else home()}
 addEventListener('hashchange',route);
 (async()=>{
  if(isAdmin()){if(typeof adminBoot==='function')return adminBoot();return}
