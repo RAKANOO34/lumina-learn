@@ -70,7 +70,6 @@ app.get('/api/courses',opt,wrap(async(req,res)=>{
 app.get('/api/continue',auth,student,wrap(async(req,res)=>{
   const r=(await db.q(`SELECT l.id lesson_id,l.title lesson_title,c.id course_id,c.title course_title
     FROM lesson_views v JOIN lessons l ON l.id=v.lesson_id JOIN courses c ON c.id=l.course_id
-    JOIN enrollments e ON e.course_id=c.id AND e.user_id=v.user_id
     WHERE v.user_id=$1 AND c.published AND NOT EXISTS(SELECT 1 FROM progress p WHERE p.lesson_id=l.id AND p.user_id=$1)
     ORDER BY v.last_seen DESC LIMIT 1`,[req.user.id]))[0];
   res.json(r||null);
