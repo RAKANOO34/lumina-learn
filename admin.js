@@ -68,7 +68,7 @@ async function adminLogin(msg){
  let st={hasAdmin:true};
  try{const r=await fetch('/api/admin/state');st=await r.json()}catch(e){}
  const claim=!st.hasAdmin;
- document.getElementById('app').innerHTML=`<div class="card" style="max-width:440px;margin:40px auto"><div class="logo" style="margin-bottom:16px"><i></i><span>Lumina · ${ta('admin')}</span></div>
+ document.getElementById('app').innerHTML=`<div class="card" style="max-width:440px;margin:40px auto"><div class="logo" style="margin-bottom:16px"><i></i><span>${esc(t('brand'))} · ${ta('admin')}</span></div>
  <h2 style="margin-top:0">${claim?ta('claim'):ta('login')}</h2>${claim?`<p class="mut" style="margin-top:0">${ta('claimHint')}</p>`:''}
  ${claim?`<label>${ta('name')}</label><input id="an">`:''}<label>${ta('email')}</label><input id="ae" type="email" autocomplete="username"><label>${ta('password')}</label><input id="ap" type="password" autocomplete="current-password"><div class="err" id="aerr">${msg?aesc(msg):''}</div><button class="btn p" id="ago" style="width:100%">${claim?ta('claim'):ta('enter')}</button><p style="margin-bottom:0"><a class="mut" href="/">← ${ta('openSite')}</a></p></div>`;
  document.getElementById('ago').onclick=async()=>{
@@ -84,7 +84,7 @@ async function adminHome(){
  const [sum,sbs]=await Promise.all([aapi('admin/summary'),aapi('admin/subjects')]);
  SUBJ=sbs||[];
  const tabs=[['teachers',ta('teachers')],['qa',ta('qaTab')],['msgs',ta('msgsTab')],['courses',ta('courses')],['over',ta('over')],['students',ta('students')],['requests',ta('requests')],['subjects',ta('subjects')],['settings',ta('settings')]];
- document.getElementById('app').innerHTML=`<div class="admhead"><div class="bar"><div class="logo"><i></i><span>Lumina · ${ta('admin')}</span></div><nav>${tabs.map(([k,l])=>`<a href="#" data-tab="${k}" class="${A.tab===k?'on':''}">${l}</a>`).join('')}</nav><select id="alang" class="btn">${Object.keys(I18N).map(k=>`<option value="${k}" ${L===k?'selected':''}>${I18N[k].name}</option>`).join('')}</select><button class="btn sm" id="aout">${ta('logout')}</button></div></div><div id="panel"></div>`;
+ document.getElementById('app').innerHTML=`<div class="admhead"><div class="bar"><div class="logo"><i></i><span>${esc(t('brand'))} · ${ta('admin')}</span></div><nav>${tabs.map(([k,l])=>`<a href="#" data-tab="${k}" class="${A.tab===k?'on':''}">${l}</a>`).join('')}</nav><select id="alang" class="btn">${Object.keys(I18N).map(k=>`<option value="${k}" ${L===k?'selected':''}>${I18N[k].name}</option>`).join('')}</select><button class="btn sm" id="aout">${ta('logout')}</button></div></div><div id="panel"></div>`;
  document.getElementById('alang').onchange=e=>{localStorage.lang=e.target.value;L=e.target.value;adminHome()};
  document.getElementById('aout').onclick=async()=>{try{await aapi('logout',{body:{}})}catch(e){}atok='';localStorage.atok='';adminLogin()};
  document.querySelectorAll('[data-tab]').forEach(a=>a.onclick=e=>{e.preventDefault();A.tab=a.dataset.tab;A.cid=null;A.tpage=null;A.sid=null;A.thread=null;adminHome()});
