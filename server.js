@@ -21,6 +21,14 @@ app.get('/health',(q,r)=>r.json({ok:true}));
 app.get('/api/settings',wrap(async(q,r)=>r.json({
   wa_number:await S('wa_number'),hero_t_en:await S('hero_t_en'),hero_s_en:await S('hero_s_en'),
   hero_t_ar:await S('hero_t_ar'),hero_s_ar:await S('hero_s_ar')})));
+app.get('/app/tafawoq.apk',(req,res)=>{
+  const buf=Buffer.from(require('./apk.js'),'base64');
+  res.set('Content-Type','application/vnd.android.package-archive');
+  res.set('Content-Disposition','attachment; filename="tafawoq.apk"');
+  res.set('Content-Length',String(buf.length));
+  res.set('Cache-Control','public, max-age=3600');
+  res.end(buf);
+});
 app.get('/api/subjects',wrap(async(q,r)=>r.json(await db.q("SELECT id,slug,name,name_ar,coalesce(track,'sci') track,coalesce(branch,'') branch FROM subjects ORDER BY position,id"))));
 app.post('/api/register',wrap(async(req,res)=>{
   const {name,email,password}=req.body||{};
