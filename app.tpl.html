@@ -326,7 +326,7 @@ function lessonPlayer(box,l,onWatched,onDone){
    if(!started){ fsFall(); return; }
    setTimeout(()=>{ if(!(d.fullscreenElement||d.webkitFullscreenElement))fsFall(); },260);
  };
-  let pl=null, dur=0, last=0, done=!!l.watched, timer=null, guard=null, savedT=0, savedTick=-99;
+  let pl=null, dur=0, last=0, done=!!l.watched, timer=null, guard=null, savedT=0, savedTick=-99, restoreUntil=0;
   const rk='lp_'+l.id;
   try{ const sv=JSON.parse(localStorage.getItem(rk)||'null'); if(sv&&sv.t>15&&(!sv.d||sv.t<sv.d-20))savedT=sv.t; }catch(e){}
   const savePos=(t,d)=>{ try{ if(d&&t>3&&t<d-3)localStorage.setItem(rk,JSON.stringify({t:Math.round(t),d:Math.round(d)})); else if(d)localStorage.removeItem(rk); }catch(e){} };
@@ -336,7 +336,7 @@ function lessonPlayer(box,l,onWatched,onDone){
   guard=setTimeout(()=>{ if(!pl)unlock(true); },10000);
   loadYT().then(()=>{
     pl=new YT.Player(el.querySelector('.lpv'),{videoId:id,playerVars:{controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,playsinline:1,iv_load_policy:3,cc_load_policy:0},events:{
-      onReady:e=>{ clearTimeout(guard); dur=e.target.getDuration()||0; if(l.watched){ unlock(); } else if(savedT&&(!dur||savedT<dur-20)){ last=savedT; try{ e.target.seekTo(savedT,true); }catch(x2){} showResume(); } },
+      onReady:e=>{ clearTimeout(guard); dur=e.target.getDuration()||0; if(l.watched){ unlock(); } else if(savedT&&(!dur||savedT<dur-20)){ last=savedT; restoreUntil=Date.now()+5000; try{ e.target.seekTo(savedT,true); }catch(x2){} showResume(); } },
       onError:()=>unlock(true),
       onStateChange:e=>{ if(e.data===1){ btn.textContent='❚❚'; tick(); } else { btn.textContent='▶'; clearInterval(timer); if(e.data===0&&dur)unlock(false); } }
     }});
@@ -345,7 +345,7 @@ function lessonPlayer(box,l,onWatched,onDone){
     if(!pl||typeof pl.getCurrentTime!=='function')return;
     const t=pl.getCurrentTime()||0; const d=pl.getDuration()||dur||0;
     if(d){ dur=d; bar.style.width=Math.min(100,(t/d)*100)+'%'; time.textContent=fmtT(t)+' / '+fmtT(d); }
-    if(t>last+1.6){ try{ pl.seekTo(last,true); }catch(e){} hint.textContent=x('watchSeek'); return; }
+    if(t>last+1.6){ if(Date.now()<restoreUntil){ last=t; return; } try{ pl.seekTo(last,true); }catch(e){} hint.textContent=x('watchSeek'); return; }
     last=t;
     if(d&&Math.abs(t-savedTick)>5){ savedTick=t; savePos(t,d); }
     if(d&&t>=d-1.5) unlock();
