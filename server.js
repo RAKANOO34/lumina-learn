@@ -341,6 +341,7 @@ app.post('/api/admin/lessons/:id',auth,admin,wrap(async(req,res)=>{
   const id=+req.params.id||0,b=req.body||{};
   const v=String(b.video_url||'').trim();if(v&&!/^https:\/\//.test(v))return res.status(400).json({error:'invalid'});
   await db.q('UPDATE lessons SET title=$1,video_url=$2,body=$3,position=$4,free=$6 WHERE id=$5',[String(b.title||'').slice(0,180),v,String(b.body||'').slice(0,40000),+b.position||0,id,!!b.free]);
+  if(b.free)await db.q('UPDATE lessons SET free=false WHERE course_id=(SELECT course_id FROM lessons WHERE id=$1) AND id<>$1',[id]);
   res.json({ok:true});
 }));
 app.post('/api/admin/lessons/:id/delete',auth,admin,wrap(async(req,res)=>{await db.q('DELETE FROM lessons WHERE id=$1',[+req.params.id||0]);res.json({ok:true})}));
