@@ -1,176 +1,135 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumina</title>
-<meta name="description" content="Learn science by doing. Courses from teachers with interactive labs, in several languages.">
+<meta name="description" content="Secondary school courses by subject and school year, with a free trial lesson.">
 <style>
 :root{--bg:#f5f6fb;--card:#fff;--ink:#14162b;--mut:#5d6180;--line:#e3e5f1;--p:#5b4bff;--p2:#8b5cf6;--a:#ffb020;--ok:#12a36b;--bad:#e5484d;--sh:0 8px 30px #2a1f8c14}
 body.dark{--bg:#0d0f1e;--card:#171a30;--ink:#eef0ff;--mut:#9aa0c8;--line:#2a2e4d;--sh:0 8px 30px #00000066}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;transition:background .2s}
 a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
 header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.bar{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font-weight:800;font-size:21px;display:flex;align-items:center;gap:8px;margin-inline-end:auto}.logo i{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--p2) 60%,var(--a));display:inline-block;box-shadow:0 0 18px #8b5cf688}
-nav{display:flex;gap:4px}nav a{padding:7px 12px;border-radius:10px;color:var(--mut);font-weight:600;font-size:14px}nav a.on,nav a:hover{background:var(--card);color:var(--ink)}
+.bar{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:19px;display:flex;align-items:center;gap:8px;margin-inline-end:auto}.logo i{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--p),var(--p2) 60%,var(--a));display:inline-block;box-shadow:0 0 18px #8b5cf688}
+nav{display:flex;gap:4px}nav a{padding:6px 10px;border-radius:10px;color:var(--mut);font-weight:600;font-size:14px}nav a.on,nav a:hover{background:var(--card);color:var(--ink)}
 .btn{border:0;border-radius:12px;padding:9px 16px;font-weight:700;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn.p{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:0;box-shadow:0 6px 18px #5b4bff44}.btn.sm{padding:6px 11px;font-size:13px}
-select.btn{padding:7px 8px}
+.btn.d{background:#e5484d1a;color:var(--bad);border-color:#e5484d33}
 main{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
 .hero{border-radius:26px;padding:44px 28px;color:#fff;background:radial-gradient(circle at 85% 10%,#ffb02055,transparent 40%),linear-gradient(135deg,#2d1fb5,#6d3df0 55%,#b455f5);position:relative;overflow:hidden;box-shadow:var(--sh)}
-.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.15;margin:0 0 12px;max-width:640px}.hero p{max-width:560px;opacity:.9;font-size:17px;margin:0 0 22px}
-.hero .btn{border:0}.hero .btn.w{background:#fff;color:#2d1fb5}.hero .btn.g{background:#ffffff26;color:#fff}
-.atoms{position:absolute;inset-inline-end:-30px;top:-20px;opacity:.28}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px}.chip{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;color:var(--mut)}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hero h1{font-size:clamp(26px,5vw,44px);line-height:1.15;margin:0 0 12px;max-width:660px}.hero p{max-width:560px;opacity:.9;font-size:17px;margin:0 0 22px}
+.hero .btn{border:0}.hero .btn.w{background:#fff;color:#2d1fb5}
+.atoms{position:absolute;inset-inline-end:-30px;top:-20px;opacity:.22}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 14px}.chip{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;color:var(--mut);cursor:pointer}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 input,textarea,select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin:4px 0}
 textarea{min-height:90px}label{font-size:13px;font-weight:700;color:var(--mut)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--sh)}
 .cc{display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .15s}.cc:hover{transform:translateY(-3px)}
-.thumb{height:84px;border-radius:14px;display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:800;font-size:13px;letter-spacing:.3px}
-.s-chemistry{background:linear-gradient(135deg,#10b981,#0ea5e9)}.s-physics{background:linear-gradient(135deg,#6366f1,#a855f7)}.s-mathematics{background:linear-gradient(135deg,#f59e0b,#ef4444)}.s-biology{background:linear-gradient(135deg,#84cc16,#10b981)}.s-computer{background:linear-gradient(135deg,#0ea5e9,#6366f1)}.s-languages{background:linear-gradient(135deg,#ec4899,#f97316)}.s-history{background:linear-gradient(135deg,#a16207,#d97706)}.s-geography{background:linear-gradient(135deg,#0d9488,#2563eb)}.s-other{background:linear-gradient(135deg,#64748b,#334155)}
-.cc h3{margin:0;font-size:17px}.mut{color:var(--mut);font-size:13px}.cc p{margin:0;color:var(--mut);font-size:14px}
-.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#5b4bff1f;color:var(--p)}.tag.d{background:#ffb02033;color:#b86e00}
+.cc h3{margin:0;font-size:17px}
+.thumb{height:76px;border-radius:14px;display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:800;font-size:13px;letter-spacing:.3px}
+.s-physics{background:linear-gradient(135deg,#6366f1,#a855f7)}.s-chemistry{background:linear-gradient(135deg,#10b981,#0ea5e9)}.s-biology{background:linear-gradient(135deg,#84cc16,#10b981)}.s-mathematics{background:linear-gradient(135deg,#f59e0b,#ef4444)}.s-arabic{background:linear-gradient(135deg,#0d9488,#0ea5e9)}.s-english{background:linear-gradient(135deg,#2563eb,#6366f1)}.s-french{background:linear-gradient(135deg,#ec4899,#f97316)}.s-geology{background:linear-gradient(135deg,#a16207,#d97706)}.s-history{background:linear-gradient(135deg,#a16207,#92400e)}.s-geography{background:linear-gradient(135deg,#0d9488,#2563eb)}.s-philosophy{background:linear-gradient(135deg,#7c3aed,#4c1d95)}.s-psychology{background:linear-gradient(135deg,#db2777,#7c3aed)}.s-computer{background:linear-gradient(135deg,#0ea5e9,#6366f1)}
+.s-default{background:linear-gradient(135deg,#64748b,#334155)}
+.mut{color:var(--mut);font-size:13px}.cc p{margin:0;color:var(--mut);font-size:14px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#5b4bff1f;color:var(--p)}.tag.d{background:#ffb02033;color:#b86e00}.tag.ok{background:#12a36b1f;color:var(--ok)}.tag.no{background:#e5484d1f;color:var(--bad)}
 .prog{height:7px;border-radius:9px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--a))}
-h2{font-size:24px;margin:26px 0 10px}
-.les{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin:8px 0;cursor:pointer;background:var(--card)}.les.open{border-color:var(--p)}.les .n{width:28px;height:28px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}.les.dn .n{background:var(--ok);color:#fff}
-.lbody{white-space:pre-wrap;padding:6px 4px 14px;font-size:16px}
+h2{font-size:23px;margin:26px 0 10px}
+.les{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin:8px 0;cursor:pointer;background:var(--card)}.les .n{width:28px;height:28px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}.les.dn .n{background:var(--ok);color:#fff}
+.lbody{padding:6px 4px 14px;font-size:16px}.lbody p{margin:0 0 10px}
 .q{margin:14px 0}.opt{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:6px 0;cursor:pointer}.opt.ok{border-color:var(--ok);background:#12a36b1a}.opt.no{border-color:var(--bad);background:#e5484d1a}
 .modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}.modal .card{width:100%;max-width:400px}
 .err{color:var(--bad);font-size:14px;min-height:20px}
-.pt{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}@media(min-width:700px){.pt{grid-template-columns:repeat(9,1fr)}}
-.el{border-radius:12px;padding:7px 4px;text-align:center;cursor:pointer;color:#fff;border:2px solid transparent;transition:transform .12s}.el:hover{transform:scale(1.07)}.el.sel{border-color:var(--ink)}.el b{display:block;font-size:19px}.el small{font-size:10px;opacity:.9}
-.c-nonmetal{background:#10b981}.c-noble{background:#8b5cf6}.c-alkali{background:#ef4444}.c-alkaline{background:#f97316}.c-metalloid{background:#14b8a6}.c-halogen{background:#eab308}.c-post{background:#64748b}.c-transition{background:#3b82f6}
-canvas{width:100%;border-radius:16px;background:linear-gradient(#0f1330,#1d2260);display:block}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.stat{flex:1;min-width:100px;background:var(--bg);border-radius:14px;padding:10px;text-align:center}.stat b{display:block;font-size:20px}
-.two{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:800px){.two{grid-template-columns:1fr 1fr}}
-footer{text-align:center;color:var(--mut);padding:30px 16px;font-size:14px}
+.rq{border-top:1px solid var(--line);padding:12px 0}.rq:first-child{border-top:0}
 iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin:8px 0}
-#lang,#th{width:auto;margin:0}.pt{direction:ltr}.stat b,#av,#sv{direction:ltr;unicode-bidi:isolate}.bar{gap:8px}nav a{padding:6px 9px}.logo{font-size:19px}
-.lbody{white-space:normal}.lbody .labemb{white-space:normal;margin:12px 0}.phbox{height:130px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-shadow:0 1px 6px #0006;margin-bottom:10px}.phbox b{font-size:44px}.phbar{height:10px;border-radius:9px;background:linear-gradient(90deg,hsl(0 80% 50%),hsl(60 80% 50%),hsl(130 80% 50%),hsl(260 80% 50%))}.trow{display:grid;grid-template-columns:1.7fr .6fr 1.1fr .7fr .9fr;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);font-size:14px}
-.trow:first-child{border-top:0}.trow.th{font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.4px;text-transform:uppercase;padding-bottom:6px}
-.trow[data-c]{cursor:pointer;border-radius:10px}.trow[data-c]:hover{background:color-mix(in srgb,var(--p) 7%,transparent)}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:var(--sh);margin-top:10px}.kpi .stat b{font-size:23px;line-height:1.2}
-.card h3.sub{font-size:12px;margin:16px 0 4px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
-@media(max-width:640px){.trow{grid-template-columns:1.4fr .7fr 1fr}.trow.th span:nth-child(4),.trow.th span:nth-child(5),.trow>div:nth-child(4),.trow>div:nth-child(5){display:none}}
-h2:first-letter{text-transform:uppercase}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:var(--sh);margin-top:10px}.kpi .stat b{font-size:23px}
+.trow{display:grid;grid-template-columns:1.7fr .6fr .6fr .6fr 1fr;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);font-size:14px}
+.trow:first-child{border-top:0}.trow.th{font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.4px;text-transform:uppercase}
+.trow[data-cedit]{cursor:pointer;border-radius:10px}.trow[data-cedit]:hover{background:color-mix(in srgb,var(--p) 7%,transparent)}
+h3.sub{font-size:12px;margin:16px 0 4px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.admhead{margin:-18px -16px 18px;background:var(--card);border-bottom:1px solid var(--line)}
+footer{text-align:center;color:var(--mut);padding:30px 16px;font-size:14px}
+#lang,#th,#alang{width:auto;margin:0}#alang{max-width:130px}
 </style></head><body>
-<header><div class="bar"><a class="logo" href="#/"><i></i><span id="brand"></span></a><nav id="nav"></nav><select id="lang" class="btn"></select><button class="btn sm" id="th" aria-label="theme">◐</button><span id="auth"></span></div></header>
+<header id="hdr"><div class="bar"><a class="logo" href="#/"><i></i><span id="brand"></span></a><nav id="nav"></nav><select id="lang" class="btn"></select><button class="btn sm" id="th" aria-label="theme">◐</button><span id="auth"></span></div></header>
 <main id="app"></main><footer id="foot"></footer><div id="md"></div>
-<script>/*I18N*/</script><script>/*ELS*/</script>
+<script>/*I18N*/</script>
+<script>/*ADM*/</script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let L=localStorage.lang&&I18N[localStorage.lang]?localStorage.lang:((navigator.language||'en').slice(0,2));if(!I18N[L])L='en';
 const t=k=>I18N[L][k]??I18N.en[k]??k;
-let me=null,tok=localStorage.tok||'';
+const STAGES=['first','second','third'];
+const LEVELS=['beginner','intermediate','advanced'];
+let me=null,tok=localStorage.tok||'',SET={},SUBJ=[];
 const api=async(p,o={})=>{const r=await fetch('/api/'+p,{method:o.body?'POST':'GET',headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},body:o.body?JSON.stringify(o.body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'err'),{code:j.error});return j};
+const isAdmin=()=>/\/admin\/?$/.test(location.pathname);
+const subjName=s=>{const x=SUBJ.find(y=>y.slug===s);return x?(L==='ar'&&x.name_ar?x.name_ar:x.name):s};
+const waUrl=course=>'https://wa.me/'+(SET.wa_number||'')+'?text='+encodeURIComponent(t('waCourseMsg').replace('{name}',me?me.name:'').replace('{course}',course.title).replace('{stage}',(t('stage')||{})[course.stage]||course.stage));
+const openWa=u=>window.open(u,'_blank','noopener');
 if(localStorage.theme==='dark'||(!localStorage.theme&&matchMedia('(prefers-color-scheme:dark)').matches))document.body.classList.add('dark');
 $('#th').onclick=()=>{document.body.classList.toggle('dark');localStorage.theme=document.body.classList.contains('dark')?'dark':'light'};
 $('#lang').innerHTML=Object.keys(I18N).map(k=>`<option value="${k}">${I18N[k].name}</option>`).join('');
 $('#lang').value=L;$('#lang').onchange=e=>{localStorage.lang=e.target.value;L=e.target.value;shell();route()};
-function shell(){document.documentElement.lang=L;document.documentElement.dir=t('dir');document.title=t('brand')+' · '+t('tag');$('#brand').textContent=t('brand');const y=new Date().getFullYear();$('#foot').innerHTML=`<div>${esc(t('brand')+' · '+t('footer'))}</div><div dir="ltr" style="unicode-bidi:isolate">© ${y} RAKANOO. All rights reserved.</div><div dir="rtl" style="unicode-bidi:isolate">جميع الحقوق محفوظة © ${y} RAKANOO</div>`;
- const h=location.hash||'#/';$('#nav').innerHTML=`<a href="#/" class="${h==='#/'?'on':''}">${t('courses')}</a><a href="#/labs" class="${h==='#/labs'?'on':''}">${t('labs')}</a>${me?`<a href="#/dash" class="${h==='#/dash'?'on':''}">${t('dash')}</a>`:''}`;
+function shell(){document.documentElement.lang=L;document.documentElement.dir=t('dir');document.title=t('brand')+' · '+t('tag');$('#brand').textContent=t('brand');const y=new Date().getFullYear();
+ $('#foot').innerHTML=`<div>${esc(t('brand')+' · '+t('footer'))}</div><div dir="ltr" style="unicode-bidi:isolate">© ${y} RAKANOO. All rights reserved.</div><div dir="rtl" style="unicode-bidi:isolate">جميع الحقوق محفوظة © ${y} RAKANOO</div>`;
+ const h=location.hash||'#/';$('#nav').innerHTML=`<a href="#/" class="${h==='#/'?'on':''}">${t('courses')}</a>${me?`<a href="#/dash" class="${h==='#/dash'?'on':''}">${t('dash')}</a>`:''}`;
  $('#auth').innerHTML=me?`<button class="btn sm" id="lo">${t('logout')}</button>`:`<button class="btn sm" id="li">${t('login')}</button> <button class="btn p sm" id="su">${t('signup')}</button>`;
  if(me)$('#lo').onclick=async()=>{try{await api('logout',{body:{}})}catch(e){}tok='';localStorage.tok='';me=null;location.hash='#/';shell();route()};else{$('#li').onclick=()=>authBox('login');$('#su').onclick=()=>authBox('signup')}}
-function authBox(m){const s=m==='signup';$('#md').innerHTML=`<div class="modal" id="mm"><div class="card"><h2 style="margin-top:0">${t(m)}</h2>${s?`<label>${t('name_')}</label><input id="an">`:''}<label>${t('email')}</label><input id="ae" type="email"><label>${t('password')}</label><input id="ap" type="password">${s?`<label>${t('iam')}</label><select id="ar"><option value="student">${t('student')}</option><option value="teacher">${t('teacher')}</option></select>`:''}<div class="err" id="ar_e"></div><button class="btn p" id="ag" style="width:100%">${t(m)}</button></div></div>`;
+function authBox(m){const s=m==='signup';$('#md').innerHTML=`<div class="modal" id="mm"><div class="card"><h2 style="margin-top:0">${t(m)}</h2>${s?`<label>${t('name_')}</label><input id="an">`:''}<label>${t('email')}</label><input id="ae" type="email"><label>${t('password')}</label><input id="ap" type="password"><div class="err" id="ar_e"></div><button class="btn p" id="ag" style="width:100%">${t(m)}</button></div></div>`;
  $('#mm').onclick=e=>{if(e.target.id==='mm')$('#md').innerHTML=''};
- $('#ag').onclick=async()=>{try{const r=await api(s?'register':'login',{body:{name:s&&$('#an').value,email:$('#ae').value,password:$('#ap').value,role:s&&$('#ar').value}});tok=r.token;localStorage.tok=tok;me=r.user;$('#md').innerHTML='';shell();route()}catch(e){$('#ar_e').textContent=e.code==='bad'?t('bad'):e.code==='exists'?t('exists'):t('err')}}}
+ $('#ag').onclick=async()=>{try{const r=await api(s?'register':'login',{body:{name:s&&$('#an').value,email:$('#ae').value,password:$('#ap').value}});tok=r.token;localStorage.tok=tok;me=r.user;$('#md').innerHTML='';shell();route()}catch(e){$('#ar_e').textContent=e.code==='bad'?t('bad'):e.code==='exists'?t('exists'):t('err')}}}
 const atoms=`<svg class="atoms" width="300" height="300" viewBox="0 0 300 300" fill="none" stroke="#fff" stroke-width="3"><ellipse cx="150" cy="150" rx="130" ry="46"/><ellipse cx="150" cy="150" rx="130" ry="46" transform="rotate(60 150 150)"/><ellipse cx="150" cy="150" rx="130" ry="46" transform="rotate(120 150 150)"/><circle cx="150" cy="150" r="16" fill="#fff"/></svg>`;
-let F={q:'',subject:'',level:''};
+let F={q:'',subject:'',stage:''};
+const cardH=c=>`<div class="card cc" data-id="${c.id}"><div class="thumb s-${esc(c.subject)}">${esc(subjName(c.subject))}</div><h3 dir="auto">${esc(c.title)}</h3><p dir="auto">${esc(c.description)}</p><div class="row"><span class="tag">${esc((t('stage')||{})[c.stage]||'')}</span><span class="tag">${esc((t('lv')||{})[c.level]||c.level)}</span>${c.trial_video?`<span class="tag d">${t('trialVideoFree')}</span>`:''}</div><span class="mut">${c.lessons} ${t(c.lessons===1?'lesson1':'lessons')}${c.enrolled?` · ${c.done}/${c.lessons} ${t('done')}`:''}</span></div>`;
 async function home(){
- const subs=['','mathematics','physics','chemistry','biology','computer','languages','history','geography'];
- $('#app').innerHTML=`<div class="hero">${atoms}<h1>${esc(t('heroT'))}</h1><p>${esc(t('heroS'))}</p><div class="row"><a class="btn w" href="#cl" id="b1">${t('browse')}</a><a class="btn g" href="#/labs">${t('openLabs')}</a></div></div>
- <div id="cl" style="margin-top:22px"><div class="row"><input id="sq" placeholder="${t('search')}" value="${esc(F.q)}" style="flex:2;min-width:200px"><select id="sl" style="flex:1;min-width:140px"><option value="">${t('levelAll')}</option>${['beginner','intermediate','advanced'].map(l=>`<option value="${l}" ${F.level===l?'selected':''}>${t('lv')[l]}</option>`).join('')}</select></div>
- <div class="chips">${subs.map(s=>`<span class="chip ${F.subject===s?'on':''}" data-s="${s}">${s?t('sub')[s]:t('all')}</span>`).join('')}</div><div id="list" class="grid"></div></div>`;
+ $('#app').innerHTML=`<div class="hero">${atoms}<h1 dir="auto">${esc(L==='ar'?(SET.hero_t_ar||t('heroT')):(SET.hero_t_en||t('heroT')))}</h1><p dir="auto">${esc(L==='ar'?(SET.hero_s_ar||t('heroS')):(SET.hero_s_en||t('heroS')))}</p><div class="row"><a class="btn w" href="#cl" id="b1">${t('browse')}</a></div></div>
+ <div id="cl" style="margin-top:22px"><div class="row"><input id="sq" placeholder="${esc(t('search'))}" value="${esc(F.q)}" style="flex:2;min-width:200px"><select id="sg" style="flex:1;min-width:150px"><option value="">${t('allStages')}</option>${STAGES.map(s=>`<option value="${s}" ${F.stage===s?'selected':''}>${t('stage')[s]}</option>`).join('')}</select></div>
+ <div class="chips">${['',...SUBJ.map(x=>x.slug)].map(s=>`<span class="chip ${F.subject===s?'on':''}" data-s="${esc(s)}">${s?esc(subjName(s)):t('all')}</span>`).join('')}</div><div id="list" class="grid"></div></div>`;
  $('#b1').onclick=e=>{e.preventDefault();$('#cl').scrollIntoView({behavior:'smooth'})};
- let tm;const load=async()=>{const p=new URLSearchParams(F).toString();const cs=await api('courses?'+p);$('#list').innerHTML=cs.length?cs.map(cardH).join(''):`<div class="card">${t('none')}</div>`;document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id)};
- $('#sq').oninput=e=>{F.q=e.target.value;clearTimeout(tm);tm=setTimeout(load,250)};$('#sl').onchange=e=>{F.level=e.target.value;load()};
+ let tm;const load=async()=>{const p=new URLSearchParams(F).toString();const xs=await api('courses?'+p);$('#list').innerHTML=xs.length?xs.map(cardH).join(''):`<div class="card">${t('none')}</div>`;document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id)};
+ $('#sq').oninput=e=>{F.q=e.target.value;clearTimeout(tm);tm=setTimeout(load,250)};$('#sg').onchange=e=>{F.stage=e.target.value;load()};
  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{F.subject=c.dataset.s;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));load()});load()}
-const cardH=c=>`<div class="card cc" data-id="${c.id}"><div class="thumb s-${c.subject}">${esc(t('sub')[c.subject]||c.subject)}</div><h3 dir="auto">${esc(c.title)}</h3><p dir="auto">${esc(c.description)}</p><div class="row"><span class="tag">${t('lv')[c.level]||c.level}</span>${c.published?'':`<span class="tag d">${t('draft')}</span>`}<span class="mut">${c.lessons} ${t(c.lessons===1?'lesson1':'lessons')} · ${c.learners} ${t('learners')}</span></div>${c.enrolled?`<div class="prog"><i style="width:${c.lessons?Math.round(100*c.done/c.lessons):0}%"></i></div>`:''}<span class="mut">${t('by')} ${esc(c.teacher)}</span></div>`;
-function ytEmbed(u){const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/);return m?`<iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" allowfullscreen></iframe>`:`<p><a class="tag" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></p>`}
+function ytEmbed(u){const m=String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);return m?`<iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" allowfullscreen loading="lazy"></iframe>`:`<p><a class="tag" href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></p>`}
+function lessonHtml(body){return String(body).split('\n').filter(l=>!/^\[lab:[a-z]+\]$/i.test(l.trim())).map(l=>l.trim()?`<p>${esc(l)}</p>`:'').join('')}
+const subBox=c=>{
+ if(c.request==='pending')return `<h2>${t('price')}</h2><div class="card"><span class="tag d">${t('reqPending')}</span><p class="mut" style="margin:8px 0 0">${t('priceNote')}</p></div>`;
+ return `<h2>${t('price')}</h2><div class="card"><div class="row" style="justify-content:space-between"><b>${t('price')}</b><span class="tag">${t('priceVal')}</span></div><p class="mut" style="margin:8px 0 12px">${t('priceNote')}</p><div class="row"><div style="flex:1;min-width:150px"><label>${t('school')}</label><input id="rsc"></div><div style="flex:1;min-width:150px"><label>${t('phone')}</label><input id="rp" type="tel"></div></div><label>${t('note')}</label><input id="rn"><div class="mut" style="margin-top:6px">${t('waHint')} <b dir="ltr">${esc(SET.wa_number||'')}</b></div><div class="err" id="re"></div><button class="btn p" id="rq">${t('waBtn')}</button><div class="mut" id="rok" style="margin-top:8px"></div></div>`;
+};
 async function course(id){
  const c=await api('courses/'+id).catch(()=>null);if(!c){$('#app').innerHTML=`<div class="card">${t('none')}</div>`;return}
- const own=c.own,st=me&&me.role==='student';
- $('#app').innerHTML=`<a href="#/" class="mut">← ${t('back')}</a><div class="card" style="margin-top:10px"><div class="thumb s-${c.subject}">${esc(t('sub')[c.subject]||c.subject)}</div><h1 style="margin:12px 0 4px">${esc(c.title)}</h1><p class="mut">${esc(c.description)}</p><div class="row"><span class="tag">${t('lv')[c.level]}</span><span class="mut">${t('by')} ${esc(c.teacher)} · ${c.lessons} ${t(c.lessons===1?'lesson1':'lessons')} · ${c.learners} ${t('learners')}</span></div>
- <div class="row" style="margin-top:12px">${st&&!c.enrolled?`<button class="btn p" id="en">${t('enroll')}</button>`:''}${c.enrolled?`<span class="tag">${t('enrolled')}</span>`:''}${!me?`<button class="btn p" id="en2">${t('signup')}</button>`:''}${own?`<button class="btn" id="pb">${c.published?t('unpublish'):t('publish')}</button>`:''}</div></div>
- <h2>${t('lessonsH')}</h2><div id="ls">${c.lessons_list.map((l,i)=>`<div class="les ${l.done?'dn':''}" data-i="${i}"><span class="n">${l.done?'✓':i+1}</span><b>${esc(l.title)}</b>${l.locked?`<span class="mut" style="margin-inline-start:auto">🔒</span>`:''}</div><div class="lb" id="lb${i}" hidden></div>`).join('')}</div>
- ${c.questions.length?`<h2>${t('quiz')}</h2><div class="card" id="qz">${c.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<label class="opt"><input type="radio" name="q${q.id}" value="${j}" style="width:auto;margin-inline-end:8px">${esc(o)}</label>`).join('')}<div class="mut" id="ex${q.id}"></div></div>`).join('')}<div id="sc"></div>${st?`<button class="btn p" id="qs">${t('submit')}</button>`:''}</div>`:''}
- ${own?teacherTools(c):''}${own?'<div id="an"></div>':''}`;
- if($('#en'))$('#en').onclick=async()=>{await api('courses/'+id+'/enroll',{body:{}});course(id)};
+ const st=me&&me.role==='student';
+ $('#app').innerHTML=`<a href="#/" class="mut">← ${t('back')}</a><div class="card" style="margin-top:10px"><div class="thumb s-${esc(c.subject)}">${esc(subjName(c.subject))}</div><h1 style="margin:12px 0 4px" dir="auto">${esc(c.title)}</h1><p class="mut" dir="auto">${esc(c.description)}</p><div class="row"><span class="tag">${esc((t('stage')||{})[c.stage]||'')}</span><span class="tag">${esc((t('lv')||{})[c.level]||c.level)}</span><span class="mut">${c.lessons} ${t(c.lessons===1?'lesson1':'lessons')} · ${c.learners} ${t(c.learners===1?'learner1':'learners')}</span></div><div class="row" style="margin-top:12px">${c.enrolled?`<span class="tag ok">${t('enrolled')}</span>`:''}${!me?`<button class="btn p" id="en2">${t('signup')}</button>`:''}</div></div>
+ ${c.trial_video?`<h2>${t('trialVideoFree')}</h2><div class="card">${ytEmbed(c.trial_video)}</div>`:''}
+ ${st&&!c.enrolled?subBox(c):''}
+ <h2>${t('lessonsH')}</h2><div id="ls">${c.lessons_list.map((l,i)=>`<div class="les ${l.done?'dn':''}" data-i="${i}"><span class="n">${l.done?'✓':i+1}</span><b dir="auto">${esc(l.title)}</b>${l.locked?`<span class="mut" style="margin-inline-start:auto">🔒</span>`:''}</div><div class="lb" id="lb${i}" hidden></div>`).join('')}</div>
+ ${c.questions.length?`<h2>${t('quiz')}</h2><div class="card" id="qz">${c.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<label class="opt"><input type="radio" name="q${q.id}" value="${j}" style="width:auto;margin-inline-end:8px">${esc(o)}</label>`).join('')}<div class="mut" id="ex${q.id}"></div></div>`).join('')}<div id="sc"></div>${st?`<button class="btn p" id="qs">${t('submit')}</button>`:''}</div>`:''}`;
  if($('#en2'))$('#en2').onclick=()=>authBox('signup');
- if($('#pb'))$('#pb').onclick=async()=>{await api('courses/'+id+'/publish',{body:{published:!c.published}});course(id)};
+ if($('#rq'))$('#rq').onclick=async()=>{try{await api('subscribe',{body:{course_id:c.id,school:$('#rsc').value,phone:$('#rp').value,note:$('#rn').value}});$('#rok').textContent=t('reqSent');$('#re').textContent=''}catch(e){$('#re').textContent=e.code==='exists'?t('reqExists'):t('err')}openWa(waUrl(c))};
  document.querySelectorAll('.les').forEach(e=>e.onclick=()=>{const l=c.lessons_list[+e.dataset.i],b=$('#lb'+e.dataset.i);if(l.locked){b.hidden=!b.hidden;b.innerHTML=`<div class="mut" style="padding:6px 4px 12px">${t('locked')}</div>`;return}
-  b.hidden=!b.hidden;if(!b.hidden){b.innerHTML=`${l.video_url?ytEmbed(l.video_url):''}<div class="lbody">${lessonHtml(l.body)}</div>${st&&!l.done?`<button class="btn sm p" data-d="${l.id}">${t('markDone')}</button>`:''}`;mountLabs(b);const d=b.querySelector('[data-d]');if(d)d.onclick=async()=>{await api('lessons/'+l.id+'/complete',{body:{}});course(id)}}});
+  b.hidden=!b.hidden;if(!b.hidden){b.innerHTML=`${l.video_url?ytEmbed(l.video_url):''}<div class="lbody">${lessonHtml(l.body)}</div>${st&&!l.done?`<button class="btn sm p" data-d="${l.id}">${t('markDone')}</button>`:''}`;const d=b.querySelector('[data-d]');if(d)d.onclick=async()=>{await api('lessons/'+l.id+'/complete',{body:{}});course(id)}}});
  if($('#qs'))$('#qs').onclick=async()=>{const a={};c.questions.forEach(q=>{const r=document.querySelector(`input[name=q${q.id}]:checked`);if(r)a[q.id]=+r.value});const r=await api('courses/'+id+'/quiz',{body:{answers:a}});
   r.review.forEach((v,i)=>{const q=c.questions[i];document.querySelectorAll(`input[name=q${q.id}]`).forEach(x=>{const p=x.closest('.opt');p.classList.remove('ok','no');if(+x.value===v.correct)p.classList.add('ok');else if(x.checked)p.classList.add('no')});$('#ex'+q.id).textContent=v.explain||''});
   $('#sc').innerHTML=`<p><b>${t('score')}: ${r.score} / ${r.total}</b></p>`};
- if(own){loadAnalytics(id);$('#al').onclick=async()=>{try{await api(`courses/${id}/lessons`,{body:{title:$('#lt').value,video_url:$('#lv').value,body:$('#lbd').value}});course(id)}catch(e){$('#le').textContent=t('err')}};
-  $('#aq').onclick=async()=>{try{await api(`courses/${id}/questions`,{body:{q:$('#qq').value,options:$('#qo').value.split('\n'),correct:+$('#qc').value-1,explain:$('#qe').value}});course(id)}catch(e){$('#qe2').textContent=t('err')}}}}
-const teacherTools=c=>`<h2>${t('addLesson')}</h2><div class="card"><label>${t('lessonTitle')}</label><input id="lt"><label>${t('video')}</label><input id="lv"><label>${t('body')}</label><textarea id="lbd"></textarea><div class="mut">${t('labHint')}</div><div class="err" id="le"></div><button class="btn p" id="al">${t('add')}</button></div>
-<h2>${t('addQ')}</h2><div class="card"><label>${t('question')}</label><input id="qq"><label>${t('opts')}</label><textarea id="qo"></textarea><label>${t('correct')}</label><input id="qc" type="number" min="1"><label>${t('explain')}</label><input id="qe"><div class="err" id="qe2"></div><button class="btn p" id="aq">${t('add')}</button></div>`;
+}
 function ago(d){const diff=(new Date(d).getTime()-Date.now())/1000,r=new Intl.RelativeTimeFormat(L,{numeric:'auto'}),a=Math.abs(diff);
  if(a<3600)return r.format(Math.round(diff/60),'minute');
  if(a<86400)return r.format(Math.round(diff/3600),'hour');
  if(a<2592000)return r.format(Math.round(diff/86400),'day');
  return new Date(d).toLocaleDateString(L==='ar'?'ar-EG':L,{day:'numeric',month:'short'})}
-const pct=(a,b)=>b>0?Math.round(100*a/b):0;
-function teacherPanel(st){
- const T=st.totals||{},cs=st.courses||[];
- const rows=cs.map(c=>{const p=pct(c.completions,Math.max(c.learners*c.lessons,1)),last=c.last_done||c.last_enroll;
-  return `<div class="trow" data-c="${c.id}"><div><b>${esc(c.title)}</b><div class="mut">${esc(t('sub')[c.subject]||c.subject)} · ${c.published?`<span class="tag">${t('published')}</span>`:`<span class="tag d">${t('draft')}</span>`}</div></div><div>${c.learners}</div><div><div class="prog"><i style="width:${p}%"></i></div><span class="mut">${p}%</span></div><div>${c.avg_score!=null?c.avg_score+'%':`<span class="mut">–</span>`}</div><div class="mut">${last?ago(last):t('never')}</div></div>`}).join('');
- return `<h2>${t('tOverview')}</h2><div class="stats kpi"><div class="stat"><b>${T.learners||0}</b><span class="mut">${t('kLearners')}</span></div><div class="stat"><b>${T.enrollments||0}</b><span class="mut">${t('kEnroll')}</span></div><div class="stat"><b>${T.completions||0}</b><span class="mut">${t('kDone')}</span></div><div class="stat"><b>${T.attempts||0}</b><span class="mut">${t('kAttempts')}</span></div><div class="stat"><b>${T.avg_score!=null?T.avg_score+'%':'–'}</b><span class="mut">${t('kAvg')}</span></div></div>
- <div class="card" style="margin-top:14px"><div class="trow th"><span>${t('colCourse')}</span><span>${t('kLearners')}</span><span>${t('colProgress')}</span><span>${t('colQuiz')}</span><span>${t('colLast')}</span></div>${rows||`<p class="mut">${t('noData')}</p>`}</div>`;
-}
-async function loadAnalytics(id){
- if(!$('#an'))return;const a=await api(`courses/${id}/analytics`).catch(()=>null);if(!a||!$('#an'))return;
- const done=a.lessons.reduce((s,l)=>s+l.done,0),mx=Math.max(1,...a.lessons.map(l=>l.done));
- const bars=a.lessons.map(l=>`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>${esc(l.title)}</b><span class="mut">${l.done}</span></div><div class="prog"><i style="width:${Math.round(100*l.done/mx)}%"></i></div></div>`).join('');
- const lr=a.learners.map(x=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:9px 0"><span>${esc(x.name)}</span><span class="mut">${x.done}/${a.lessons.length}${x.best!=null?` · ${t('bestScore')} ${x.best}/${x.best_total}`:` · ${t('noQuiz')}`}${x.last_done?` · ${ago(x.last_done)}`:''}</span></div>`).join('');
- const att=a.attempts.map(x=>`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:9px 0"><span>${esc(x.name)}</span><span><b>${x.score}/${x.total}</b> <span class="mut">· ${ago(x.created_at)}</span></span></div>`).join('');
- const avg=a.attempts.length?Math.round(100*a.attempts.reduce((s,x)=>s+x.score/x.total,0)/a.attempts.length)+'%':'–';
- $('#an').innerHTML=`<h2>${t('activity')}</h2><div class="card"><div class="stats"><div class="stat"><b>${a.learners.length}</b><span class="mut">${t('kLearners')}</span></div><div class="stat"><b>${done}</b><span class="mut">${t('kDone')}</span></div><div class="stat"><b>${avg}</b><span class="mut">${t('kAvgRecent')}</span></div></div>
- ${a.lessons.length?`<h3 class="sub">${t('lessonDone')}</h3>${bars}`:''}
- ${a.learners.length?`<h3 class="sub">${t('kLearners')}</h3>${lr}`:`<p class="mut">${t('noData')}</p>`}
- ${a.attempts.length?`<h3 class="sub">${t('recentQuiz')}</h3>${att}`:''}</div>`;
-}
 async function dash(){
  if(!me){location.hash='#/';return}
- const tc=me.role==='teacher';
- const [cs,st]=await Promise.all([api('my'),tc?api('teacher/stats').catch(()=>null):Promise.resolve(null)]);
- $('#app').innerHTML=`<h2 style="margin-top:6px">${esc(me.name)}</h2>${st?teacherPanel(st):''}${tc?`<h2>${t('newCourse')}</h2><div class="card"><label>${t('title')}</label><input id="nt"><div class="row"><div style="flex:1;min-width:150px"><label>${t('subject')}</label><select id="ns">${['mathematics','physics','chemistry','biology','computer','languages','history','geography','other'].map(s=>`<option value="${s}">${t('sub')[s]}</option>`).join('')}</select></div><div style="flex:1;min-width:150px"><label>${t('level')}</label><select id="nl">${['beginner','intermediate','advanced'].map(s=>`<option value="${s}">${t('lv')[s]}</option>`).join('')}</select></div></div><label>${t('desc')}</label><input id="nd"><div class="err" id="ne"></div><button class="btn p" id="nc">${t('create')}</button></div>`:''}
- <h2>${tc?t('myTeaching'):t('myLearning')}</h2><div class="grid">${cs.length?cs.map(cardH).join(''):`<div class="card">${t('empty')}</div>`}</div>`;
+ const [cs,sb]=await Promise.all([api('my'),api('subs').catch(()=>null)]);
+ const rs=(sb&&sb.requests)||[];
+ const rows=rs.map(r=>`<div class="rq"><div class="row" style="justify-content:space-between"><div><a href="#/course/${r.course_id||''}"><b dir="auto">${esc(r.course||'')}</b></a> <span class="mut">${esc(subjName(r.subject||''))}</span></div><span class="tag ${r.status==='approved'?'ok':r.status==='rejected'?'no':'d'}">${r.status==='pending'?t('reqPending'):r.status==='approved'?t('reqApproved'):t('reqRejected')}</span></div><div class="mut" style="margin-top:4px">${t('schoolYear')}: <b>${esc((t('stage')||{})[r.stage]||r.stage)}</b> · ${ago(r.created_at)}</div></div>`).join('');
+ $('#app').innerHTML=`<h2 style="margin-top:6px" dir="auto">${esc(me.name)}</h2><h2>${t('myRequests')}</h2><div class="card">${rows||`<p class="mut">${t('noRequests')}</p>`}</div><h2>${t('myLearning')}</h2><div class="grid">${cs.length?cs.map(cardH).join(''):`<div class="card mut">${t('empty')}</div>`}</div>`;
  document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id);
- document.querySelectorAll('.trow[data-c]').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.c);
- if(tc)$('#nc').onclick=async()=>{try{const r=await api('courses',{body:{title:$('#nt').value,subject:$('#ns').value,level:$('#nl').value,description:$('#nd').value,lang:L}});location.hash='#/course/'+r.id}catch(e){$('#ne').textContent=t('err')}}}
-const LABS={
-projectile(r){
- r.innerHTML=`<div class="two"><div><canvas width="640" height="320"></canvas></div><div>
- <label>${t('angle')}: <b class="av">45</b>°</label><input type="range" class="an" min="5" max="85" value="45"><label>${t('speed')}: <b class="sv">20</b> m/s</label><input type="range" class="sp" min="5" max="50" value="20"><label>${t('gravity')}</label><select class="gr"><option value="9.81">${t('earth')} 9.81 m/s²</option><option value="1.62">${t('moon')} 1.62 m/s²</option><option value="3.71">${t('mars')} 3.71 m/s²</option></select><button class="btn p go" style="margin-top:8px">${t('launch')}</button>
- <div class="stats"><div class="stat"><b class="r1">-</b><span class="mut">${t('range')}</span></div><div class="stat"><b class="r2">-</b><span class="mut">${t('height')}</span></div><div class="stat"><b class="r3">-</b><span class="mut">${t('time')}</span></div></div></div></div>`;
- const q=x=>r.querySelector(x),cv=q('canvas'),g=cv.getContext('2d');let raf;
- const calc=()=>{const a=+q('.an').value*Math.PI/180,v=+q('.sp').value,G=+q('.gr').value;return{a,v,G,T:2*v*Math.sin(a)/G,R:v*v*Math.sin(2*a)/G,H:Math.pow(v*Math.sin(a),2)/(2*G)}};
- const draw=(p,tt)=>{const W=cv.width,Hh=cv.height;g.clearRect(0,0,W,Hh);g.strokeStyle='#ffffff22';g.lineWidth=1;for(let x=0;x<W;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,Hh);g.stroke()}g.fillStyle='#2dd4a0';g.fillRect(0,Hh-14,W,14);
-  const sc=Math.min((W-40)/Math.max(p.R,1),(Hh-50)/Math.max(p.H,1),12);const X=x=>20+x*sc,Y=y=>Hh-14-y*sc;
-  g.strokeStyle='#ffb02088';g.setLineDash([5,5]);g.beginPath();for(let i=0;i<=80;i++){const s=p.T*i/80,x=p.v*Math.cos(p.a)*s,y=p.v*Math.sin(p.a)*s-.5*p.G*s*s;i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y))}g.stroke();g.setLineDash([]);
-  if(tt!=null){const x=p.v*Math.cos(p.a)*tt,y=p.v*Math.sin(p.a)*tt-.5*p.G*tt*tt;g.fillStyle='#fff';g.beginPath();g.arc(X(x),Y(Math.max(y,0)),8,0,7);g.fill()}};
- const upd=()=>{q('.av').textContent=q('.an').value;q('.sv').textContent=q('.sp').value;const p=calc();draw(p);q('.r1').textContent=p.R.toFixed(1)+' m';q('.r2').textContent=p.H.toFixed(1)+' m';q('.r3').textContent=p.T.toFixed(2)+' s'};
- ['.an','.sp','.gr'].forEach(i=>q(i).oninput=upd);upd();
- q('.go').onclick=()=>{cancelAnimationFrame(raf);const p=calc();const t0=performance.now(),sp=Math.max(1,p.T/3);const f=n=>{const tt=Math.min(p.T,(n-t0)/1000*sp);draw(p,tt);if(tt<p.T)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}},
-periodic(r){
- r.innerHTML=`<div class="two"><div class="pt">${ELS.map(e=>`<div class="el c-${e[4]}" data-n="${e[0]}"><small>${e[0]}</small><b>${e[1]}</b><small>${e[2].slice(0,5)}</small></div>`).join('')}</div><div class="ed"></div></div>`;
- const sel=n=>{const e=ELS[n-1];r.querySelectorAll('.el').forEach(x=>x.classList.toggle('sel',+x.dataset.n===n));r.querySelector('.ed').innerHTML=`<div class="thumb c-${e[4]}" style="height:110px;font-size:46px;align-items:center;justify-content:center">${e[1]}</div><h2 style="margin:12px 0 4px">${e[2]}</h2><p class="mut">${t('number')}: <b>${e[0]}</b><br>${t('mass')}: <b>${e[3]}</b><br>${t('cat')}: <b>${t('cats')[e[4]]}</b></p>`};
- r.querySelectorAll('.el').forEach(x=>x.onclick=()=>sel(+x.dataset.n));sel(6)},
-ph(r){
- const SUB=[['stomach',1.5],['lemon',2],['vinegar',2.8],['coffee',5],['water',7],['blood',7.4],['baking',8.3],['ammonia',11.5],['bleach',12.5]];
- r.innerHTML=`<div class="two"><div><div class="phbox"><b class="pv">7.0</b><span class="pk"></span></div><input type="range" class="ps" min="0" max="14" step="0.1" value="7"><div class="phbar"></div></div><div><div class="stats"><div class="stat"><b class="h1">-</b><span class="mut">[H⁺] mol/L</span></div><div class="stat"><b class="h2">-</b><span class="mut">[OH⁻] mol/L</span></div></div><p class="mut" style="margin:12px 0 6px">${t('phTry')}</p><div class="chips" style="margin:0">${SUB.map(x=>`<span class="chip" data-v="${x[1]}">${t('phs')[x[0]]}</span>`).join('')}</div><p class="mut">${t('phNote')}</p></div></div>`;
- const q=x=>r.querySelector(x),col=v=>`hsl(${Math.round(v<=7?v/7*60:60+(v-7)/7*200)} 80% 50%)`;
- const upd=()=>{const v=+q('.ps').value;q('.pv').textContent=v.toFixed(1);q('.phbox').style.background=col(v);q('.pk').textContent=v<6.95?t('acid'):v>7.05?t('base'):t('neutral');q('.h1').textContent=Math.pow(10,-v).toExponential(1);q('.h2').textContent=Math.pow(10,-(14-v)).toExponential(1)};
- q('.ps').oninput=upd;r.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{q('.ps').value=c.dataset.v;upd()});upd()}
-};
-function mountLabs(root){root.querySelectorAll('[data-lab]').forEach(e=>{if(LABS[e.dataset.lab])LABS[e.dataset.lab](e)})}
-function lessonHtml(body){return String(body).split('\n').map(l=>{const m=l.trim().match(/^\[lab:(projectile|periodic|ph)\]$/);return m?`<div class="card labemb" data-lab="${m[1]}"></div>`:(l.trim()?`<p>${esc(l)}</p>`:'')}).join('')}
-function labs(){
- $('#app').innerHTML=`<h2 style="margin-top:6px">${t('proj')}</h2><p class="mut">${t('projS')}</p><div class="card" data-lab="projectile"></div><h2>${t('phLab')}</h2><p class="mut">${t('phS')}</p><div class="card" data-lab="ph"></div><h2>${t('elements')}</h2><p class="mut">${t('elementsS')}</p><div class="card" data-lab="periodic"></div>`;
- mountLabs($('#app'))}
-function route(){shell();const h=location.hash||'#/';const m=h.match(/^#\/course\/(\d+)/);window.scrollTo(0,0);if(m)course(m[1]);else if(h==='#/labs')labs();else if(h==='#/dash')dash();else home()}
+}
+function route(){shell();const h=location.hash||'#/';window.scrollTo(0,0);const mc=h.match(/^#\/course\/(\d+)/);if(mc)course(mc[1]);else if(h==='#/dash')dash();else home()}
 addEventListener('hashchange',route);
-(async()=>{if(tok){try{me=await api('me')}catch(e){tok='';localStorage.tok=''}}route()})();
+(async()=>{
+ if(isAdmin()){if(typeof adminBoot==='function')return adminBoot();return}
+ try{SET=await api('settings');SUBJ=await api('subjects')}catch(e){}
+ if(tok){try{me=await api('me')}catch(e){tok='';localStorage.tok=''}}
+ route();
+})();
 </script></body></html>
