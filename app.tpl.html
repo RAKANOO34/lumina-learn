@@ -277,7 +277,7 @@ function lessonPlayer(box,l,onWatched,onDone){
   const hint=el.querySelector('.lphint'), bar=el.querySelector('.lptrack i'), time=el.querySelector('.lptime'), btn=el.querySelector('.lpplay');
   let pl=null, dur=0, last=0, done=!!l.watched, timer=null, guard=null;
   const unlock=(soft)=>{ if(done)return; done=true; hint.textContent=soft?x('watchErr'):x('watchDone'); if(!soft){const e2=el.querySelector('.lpend'); if(e2)e2.classList.add('on');} if(typeof onWatched==='function')onWatched(!!soft); };
-  if(done)hint.textContent=x('watchDone');
+  if(done){hint.textContent=x('watchDone');const ec=el.querySelector('.lpend'),eb=el.querySelector('[data-end]');if(ec)ec.classList.add('on');if(eb&&l.done)eb.hidden=true;}
   guard=setTimeout(()=>{ if(!pl)unlock(true); },10000);
   loadYT().then(()=>{
     pl=new YT.Player(el.querySelector('.lpv'),{videoId:id,playerVars:{controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,playsinline:1,iv_load_policy:3,cc_load_policy:0},events:{
