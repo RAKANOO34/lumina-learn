@@ -14,4 +14,8 @@ module.exports=async db=>{
   await db.q("DELETE FROM users WHERE role<>'student'");
   await db.q("DELETE FROM users WHERE email LIKE 'demo.%@example.com'");
   await db.q('UPDATE courses SET teacher_id=NULL');
+  if((await db.q("INSERT INTO meta(k) VALUES('tracks1') ON CONFLICT DO NOTHING RETURNING k")).length){
+    const M={physics:['sci','sci_sci'],chemistry:['sci','sci_sci'],biology:['sci','sci_sci'],geology:['sci','sci_sci'],computer:['sci','sci_sci'],mathematics:['sci','sci_math'],arabic:['lit',''],english:['lit',''],french:['lit',''],history:['lit',''],geography:['lit',''],philosophy:['lit',''],psychology:['lit','']};
+    for(const [slug,v] of Object.entries(M)) await db.q('UPDATE subjects SET track=$1,branch=$2 WHERE slug=$3',[v[0],v[1],slug]);
+  }
 };
