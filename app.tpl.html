@@ -158,6 +158,10 @@ Object.assign(TX.en,{contH:"Continue where you left off",contCta:"Resume lesson"
 Object.assign(TX.ar,{contH:"كمّل من حيث وقفت",contCta:"أكمل الدرس"});
 Object.assign(TX.fr=TX.fr||{},{contH:"Reprendre où vous en étiez",contCta:"Reprendre la leçon"});
 Object.assign(TX.es=TX.es||{},{contH:"Continúa donde lo dejaste",contCta:"Retomar la lección"});
+Object.assign(TX.en,{checkTag:'Check',checkH:'Check yourself',checkIntro:'A few quick questions on this lesson. Answer them and you see the result right away.',checkSubmit:'Check my answers',checkAnswerAll:'Answer every question first.',checkScore:'Score',checkPassed:'You passed. The next lesson is open.',checkFail:'Not yet. Read the explanation under each question and try again.',checkRetry:'Try again',checkGateT:'Finish the check first',checkGateH:'Pass the check at the end of the lesson before this one to open it.',checkGateCta:'Open the lesson before'});
+Object.assign(TX.ar,{checkTag:'اختبار',checkH:'اختبر نفسك',checkIntro:'كام سؤال سريع على الدرس ده. جاوب وهتعرف النتيجة على طول.',checkSubmit:'صحّح إجاباتي',checkAnswerAll:'جاوب كل الأسئلة الأول.',checkScore:'النتيجة',checkPassed:'نجحت. الدرس اللي بعده اتفتح.',checkFail:'لسه. اقرا الشرح تحت كل سؤال وجرّب تاني.',checkRetry:'حاول تاني',checkGateT:'خلّص الاختبار الأول',checkGateH:'لازم تنجح في اختبار الدرس اللي قبله عشان تفتح الدرس ده.',checkGateCta:'افتح الدرس اللي قبله'});
+Object.assign(TX.fr=TX.fr||{},{checkTag:'Test',checkH:'Testez-vous',checkIntro:'Quelques questions rapides sur cette leçon. Répondez et vous voyez le résultat tout de suite.',checkSubmit:'Vérifier mes réponses',checkAnswerAll:'Répondez à toutes les questions d abord.',checkScore:'Score',checkPassed:'Réussi. La leçon suivante est ouverte.',checkFail:'Pas encore. Lisez l explication sous chaque question et réessayez.',checkRetry:'Réessayer',checkGateT:'Terminez d abord le test',checkGateH:'Réussissez le test de la leçon précédente pour ouvrir celle-ci.',checkGateCta:'Ouvrir la leçon précédente'});
+Object.assign(TX.es=TX.es||{},{checkTag:'Prueba',checkH:'Ponte a prueba',checkIntro:'Unas preguntas rápidas sobre esta lección. Responde y ves el resultado al momento.',checkSubmit:'Corregir mis respuestas',checkAnswerAll:'Responde todas las preguntas primero.',checkScore:'Resultado',checkPassed:'Aprobado. La lección siguiente está abierta.',checkFail:'Todavía no. Lee la explicación bajo cada pregunta e inténtalo otra vez.',checkRetry:'Intentar otra vez',checkGateT:'Termina la prueba primero',checkGateH:'Aprueba la prueba de la lección anterior para abrir esta.',checkGateCta:'Abrir la lección anterior'});
 const LOC=()=>L==='ar'?'ar-EG-u-nu-latn':L;
 const dfmt=d=>new Date(d).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'});
 const dtfmt=d=>new Date(d).toLocaleString(LOC(),{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'});
@@ -307,6 +311,29 @@ const subBox=c=>{
  if(c.request==='pending')return `<h2>${t('price')}</h2><div class="card"><span class="tag d">${t('reqPending')}</span><p class="mut" style="margin:8px 0 0">${t('priceNote')}</p></div>`;
  return `<h2>${t('price')}</h2><div class="card"><div class="row" style="justify-content:space-between"><b>${t('price')}</b><span class="tag">${t('priceVal')}</span></div><p class="mut" style="margin:8px 0 12px">${t('priceNote')}</p><div class="row"><div style="flex:1;min-width:150px"><label>${t('school')}</label><input id="rsc"></div><div style="flex:1;min-width:150px"><label>${t('phone')}</label><input id="rp" type="tel"></div></div><label>${t('note')}</label><input id="rn"><div class="mut" style="margin-top:6px">${t('waHint')} <b dir="ltr">${esc(SET.wa_number||'')}</b></div><div class="err" id="re"></div><button class="btn p" id="rq">${t('waBtn')}</button><div class="mut" id="rok" style="margin-top:8px"></div></div>`;
 };
+function renderCheck(box,l,qs,onPass){
+ if(!box)return;
+ if(l.check_passed){box.innerHTML=`<div class="card" style="margin-top:12px;border-color:var(--ok)"><b style="color:var(--ok)">✓ ${x('checkPassed')}</b><div class="mut" style="margin-top:4px">${x('checkScore')}: ${l.check_best}/${l.check_total}</div></div>`;return}
+ box.innerHTML=`<div class="card" style="margin-top:12px"><b>${x('checkH')}</b><p class="mut" style="margin:6px 0 10px">${x('checkIntro')}</p>${qs.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<label class="opt"><input type="radio" name="lc${q.id}" value="${j}" style="width:auto;margin-inline-end:8px">${esc(o)}</label>`).join('')}<div class="mut" id="lcx${q.id}"></div></div>`).join('')}<div id="lcs"></div><button class="btn p sm" data-lc="${l.id}">${x('checkSubmit')}</button></div>`;
+ box.querySelector('[data-lc]').onclick=async()=>{
+  const a={};qs.forEach(q=>{const r=box.querySelector(`input[name=lc${q.id}]:checked`);if(r)a[q.id]=+r.value});
+  const sc=box.querySelector('#lcs');
+  if(Object.keys(a).length<qs.length){sc.innerHTML=`<p class="mut">${x('checkAnswerAll')}</p>`;return}
+  try{
+   const r=await api('lessons/'+l.id+'/check',{body:{answers:a}});
+   r.review.forEach(v=>{const q=qs.find(z=>z.id===v.id);if(!q)return;box.querySelectorAll(`input[name=lc${q.id}]`).forEach(el=>{const p=el.closest('.opt');p.classList.remove('ok','no');if(+el.value===v.correct)p.classList.add('ok');else if(el.checked)p.classList.add('no')});const ex=box.querySelector('#lcx'+q.id);if(ex)ex.textContent=v.explain||''});
+   if(r.passed){
+    l.check_passed=true;l.check_best=r.score;l.check_total=r.total;
+    sc.innerHTML=`<p style="color:var(--ok)"><b>✓ ${x('checkPassed')}</b> · ${x('checkScore')}: ${r.score}/${r.total}</p>`;
+    const btn=box.querySelector('[data-lc]');if(btn)btn.remove();
+    if(typeof onPass==='function')setTimeout(onPass,1200);
+   } else {
+    sc.innerHTML=`<p class="mut">${x('checkFail')} · ${x('checkScore')}: ${r.score}/${r.total}</p>`;
+    const btn=box.querySelector('[data-lc]');if(btn)btn.textContent=x('checkRetry');
+   }
+  }catch(e){sc.innerHTML=`<p class="err">${e.code==='check'?x('checkGateH'):t('err')}</p>`}
+ };
+}
 async function course(id){
  const c=await api('courses/'+id).catch(()=>null);if(!c){$('#app').innerHTML=`<div class="card">${t('none')}</div>`;return}
  const st=me&&me.role==='student';
@@ -315,18 +342,20 @@ async function course(id){
  ${c.completed?`<div class="card" style="margin-top:12px;border-color:var(--p)"><b>🎓 ${x('certH')}</b><div class="mut" style="margin:4px 0 10px">${x('certHint')}</div><a class="btn p" href="#/cert/${c.id}">${x('certBtn')}</a></div>`:''}
  ${c.trial_video?`<h2>${t('trialVideoFree')} <span class="badgefree">${x('freeVideo')}</span></h2><div class="card">${ytEmbed(c.trial_video)}</div>`:''}
  ${st&&!c.enrolled&&c.request!=='pending'?`<div class="card" style="margin-top:12px"><b>${t('price')}</b><p class="mut" style="margin:6px 0 10px">${t('priceNote')}</p><a class="btn p" href="#/subscribe/${c.id}">${x('subCta')}</a></div>`:''}
- <h2>${t('lessonsH')}</h2><div id="ls">${c.lessons_list.length?c.lessons_list.map((l,i)=>`<div class="les ${l.done?'dn':''}" data-i="${i}"><span class="n">${l.done?'✓':i+1}</span><b dir="auto">${esc(l.title)}</b><span style="margin-inline-start:auto">${l.free?`<span class="badgefree">${x('freeVideo')}</span>`:l.locked?'🔒':''}</span></div><div class="lb" id="lb${i}" hidden></div>`).join(''):empCard(x('noLessonsT'),x('noLessonsH'))}</div>
+ <h2>${t('lessonsH')}</h2><div id="ls">${c.lessons_list.length?c.lessons_list.map((l,i)=>`<div class="les ${l.done?'dn':''}" data-i="${i}"><span class="n">${l.done?'✓':i+1}</span><b dir="auto">${esc(l.title)}</b><span style="margin-inline-start:auto;display:flex;gap:6px;align-items:center">${l.check_count?`<span class="tag" style="font-size:11px">${x('checkTag')}</span>`:''}${l.check_passed?`<span style="color:var(--ok)">✓</span>`:''}${l.free?`<span class="badgefree">${x('freeVideo')}</span>`:''}${l.locked||l.check_locked?'🔒':''}</span></div><div class="lb" id="lb${i}" hidden></div>`).join(''):empCard(x('noLessonsT'),x('noLessonsH'))}</div>
  ${c.questions.length?`<h2>${t('quiz')}</h2><div class="card" id="qz">${c.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<label class="opt"><input type="radio" name="q${q.id}" value="${j}" style="width:auto;margin-inline-end:8px">${esc(o)}</label>`).join('')}<div class="mut" id="ex${q.id}"></div></div>`).join('')}<div id="sc"></div>${st?`<button class="btn p" id="qs">${t('submit')}</button>`:''}</div>`:''}`;
  if($('#en2'))$('#en2').onclick=()=>authBox('signup');
  if($('#rq'))$('#rq').onclick=async()=>{try{await api('subscribe',{body:{course_id:c.id,school:$('#rsc').value,phone:$('#rp').value,note:$('#rn').value}});$('#rok').textContent=t('reqSent');$('#re').textContent=''}catch(e){$('#re').textContent=e.code==='exists'?t('reqExists'):t('err')}openWa(waUrl(c))};
  const want=(location.hash.match(/[?&]l=(\d+)/)||[])[1];
  if(want){const tgt=[...document.querySelectorAll('.les')].find(e=>String(c.lessons_list[+e.dataset.i].id)===want);if(tgt)setTimeout(()=>tgt.click(),60);}
  document.querySelectorAll('.les').forEach(e=>e.onclick=()=>{const l=c.lessons_list[+e.dataset.i],b=$('#lb'+e.dataset.i);if(l.locked){b.hidden=false;b.innerHTML=`<div class="lockbox"><b>${x('lockedMsg')}</b><p class="mut" style="margin:6px 0 10px">${x('lockedHint')}</p><a class="btn p" href="#/subscribe/${c.id}">${x('subCta')}</a></div>`;return}
-  b.hidden=!b.hidden;if(!b.hidden){if(st)api('lessons/'+l.id+'/view',{body:{}}).catch(()=>{});b.innerHTML=`<div class="lpbox"></div><div class="lbody">${lessonHtml(l.body)}</div>${st&&!l.done?`<button class="btn sm p" data-d="${l.id}"${l.video_url&&!l.watched?' disabled':''}>${t('markDone')}</button><p class="dnerr mut" hidden></p>`:''}${st?`<div class="qabox"><b>${x('qaH')}</b><div class="qalist"></div><label style="margin-top:8px">${x('qaAsk')}</label><textarea class="qat" rows="2"></textarea><div class="err"></div><button class="btn sm p" data-qask="${l.id}">${x('qaSend')}</button></div>`:''}`;
+  if(l.check_locked){b.hidden=false;b.innerHTML=`<div class="lockbox"><b>${x('checkGateT')}</b><p class="mut" style="margin:6px 0 10px">${x('checkGateH')}</p><button class="btn p" data-prev="1">${x('checkGateCta')}</button></div>`;const pb=b.querySelector('[data-prev]');if(pb)pb.onclick=()=>{const me2=+e.dataset.i;let ti=c.lessons_list.findIndex((z,k)=>k<me2&&z.check_count&&!z.check_passed);if(ti<0)ti=Math.max(0,me2-1);const t2=document.querySelector('.les[data-i="'+ti+'"]');if(t2){t2.click();t2.scrollIntoView({block:'center'})}};return}
+  b.hidden=!b.hidden;if(!b.hidden){if(st)api('lessons/'+l.id+'/view',{body:{}}).catch(()=>{});b.innerHTML=`<div class="lpbox"></div><div class="lbody">${lessonHtml(l.body)}</div>${st&&!l.done?`<button class="btn sm p" data-d="${l.id}"${l.video_url&&!l.watched?' disabled':''}>${t('markDone')}</button><p class="dnerr mut" hidden></p>`:''}${st&&l.check_count?`<div class="chk" data-chk="${l.id}"></div>`:''}${st?`<div class="qabox"><b>${x('qaH')}</b><div class="qalist"></div><label style="margin-top:8px">${x('qaAsk')}</label><textarea class="qat" rows="2"></textarea><div class="err"></div><button class="btn sm p" data-qask="${l.id}">${x('qaSend')}</button></div>`:''}`;
   const doneErr=(m)=>{const e1=b.querySelector('.dnerr');if(e1){e1.hidden=false;e1.textContent=m}const e2=b.querySelector('.lperr');if(e2){e2.hidden=false;e2.textContent=m}};
   const markDone=async()=>{try{await api('lessons/'+l.id+'/complete',{body:{}});course(id)}catch(e){doneErr(x('doneErr'))}};
   if(l.video_url){lessonPlayer(b.querySelector('.lpbox'),l,(soft)=>{const db2=b.querySelector('[data-d]');if(db2)db2.disabled=false;if(!soft)api('lessons/'+l.id+'/view',{body:{watched:true}}).catch(()=>{});},markDone);}
   const d=b.querySelector('[data-d]');if(d)d.onclick=()=>markDone();
+  if(st&&l.check_count&&b.querySelector('[data-chk]'))renderCheck(b.querySelector('[data-chk]'),l,(c.checks||{})[l.id]||[],async()=>{const ix2=[...document.querySelectorAll('.les')].findIndex(el=>String(c.lessons_list[+el.dataset.i].id)===String(l.id));await course(id);const t4=document.querySelector('.les[data-i="'+ix2+'"]');if(t4)t4.click();});
   const qk=b.querySelector('[data-qask]');if(qk){loadQA(b,l.id);qk.onclick=async()=>{try{await api('lessons/'+l.id+'/ask',{body:{body:b.querySelector('.qat').value}});b.querySelector('.qat').value='';loadQA(b,l.id)}catch(e){b.querySelector('.err').textContent=t('err')}}}
  }});
  if($('#qs'))$('#qs').onclick=async()=>{const a={};c.questions.forEach(q=>{const r=document.querySelector(`input[name=q${q.id}]:checked`);if(r)a[q.id]=+r.value});const r=await api('courses/'+id+'/quiz',{body:{answers:a}});
