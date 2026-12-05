@@ -115,6 +115,8 @@ footer{padding:20px 14px 96px}
  .lpframe{position:relative;border-radius:14px;overflow:hidden;background:#000}
  .lpframe iframe,.lpframe>div{width:100%;aspect-ratio:16/9;display:block;border:0}
  .lpshield{position:absolute;inset:0;z-index:2;background:transparent}
+.lpend{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;background:#05060dee;color:#fff}
+.lpend.on{display:flex}.lpend b{font-size:15px;line-height:1.45}.lpend .lperr{color:#ffc2c2;font-size:12px;margin:0}
  .lpbar{display:flex;align-items:center;gap:10px;margin-top:8px}
  .lpplay{width:40px;height:40px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:15px;display:grid;place-items:center;flex:none}
  .lptrack{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
@@ -147,6 +149,10 @@ Object.assign(TX.fr=TX.fr||{},{tracksH:'Choisissez votre filière',track_sci:'Sc
 Object.assign(TX.es=TX.es||{},{tracksH:'Elige tu rama',track_sci:'Científico',track_lit:'Literario',track_bac:'Bachillerato',branch_sci_sci:'Ciencias',branch_sci_math:'Matemáticas',soon:'Próximamente',branch_pick:'Elige la rama'});
 Object.assign(TX.fr=TX.fr||{},{watchErr:'La vidéo n\'a pas pu se charger. Vous pouvez marquer la leçon comme faite.'});
 Object.assign(TX.es=TX.es||{},{watchErr:'El vídeo no se pudo cargar. Puedes marcar la lección como hecha.'});
+Object.assign(TX.en,{endTitle:"You watched this lesson to the end.",doneErr:"We could not mark the lesson done just now. Please try again, and if it keeps failing, contact the administration."});
+Object.assign(TX.ar,{endTitle:"خلّصت الدرس لآخره.",doneErr:"مش قادرين نعلّم الدرس كـ«تم الإنجاز» دلوقتي. جرّب تاني، ولو المشكلة كملت كلّم الإدارة."});
+Object.assign(TX.fr=TX.fr||{},{endTitle:"Vous avez regardé cette leçon jusqu'à la fin.",doneErr:"Impossible de marquer la leçon comme faite pour le moment. Réessayez, et si le problème persiste, contactez l'administration."});
+Object.assign(TX.es=TX.es||{},{endTitle:"Has visto esta lección hasta el final.",doneErr:"No pudimos marcar la lección como hecha ahora. Inténtalo de nuevo y, si sigue fallando, contacta con la administración."});
 const LOC=()=>L==='ar'?'ar-EG-u-nu-latn':L;
 const dfmt=d=>new Date(d).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'});
 const dtfmt=d=>new Date(d).toLocaleString(LOC(),{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'});
@@ -258,17 +264,19 @@ let YTREADY=null;
 function loadYT(){ if(window.YT&&window.YT.Player)return Promise.resolve(); if(!YTREADY){ YTREADY=new Promise(res=>{ const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); window.onYouTubeIframeAPIReady=()=>res(); }); } return YTREADY; }
 function vidId(u){ const m=String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/); return m?m[1]:''; }
 function fmtT(t){ t=Math.max(0,Math.floor(t||0)); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); }
-function lessonPlayer(box,l,onWatched){
+function lessonPlayer(box,l,onWatched,onDone){
   const id=vidId(l.video_url);
   if(!id)return;
   const el=document.createElement('div'); el.className='lp';
-  el.innerHTML=`<div class="lpframe"><div class="lpv"></div><div class="lpshield"></div></div>
+  el.innerHTML=`<div class="lpframe"><div class="lpv"></div><div class="lpshield"></div><div class="lpend"><b>${x('endTitle')}</b><button class="btn sm p" type="button" data-end>${t('markDone')}</button><p class="lperr" hidden></p></div></div>
     <div class="lpbar"><button class="lpplay" type="button" aria-label="play">▶</button><div class="lptrack"><i></i></div><span class="lptime mut">0:00</span></div>
     <p class="mut lphint">${x('watchHint')}</p>`;
   box.appendChild(el);
+  const endBtn=el.querySelector('[data-end]');
+  if(endBtn)endBtn.onclick=()=>{ if(typeof onDone==='function')onDone(); };
   const hint=el.querySelector('.lphint'), bar=el.querySelector('.lptrack i'), time=el.querySelector('.lptime'), btn=el.querySelector('.lpplay');
   let pl=null, dur=0, last=0, done=!!l.watched, timer=null, guard=null;
-  const unlock=(soft)=>{ if(done)return; done=true; hint.textContent=soft?x('watchErr'):x('watchDone'); if(typeof onWatched==='function')onWatched(!!soft); };
+  const unlock=(soft)=>{ if(done)return; done=true; hint.textContent=soft?x('watchErr'):x('watchDone'); if(!soft){const e2=el.querySelector('.lpend'); if(e2)e2.classList.add('on');} if(typeof onWatched==='function')onWatched(!!soft); };
   if(done)hint.textContent=x('watchDone');
   guard=setTimeout(()=>{ if(!pl)unlock(true); },10000);
   loadYT().then(()=>{
@@ -307,9 +315,11 @@ async function course(id){
  if($('#en2'))$('#en2').onclick=()=>authBox('signup');
  if($('#rq'))$('#rq').onclick=async()=>{try{await api('subscribe',{body:{course_id:c.id,school:$('#rsc').value,phone:$('#rp').value,note:$('#rn').value}});$('#rok').textContent=t('reqSent');$('#re').textContent=''}catch(e){$('#re').textContent=e.code==='exists'?t('reqExists'):t('err')}openWa(waUrl(c))};
  document.querySelectorAll('.les').forEach(e=>e.onclick=()=>{const l=c.lessons_list[+e.dataset.i],b=$('#lb'+e.dataset.i);if(l.locked){b.hidden=false;b.innerHTML=`<div class="lockbox"><b>${x('lockedMsg')}</b><p class="mut" style="margin:6px 0 10px">${x('lockedHint')}</p><a class="btn p" href="#/subscribe/${c.id}">${x('subCta')}</a></div>`;return}
-  b.hidden=!b.hidden;if(!b.hidden){if(st)api('lessons/'+l.id+'/view',{body:{}}).catch(()=>{});b.innerHTML=`<div class="lpbox"></div><div class="lbody">${lessonHtml(l.body)}</div>${st&&!l.done?`<button class="btn sm p" data-d="${l.id}"${l.video_url&&!l.watched?' disabled':''}>${t('markDone')}</button>`:''}${st?`<div class="qabox"><b>${x('qaH')}</b><div class="qalist"></div><label style="margin-top:8px">${x('qaAsk')}</label><textarea class="qat" rows="2"></textarea><div class="err"></div><button class="btn sm p" data-qask="${l.id}">${x('qaSend')}</button></div>`:''}`;
-  if(l.video_url){lessonPlayer(b.querySelector('.lpbox'),l,(soft)=>{const db2=b.querySelector('[data-d]');if(db2)db2.disabled=false;if(!soft)api('lessons/'+l.id+'/view',{body:{watched:true}}).catch(()=>{});});}
-  const d=b.querySelector('[data-d]');if(d)d.onclick=async()=>{await api('lessons/'+l.id+'/complete',{body:{}});course(id)};
+  b.hidden=!b.hidden;if(!b.hidden){if(st)api('lessons/'+l.id+'/view',{body:{}}).catch(()=>{});b.innerHTML=`<div class="lpbox"></div><div class="lbody">${lessonHtml(l.body)}</div>${st&&!l.done?`<button class="btn sm p" data-d="${l.id}"${l.video_url&&!l.watched?' disabled':''}>${t('markDone')}</button><p class="dnerr mut" hidden></p>`:''}${st?`<div class="qabox"><b>${x('qaH')}</b><div class="qalist"></div><label style="margin-top:8px">${x('qaAsk')}</label><textarea class="qat" rows="2"></textarea><div class="err"></div><button class="btn sm p" data-qask="${l.id}">${x('qaSend')}</button></div>`:''}`;
+  const doneErr=(m)=>{const e1=b.querySelector('.dnerr');if(e1){e1.hidden=false;e1.textContent=m}const e2=b.querySelector('.lperr');if(e2){e2.hidden=false;e2.textContent=m}};
+  const markDone=async()=>{try{await api('lessons/'+l.id+'/complete',{body:{}});course(id)}catch(e){doneErr(x('doneErr'))}};
+  if(l.video_url){lessonPlayer(b.querySelector('.lpbox'),l,(soft)=>{const db2=b.querySelector('[data-d]');if(db2)db2.disabled=false;if(!soft)api('lessons/'+l.id+'/view',{body:{watched:true}}).catch(()=>{});},markDone);}
+  const d=b.querySelector('[data-d]');if(d)d.onclick=()=>markDone();
   const qk=b.querySelector('[data-qask]');if(qk){loadQA(b,l.id);qk.onclick=async()=>{try{await api('lessons/'+l.id+'/ask',{body:{body:b.querySelector('.qat').value}});b.querySelector('.qat').value='';loadQA(b,l.id)}catch(e){b.querySelector('.err').textContent=t('err')}}}
  }});
  if($('#qs'))$('#qs').onclick=async()=>{const a={};c.questions.forEach(q=>{const r=document.querySelector(`input[name=q${q.id}]:checked`);if(r)a[q.id]=+r.value});const r=await api('courses/'+id+'/quiz',{body:{answers:a}});
