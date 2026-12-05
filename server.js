@@ -211,59 +211,6 @@ app.post('/api/admin/teachers/:id/delete',auth,admin,wrap(async(req,res)=>{
   await db.q('DELETE FROM teachers WHERE id=$1',[id]);
   res.json({ok:true});
 }));
-const DEMO={
- physics:['أ. محمد عبد الرحمن','أ. نهى الشريف','أ. طارق الجندي'],
- chemistry:['أ. سارة إبراهيم','أ. هشام الديب','أ. مي عبد الله'],
- biology:['أ. أحمد فتحي','أ. رانيا سليم','أ. كريم أبو زيد'],
- mathematics:['أ. هالة منصور','أ. شريف العشري','أ. دينا مصطفى'],
- arabic:['أ. خالد السيد','أ. منى الحلواني','أ. سامح رشدي'],
- english:['أ. نورا حسن','أ. عمرو لطفي','أ. ريم فؤاد'],
- french:['أ. مينا عادل','أ. جورج سمير','أ. ماريان نبيل'],
- geology:['أ. ياسر كمال','أ. سلوى حجازي','أ. أشرف بدوي'],
- history:['أ. دعاء رمضان','أ. حسام الشامي','أ. نادية عزت'],
- geography:['أ. عمرو صبري','أ. وليد فهمي','أ. أمل زكي'],
- philosophy:['أ. إيمان لطفي','أ. مجدي شاكر','أ. سلمى نجيب'],
- computer:['أ. زياد مصطفى','أ. مروان عاطف','أ. يارا سمير']
-};
-const DEMOBIO={
- physics:'شرح الفيزياء بأسلوب مبسط مع مسائل متدرجة ومراجعات دورية.',
- chemistry:'الكيمياء بالفهم قبل الحفظ، مع حل أسئلة الامتحانات خطوة بخطوة.',
- biology:'أحياء بالرسوم والتجارب، ومراجعات سريعة قبل الامتحان.',
- mathematics:'رياضيات من الأساسيات إلى أسئلة الامتحان، بحل مشترك لكل مسألة.',
- arabic:'نحو وبلاغة وأدب، بتدريب على أسئلة الامتحان وصياغة الإجابة.',
- english:'قواعد وقراءة وتدريب على أسئلة الامتحان في الإنجليزي.',
- french:'تأسيس الفرنساوي من الأول، قراءة ومحادثة بسيطة.',
- geology:'جيولوجيا بالخرائط والصور، ومراجعة نهائية مرتبة.',
- history:'تاريخ بسرد منظم وتلخيص للأحداث والشخصيات المهمة.',
- geography:'جغرافيا بخرائط ومفاهيم، وتدريب على أسئلة الامتحان.',
- philosophy:'فلسفة ومنطق، شرح المقالات وأسئلة التفكير.',
- computer:'أساسيات البرمجة ومهارات الحاسب، بأمثلة عملية.'
-};
-app.post('/api/admin/teachers/demo',auth,admin,wrap(async(req,res)=>{
-  const subs=await db.q('SELECT slug FROM subjects ORDER BY position,id');
-  let made=0;
-  for(const row of subs){
-    const names=DEMO[row.slug]||[];
-    const bio=DEMOBIO[row.slug]||'مدرس تجريبي لعرض شكل المنصة.';
-    const have=(await db.q('SELECT count(*)::int n FROM teachers WHERE subject=$1 AND is_demo',[row.slug]))[0].n;
-    const subjName=(await db.q('SELECT name_ar,name FROM subjects WHERE slug=$1',[row.slug]))[0]||{name:row.slug};
-    for(let i=have;i<3;i++){
-      const nm=names[i]||('مدرس تجريبي '+(i+1));
-      const tr=(await db.q('INSERT INTO teachers(name,bio,subject,is_demo,position) VALUES($1,$2,$3,true,$4) RETURNING id',[nm,bio,row.slug,i]))[0];
-      const cr=(await db.q("INSERT INTO courses(title,subject,stage,level,description,published,lang,teacher) VALUES($1,$2,'first','beginner',$3,true,'ar',$4) RETURNING id",['دورة تجريبية — '+(subjName.name_ar||subjName.name),row.slug,'دورة للعرض فقط: درس مجاني ثم دروس مقفلة، يمكن حذفها بضغطة من لوحة الإدارة.',tr.id]))[0];
-      const ls=[['الدرس الأول — مقدمة (مجاني)',true],['الدرس الثاني',false],['الدرس الثالث',false]];
-      let pos=0;
-      for(const [lt,fr] of ls){await db.q('INSERT INTO lessons(course_id,title,body,position,free) VALUES($1,$2,$3,$4,$5)',[cr.id,lt,'نص تجريبي لعرض شكل الدرس.',pos++,fr])}
-      made++;
-    }
-  }
-  res.json({ok:true,made});
-}));
-app.post('/api/admin/teachers/demo-clear',auth,admin,wrap(async(req,res)=>{
-  await db.q('DELETE FROM courses WHERE teacher IN (SELECT id FROM teachers WHERE is_demo)');
-  await db.q('DELETE FROM teachers WHERE is_demo');
-  res.json({ok:true});
-}));
 // ---------- admin ----------
 const adminState=async()=>({hasAdmin:(await db.q("SELECT 1 FROM users WHERE role='admin' LIMIT 1")).length>0});
 app.get('/api/admin/state',wrap(async(q,r)=>r.json(await adminState())));
