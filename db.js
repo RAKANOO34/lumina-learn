@@ -42,7 +42,8 @@ async function schema(){
   `ALTER TABLE subs ADD COLUMN IF NOT EXISTS national_id TEXT DEFAULT ''`,
   `ALTER TABLE subjects ADD COLUMN IF NOT EXISTS track TEXT DEFAULT 'sci'`,
   `ALTER TABLE subjects ADD COLUMN IF NOT EXISTS branch TEXT DEFAULT ''`,
-  `CREATE TABLE IF NOT EXISTS lesson_views(user_id INT REFERENCES users(id) ON DELETE CASCADE,lesson_id INT REFERENCES lessons(id) ON DELETE CASCADE,views INT DEFAULT 1,first_seen TIMESTAMPTZ DEFAULT now(),last_seen TIMESTAMPTZ DEFAULT now(),PRIMARY KEY(user_id,lesson_id))`];
+  `CREATE TABLE IF NOT EXISTS lesson_views(user_id INT REFERENCES users(id) ON DELETE CASCADE,lesson_id INT REFERENCES lessons(id) ON DELETE CASCADE,views INT DEFAULT 1,first_seen TIMESTAMPTZ DEFAULT now(),last_seen TIMESTAMPTZ DEFAULT now(),PRIMARY KEY(user_id,lesson_id))`,
+  `ALTER TABLE lesson_views ADD COLUMN IF NOT EXISTS watched_end BOOLEAN DEFAULT FALSE`];
   for(const s of A)await run(s);
 }
 module.exports={init,q};
