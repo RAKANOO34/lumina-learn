@@ -165,9 +165,14 @@ app.post('/api/admin/teachers/demo',auth,admin,wrap(async(req,res)=>{
     const names=DEMO[row.slug]||[];
     const bio=DEMOBIO[row.slug]||'مدرس تجريبي لعرض شكل المنصة.';
     const have=(await db.q('SELECT count(*)::int n FROM teachers WHERE subject=$1 AND is_demo',[row.slug]))[0].n;
+    const subjName=(await db.q('SELECT name_ar,name FROM subjects WHERE slug=$1',[row.slug]))[0]||{name:row.slug};
     for(let i=have;i<3;i++){
       const nm=names[i]||('مدرس تجريبي '+(i+1));
-      await db.q('INSERT INTO teachers(name,bio,subject,is_demo,position) VALUES($1,$2,$3,true,$4)',[nm,bio,row.slug,i]);
+      const tr=(await db.q('INSERT INTO teachers(name,bio,subject,is_demo,position) VALUES($1,$2,$3,true,$4) RETURNING id',[nm,bio,row.slug,i]))[0];
+      const cr=(await db.q("INSERT INTO courses(title,subject,stage,level,description,published,lang,teacher) VALUES($1,$2,'first','beginner',$3,true,'ar',$4) RETURNING id",['دورة تجريبية — '+(subjName.name_ar||subjName.name),row.slug,'دورة للعرض فقط: درس مجاني ثم دروس مقفلة، يمكن حذفها بضغطة من لوحة الإدارة.',tr.id]))[0];
+      const ls=[['الدرس الأول — مقدمة (مجاني)',true],['الدرس الثاني',false],['الدرس الثالث',false]];
+      let pos=0;
+      for(const [lt,fr] of ls){await db.q('INSERT INTO lessons(course_id,title,body,position,free) VALUES($1,$2,$3,$4,$5)',[cr.id,lt,'نص تجريبي لعرض شكل الدرس.',pos++,fr])}
       made++;
     }
   }
