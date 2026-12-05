@@ -41,7 +41,9 @@ ar:{qaTab:'أسئلة الطلاب',msgsTab:'الرسائل',answered:'تم ال
 const aemp=(t1,h)=>`<div class="card emp"><b dir="auto">${aesc(t1)}</b><p class="mut" dir="auto">${aesc(h)}</p></div>`;
 const aapi=async(p,o={})=>{const r=await fetch('/api/'+p,{method:o.body?'POST':'GET',headers:{'content-type':'application/json',...(atok?{authorization:'Bearer '+atok}:{})},body:o.body?JSON.stringify(o.body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'err'),{code:j.error});return j};
 const subjLbl=s=>{const x=SUBJ.find(y=>y.slug===s);return x?(L==='ar'&&x.name_ar?x.name_ar:x.name):s};
-const adate=d=>new Date(d).toLocaleDateString(L==='ar'?'ar-EG':L,{day:'numeric',month:'short',year:'numeric'});
+const aLOC=()=>L==='ar'?'ar-EG-u-nu-latn':L;
+const adate=d=>new Date(d).toLocaleDateString(aLOC(),{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Cairo'});
+const adtfmt=d=>new Date(d).toLocaleString(aLOC(),{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'});
 const aopts=(list,sel)=>list.map(x=>`<option value="${aesc(x[0])}" ${sel===x[0]?'selected':''}>${aesc(x[1])}</option>`).join('');
 async function adminBoot(){
  document.documentElement.dir=t('dir');
@@ -165,7 +167,7 @@ async function admThreads(){
 async function admThread(uid){
  const xs=await aapi('admin/thread/'+uid);
  const u=(window.__TH||[]).find(x=>x.id===uid)||{};
- const rows=xs.map(m=>`<div class="bub ${m.from_admin?'s':'a'}"><div dir="auto">${aesc(m.body)}</div><div class="mut" style="font-size:11px">${new Date(m.created_at).toLocaleString(L==='ar'?'ar-EG':L)}</div></div>`).join('');
+ const rows=xs.map(m=>`<div class="bub ${m.from_admin?'s':'a'}"><div dir="auto">${aesc(m.body)}</div><div class="mut" style="font-size:11px">${adtfmt(m.created_at)}</div></div>`).join('');
  return `<a href="#" data-tback2="1">← ${ta('msgsTab')}</a><h2 style="margin-top:10px">${aesc(u.name||'')} <span class="mut" dir="ltr">${aesc(u.email||'')}</span></h2><div class="card">${rows||`<p class="mut">${ta('none')}</p>`}</div><div class="card" style="margin-top:12px"><textarea id="mt2" rows="3"></textarea><div class="err" id="mte"></div><button class="btn p" id="msend2">${ta('send')}</button></div>`;
 }
 async function admStudents(){
