@@ -141,7 +141,7 @@ app.post('/api/admin/thread/:id',auth,admin,wrap(async(req,res)=>{
   res.json({ok:true});
 }));
 app.post('/api/lessons/:id/complete',auth,student,wrap(async(req,res)=>{
-  const l=(await db.q('SELECT l.id FROM lessons l JOIN enrollments e ON e.course_id=l.course_id AND e.user_id=$1 WHERE l.id=$2',[req.user.id,+req.params.id||0]))[0];
+  const l=(await db.q('SELECT l.id FROM lessons l LEFT JOIN enrollments e ON e.course_id=l.course_id AND e.user_id=$1 WHERE l.id=$2 AND (e.user_id IS NOT NULL OR coalesce(l.free,false))',[req.user.id,+req.params.id||0]))[0];
   if(!l)return res.status(403).json({error:'forbidden'});
   await db.q('INSERT INTO progress(user_id,lesson_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[req.user.id,l.id]);res.json({ok:true});
 }));
