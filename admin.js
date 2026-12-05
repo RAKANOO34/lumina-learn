@@ -29,6 +29,11 @@ ar:{open:'فتح',sRequests:'طلبات الاشتراك',sCourses:'الدورا
 fr:{open:'Ouvrir',sRequests:'Demandes d abonnement',sCourses:'Cours suivis',watched:'vus',watchedL:'vu',notWatched:'non vu',views:'vues',noCourses:'Aucun cours suivi pour le moment.'},
 es:{open:'Abrir',sRequests:'Solicitudes de suscripción',sCourses:'Cursos suscritos',watched:'vistos',watchedL:'visto',notWatched:'no visto',views:'vistas',noCourses:'Todavía no está suscrito a ningún curso.'}};
 for(const k in ADMX)Object.assign(ADM[k]=ADM[k]||{},ADMX[k]);
+const ADMX2={en:{track:'Track',trackSci:'Scientific',trackLit:'Literary',branch:'Branch',branchSci:'Science',branchMath:'Mathematics'},
+ar:{track:'المسار',trackSci:'علمي',trackLit:'أدبي',branch:'الفرع',branchSci:'علمي علوم',branchMath:'علمي رياضة'},
+fr:{track:'Filière',trackSci:'Scientifique',trackLit:'Littéraire',branch:'Branche',branchSci:'Sciences',branchMath:'Mathématiques'},
+es:{track:'Rama',trackSci:'Científico',trackLit:'Literario',branch:'Rama',branchSci:'Ciencias',branchMath:'Matemáticas'}};
+for(const k in ADMX2)Object.assign(ADM[k]=ADM[k]||{},ADMX2[k]);
 const aesc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ta=k=>{const d=ADM[L]||ADM.en;return d[k]??ADM.en[k]??k};
 const ADM2={
@@ -197,9 +202,10 @@ async function admRequests(){
  return `<h2 style="margin-top:6px">${ta('requests')}</h2><div class="chips">${f.map(([k,l])=>`<span class="chip ${(A.rfilter||'')===k?'on':''}" data-rf="${k}">${l}</span>`).join('')}</div><div class="card">${rows||aemp(ta('emptyRequestsT'),ta('emptyRequestsH'))}</div>`;
 }
 function admSubjects(){
- const rows=SUBJ.map(s=>`<div class="trow"><div><b dir="auto">${aesc(s.name)}</b> <span class="mut" dir="auto">${aesc(s.name_ar||'')}</span><div class="mut" dir="ltr">${aesc(s.slug)}</div></div><div>${s.courses}</div><div></div><div></div><div><button class="btn d sm" data-subdel="${s.id}">${ta('del')}</button></div></div>`).join('');
- return `<h2 style="margin-top:6px">${ta('subjects')}</h2><div class="card"><div class="trow th"><span>${ta('subject')}</span><span>${ta('courses_n')}</span><span></span><span></span><span></span></div>${rows||`<p class="mut">${ta('none')}</p>`}</div>
- <div class="card" style="margin-top:14px"><b>${ta('addSubject')}</b><div class="row"><div style="flex:1;min-width:160px"><label>${ta('subjectName')}</label><input id="sb_n"></div><div style="flex:1;min-width:160px"><label>${ta('subjectNameAr')}</label><input id="sb_a"></div></div><div class="err" id="sb_e"></div><button class="btn p" id="sb_add">${ta('add')}</button></div>`;
+ const trk=s=>(s.track||'sci')==='lit'?ta('trackLit'):ta('trackSci')+' · '+((s.branch||'sci_sci')==='sci_math'?ta('branchMath'):ta('branchSci'));
+ const rows=SUBJ.map(s=>`<div class="trow sj"><div><b dir="auto">${aesc(s.name)}</b> <span class="mut" dir="auto">${aesc(s.name_ar||'')}</span><div class="mut" dir="ltr">${aesc(s.slug)} · ${s.courses} ${ta('courses_n')}</div></div><div><select data-strk="${s.id}"><option value="sci"${(s.track||'sci')==='sci'?' selected':''}>${ta('trackSci')}</option><option value="lit"${s.track==='lit'?' selected':''}>${ta('trackLit')}</option></select></div><div class="mut" dir="auto">${(s.track||'sci')==='lit'?'—':`<select data-sbrn="${s.id}"><option value="sci_sci"${(s.branch||'sci_sci')==='sci_sci'?' selected':''}>${ta('branchSci')}</option><option value="sci_math"${s.branch==='sci_math'?' selected':''}>${ta('branchMath')}</option></select>`}</div><div><button class="btn d sm" data-subdel="${s.id}">${ta('del')}</button></div></div>`).join('');
+ return `<h2 style="margin-top:6px">${ta('subjects')}</h2><div class="card"><div class="trow sj th"><span>${ta('subject')}</span><span>${ta('track')}</span><span>${ta('branch')}</span><span></span></div>${rows||`<p class="mut">${ta('none')}</p>`}</div>
+ <div class="card" style="margin-top:14px"><b>${ta('addSubject')}</b><div class="row"><div style="flex:1;min-width:160px"><label>${ta('subjectName')}</label><input id="sb_n"></div><div style="flex:1;min-width:160px"><label>${ta('subjectNameAr')}</label><input id="sb_a"></div></div><div class="row"><div style="flex:1;min-width:160px"><label>${ta('track')}</label><select id="sb_t"><option value="sci">${ta('trackSci')}</option><option value="lit">${ta('trackLit')}</option></select></div><div style="flex:1;min-width:160px"><label>${ta('branch')}</label><select id="sb_b"><option value="sci_sci">${ta('branchSci')}</option><option value="sci_math">${ta('branchMath')}</option></select></div></div><div class="err" id="sb_e"></div><button class="btn p" id="sb_add">${ta('add')}</button></div>`;
 }
 async function admSettings(){
  const s=await aapi('admin/settings');
@@ -235,7 +241,10 @@ function wirePanel(){
  if(p.querySelector('[data-sback]'))p.querySelector('[data-sback]').onclick=e=>{e.preventDefault();A.sid=null;adminHome()};
  p.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=async()=>{if(!confirm(ta('delConfirm')))return;await aapi('admin/students/'+b.dataset.sdel+'/delete',{body:{}});await adminHome()});
  p.querySelectorAll('[data-subdel]').forEach(b=>b.onclick=async()=>{try{await aapi('admin/subjects/'+b.dataset.subdel+'/delete',{body:{}});await adminHome()}catch(e){alert(e.code==='inuse'?ta('inUse'):ta('err'))}});
- if(p.querySelector('#sb_add'))p.querySelector('#sb_add').onclick=async()=>{try{await aapi('admin/subjects',{body:{name:p.querySelector('#sb_n').value,name_ar:p.querySelector('#sb_a').value}});await adminHome()}catch(e){p.querySelector('#sb_e').textContent=ta('err')}};
+ p.querySelectorAll('[data-strk]').forEach(sel=>sel.onchange=async()=>{try{await aapi('admin/subjects/'+sel.dataset.strk,{body:{track:sel.value}});SUBJ=await aapi('admin/subjects');await adminHome()}catch(e){}});
+ p.querySelectorAll('[data-sbrn]').forEach(sel=>sel.onchange=async()=>{try{await aapi('admin/subjects/'+sel.dataset.sbrn,{body:{branch:sel.value}});SUBJ=await aapi('admin/subjects');await adminHome()}catch(e){}});
+ if(p.querySelector('#sb_t'))p.querySelector('#sb_t').onchange=()=>{p.querySelector('#sb_b').disabled=p.querySelector('#sb_t').value==='lit'};
+ if(p.querySelector('#sb_add'))p.querySelector('#sb_add').onclick=async()=>{try{await aapi('admin/subjects',{body:{name:p.querySelector('#sb_n').value,name_ar:p.querySelector('#sb_a').value,track:p.querySelector('#sb_t').value,branch:p.querySelector('#sb_b').value}});await adminHome()}catch(e){p.querySelector('#sb_e').textContent=ta('err')}};
  if(p.querySelector('#pw_s'))p.querySelector('#pw_s').onclick=async()=>{try{await aapi('admin/password',{body:{current:p.querySelector('#pw_c').value,next:p.querySelector('#pw_n').value}});p.querySelector('#pw_ok').textContent=ta('pwChanged');p.querySelector('#pw_e').textContent=''}catch(e){p.querySelector('#pw_e').textContent=e.code==='bad'?ta('pwBad'):ta('err')}};
  const tform=()=>{const el=p.querySelector('#tform');if(!el)return;
   el.innerHTML=`<div class="card"><h2 style="margin-top:0">${ta(A.tid? 'editTeacher':'newTeacher')}</h2><label>${ta('tName')}</label><input id="tn"><label>${ta('tSubject')}</label><select id="tsub">${aopts(SUBJ.map(x=>[x.slug,(L==='ar'&&x.name_ar?x.name_ar:x.name)]),SUBJ[0]&&SUBJ[0].slug)}</select><label>${ta('tBio')}</label><textarea id="tb"></textarea><div class="err" id="te"></div><div class="row"><button class="btn p" id="tsave">${ta('save')}</button>${A.tid?`<button class="btn d" id="tdel2">${ta('del')}</button>`:''}</div></div>`;
@@ -264,4 +273,4 @@ function wirePanel(){
  p.querySelectorAll('[data-tedit]').forEach(e=>e.onclick=async(ev)=>{if(ev.target.closest('[data-tdel]'))return;A.tid=+e.dataset.tedit;window.__T=await aapi('admin/teachers');tform()});
  p.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=async(ev)=>{ev.stopPropagation();if(!confirm(ta('delConfirm')))return;await aapi('admin/teachers/'+b.dataset.tdel+'/delete',{body:{}});await adminHome()});
  if(p.querySelector('#st_save'))p.querySelector('#st_save').onclick=async()=>{try{await aapi('admin/settings',{body:{wa_number:p.querySelector('#st_wa').value,hero_t_en:p.querySelector('#st_te').value,hero_s_en:p.querySelector('#st_se').value,hero_t_ar:p.querySelector('#st_ta').value,hero_s_ar:p.querySelector('#st_sa').value}});p.querySelector('#st_ok').textContent=ta('saved')}catch(e){p.querySelector('#st_ok').textContent=ta('err')}};
-                                           }
+                                         }
