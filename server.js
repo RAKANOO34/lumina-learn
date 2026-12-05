@@ -21,7 +21,7 @@ app.get('/health',(q,r)=>r.json({ok:true}));
 app.get('/api/settings',wrap(async(q,r)=>r.json({
   wa_number:await S('wa_number'),hero_t_en:await S('hero_t_en'),hero_s_en:await S('hero_s_en'),
   hero_t_ar:await S('hero_t_ar'),hero_s_ar:await S('hero_s_ar')})));
-app.get('/api/subjects',wrap(async(q,r)=>r.json(await db.q('SELECT id,slug,name,name_ar FROM subjects ORDER BY position,id'))));
+app.get('/api/subjects',wrap(async(q,r)=>r.json(await db.q("SELECT id,slug,name,name_ar,coalesce(track,'sci') track,coalesce(branch,'') branch FROM subjects ORDER BY position,id"))));
 app.post('/api/register',wrap(async(req,res)=>{
   const {name,email,password}=req.body||{};
   if(!name||!email||!password||String(password).length<6||String(name).length>80)return res.status(400).json({error:'invalid'});
@@ -341,15 +341,28 @@ app.post('/api/admin/subs/:id/approve',auth,admin,wrap(async(req,res)=>{
   res.json({ok:true});
 }));
 app.post('/api/admin/subs/:id/reject',auth,admin,wrap(async(req,res)=>{await db.q("UPDATE subs SET status='rejected' WHERE id=$1",[+req.params.id||0]);res.json({ok:true})}));
-app.get('/api/admin/subjects',auth,admin,wrap(async(req,res)=>res.json(await db.q(`SELECT s.id,s.slug,s.name,s.name_ar,(SELECT count(*) FROM courses c WHERE c.subject=s.slug)::int courses FROM subjects s ORDER BY s.position,s.id`))));
+app.get('/api/admin/subjects',auth,admin,wrap(async(req,res)=>res.json(await db.q(`SELECT s.id,s.slug,s.name,s.name_ar,coalesce(s.track,'sci') track,coalesce(s.branch,'') branch,(SELECT count(*) FROM courses c WHERE c.subject=s.slug)::int courses FROM subjects s ORDER BY s.position,s.id`))));
 app.post('/api/admin/subjects',auth,admin,wrap(async(req,res)=>{
   const b=req.body||{},name=String(b.name||'').trim(),nameAr=String(b.name_ar||'').trim();
   if(!name)return res.status(400).json({error:'invalid'});
   const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||('s'+Date.now());
   if((await db.q('SELECT 1 FROM subjects WHERE slug=$1',[slug])).length)return res.status(409).json({error:'exists'});
   const n=(await db.q('SELECT coalesce(max(position),0)+1 p FROM subjects'))[0].p;
-  await db.q('INSERT INTO subjects(slug,name,name_ar,position) VALUES($1,$2,$3,$4)',[slug,name.slice(0,60),nameAr.slice(0,60),n]);
+  const track=b.track==='lit'?'lit':'sci';
+  const branch=track==='sci'?(b.branch==='sci_math'?'sci_math':'sci_sci'):'';
+  await db.q('INSERT INTO subjects(slug,name,name_ar,position,track,branch) VALUES($1,$2,$3,$4,$5,$6)',[slug,name.slice(0,60),nameAr.slice(0,60),n,track,branch]);
   res.json({ok:true,slug});
+}));
+app.post('/api/admin/subjects/:id',auth,admin,wrap(async(req,res)=>{
+  const id=+req.params.id||0,b=req.body||{};
+  const s=(await db.q('SELECT * FROM subjects WHERE id=$1',[id]))[0];
+  if(!s)return res.status(404).json({error:'none'});
+  const name=String(b.name||s.name).trim()||s.name;
+  const nameAr=b.name_ar!=null?String(b.name_ar).trim():s.name_ar;
+  const track=b.track?(b.track==='lit'?'lit':'sci'):(s.track||'sci');
+  const branch=track==='sci'?((b.branch!=null?b.branch:s.branch)==='sci_math'?'sci_math':'sci_sci'):'';
+  await db.q('UPDATE subjects SET name=$1,name_ar=$2,track=$3,branch=$4 WHERE id=$5',[name.slice(0,60),String(nameAr||'').slice(0,60),track,branch,id]);
+  res.json({ok:true});
 }));
 app.post('/api/admin/subjects/:id/delete',auth,admin,wrap(async(req,res)=>{
   const s=(await db.q('SELECT * FROM subjects WHERE id=$1',[+req.params.id||0]))[0];
