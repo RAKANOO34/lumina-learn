@@ -22,9 +22,20 @@ wa:'رقم واتساب (بكود الدولة بدون +)',heroEnT:'عنوان 
 changePw:'تغيير كلمة المرور',current:'كلمة المرور الحالية',newPw:'كلمة المرور الجديدة (٨ أحرف أو أكثر)',pwChanged:'تم تغيير كلمة المرور.',pwBad:'كلمة المرور الحالية غير صحيحة.',analytics:'التحليلات',learners:'الطلاب',completions:'مرات الإكمال',perLesson:'مرات الإكمال لكل درس',enrolledStudents:'الطلاب المشتركون',none:'لا يوجد شيء بعد.',noData:'لا توجد بيانات بعد.',openSite:'افتح الموقع'}
 };
 let atok=localStorage.atok||'';
-let A={tab:'over',cid:null};
+let A={tab:'teachers',cid:null,tpage:null};
 const aesc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ta=k=>{const d=ADM[L]||ADM.en;return d[k]??ADM.en[k]??k};
+const ADM2={
+en:{emptyCoursesT:'No courses yet',emptyCoursesH:'Use the New course button above to create the first one.',emptyStudentsT:'No students yet',emptyStudentsH:'Students register on the site and appear here.',emptyRequestsT:'No subscription requests yet',emptyRequestsH:'A request appears here as soon as a student sends one from a course page.'},
+ar:{emptyCoursesT:'لا توجد دورات بعد',emptyCoursesH:'اضغط زر «دورة جديدة» فوق لإنشاء أول دورة.',emptyStudentsT:'لا يوجد طلاب بعد',emptyStudentsH:'الطلاب بيسجلوا من الموقع وبيظهروا هنا.',emptyRequestsT:'لا توجد طلبات اشتراك بعد',emptyRequestsH:'الطلب بيوصل هنا أول ما طالب يبعته من صفحة الدورة.'},
+fr:{emptyCoursesT:'Pas encore de cours',emptyCoursesH:'Utilisez le bouton Nouveau cours ci-dessus pour créer le premier.',emptyStudentsT:'Pas encore d élèves',emptyStudentsH:'Les élèves s inscrivent sur le site et apparaissent ici.',emptyRequestsT:'Pas encore de demandes',emptyRequestsH:'Une demande apparaît ici dès qu un élève en envoie une depuis un cours.'},
+es:{emptyCoursesT:'Aún no hay cursos',emptyCoursesH:'Usa el botón Nuevo curso de arriba para crear el primero.',emptyStudentsT:'Aún no hay estudiantes',emptyStudentsH:'Los estudiantes se registran en el sitio y aparecen aquí.',emptyRequestsT:'Aún no hay solicitudes',emptyRequestsH:'Una solicitud aparece aquí en cuanto un estudiante envía una desde un curso.'}};Object.keys(ADM2).forEach(k=>{if(ADM[k])Object.assign(ADM[k],ADM2[k])});
+const ADM3={
+en:{edit:'Edit',addVideo:'Add video',videos:'Videos',noVideos:'No videos in this course yet.',noVideo:'No video link yet',noCoursesT:'No courses for this teacher yet',noCoursesH:'Add a course first, then add videos inside it.',noBio:'No bio yet',freeBadge:'Free',open:'Open'},
+ar:{edit:'تعديل',addVideo:'إضافة فيديو',videos:'الفيديوهات',noVideos:'مفيش فيديوهات في الدورة دي لسه.',noVideo:'مفيش رابط فيديو لسه',noCoursesT:'لسه مفيش دورات للمدرس ده',noCoursesH:'أضف دورة الأول، وبعدها ضيف فيها الفيديوهات.',noBio:'مفيش نبذة لسه',freeBadge:'مجاني',open:'افتح'},
+fr:{edit:'Modifier',addVideo:'Ajouter une vidéo',videos:'Vidéos',noVideos:'Pas encore de vidéos dans ce cours.',noVideo:'Pas encore de lien',noCoursesT:'Pas encore de cours pour ce professeur',noCoursesH:'Ajoutez un cours, puis ses vidéos.',noBio:'Pas encore de présentation',freeBadge:'Gratuit',open:'Ouvrir'},
+es:{edit:'Editar',addVideo:'Añadir vídeo',videos:'Vídeos',noVideos:'Aún no hay vídeos en este curso.',noVideo:'Aún sin enlace de vídeo',noCoursesT:'Aún no hay cursos de este profesor',noCoursesH:'Añade un curso y luego sus vídeos.',noBio:'Aún sin presentación',freeBadge:'Gratis',open:'Abrir'}};Object.keys(ADM3).forEach(k=>{if(ADM[k])Object.assign(ADM[k],ADM3[k])});
+const aemp=(t1,h)=>`<div class="card emp"><b dir="auto">${aesc(t1)}</b><p class="mut" dir="auto">${aesc(h)}</p></div>`;
 const aapi=async(p,o={})=>{const r=await fetch('/api/'+p,{method:o.body?'POST':'GET',headers:{'content-type':'application/json',...(atok?{authorization:'Bearer '+atok}:{})},body:o.body?JSON.stringify(o.body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'err'),{code:j.error});return j};
 const subjLbl=s=>{const x=SUBJ.find(y=>y.slug===s);return x?(L==='ar'&&x.name_ar?x.name_ar:x.name):s};
 const adate=d=>new Date(d).toLocaleDateString(L==='ar'?'ar-EG':L,{day:'numeric',month:'short',year:'numeric'});
@@ -56,15 +67,15 @@ async function adminLogin(msg){
 async function adminHome(){
  const [sum,sbs]=await Promise.all([aapi('admin/summary'),aapi('admin/subjects')]);
  SUBJ=sbs||[];
- const tabs=[['over',ta('over')],['courses',ta('courses')],['teachers',ta('teachers')],['students',ta('students')],['requests',ta('requests')],['subjects',ta('subjects')],['settings',ta('settings')]];
+ const tabs=[['teachers',ta('teachers')],['courses',ta('courses')],['over',ta('over')],['students',ta('students')],['requests',ta('requests')],['subjects',ta('subjects')],['settings',ta('settings')]];
  document.getElementById('app').innerHTML=`<div class="admhead"><div class="bar"><div class="logo"><i></i><span>Lumina · ${ta('admin')}</span></div><nav>${tabs.map(([k,l])=>`<a href="#" data-tab="${k}" class="${A.tab===k?'on':''}">${l}</a>`).join('')}</nav><select id="alang" class="btn">${Object.keys(I18N).map(k=>`<option value="${k}" ${L===k?'selected':''}>${I18N[k].name}</option>`).join('')}</select><button class="btn sm" id="aout">${ta('logout')}</button></div></div><div id="panel"></div>`;
  document.getElementById('alang').onchange=e=>{localStorage.lang=e.target.value;L=e.target.value;adminHome()};
  document.getElementById('aout').onclick=async()=>{try{await aapi('logout',{body:{}})}catch(e){}atok='';localStorage.atok='';adminLogin()};
- document.querySelectorAll('[data-tab]').forEach(a=>a.onclick=e=>{e.preventDefault();A.tab=a.dataset.tab;A.cid=null;adminHome()});
+ document.querySelectorAll('[data-tab]').forEach(a=>a.onclick=e=>{e.preventDefault();A.tab=a.dataset.tab;A.cid=null;A.tpage=null;adminHome()});
  const p=document.getElementById('panel');
  if(A.tab==='over')p.innerHTML=admOverview(sum);
  else if(A.tab==='courses')p.innerHTML=A.cid?await admCourse(A.cid):await admCourses();
- else if(A.tab==='teachers')p.innerHTML=await admTeachers();
+ else if(A.tab==='teachers')p.innerHTML=A.tpage?await admTeacherPage(A.tpage):await admTeachers();
  else if(A.tab==='students')p.innerHTML=await admStudents();
  else if(A.tab==='requests')p.innerHTML=await admRequests();
  else if(A.tab==='subjects')p.innerHTML=admSubjects();
@@ -81,7 +92,7 @@ async function admCourses(){
  const cs=await aapi('admin/courses');
  const rows=cs.map(c=>`<div class="trow" data-cedit="${c.id}"><div><b dir="auto">${aesc(c.title)}</b><div class="mut">${aesc((t('stage')||{})[c.stage]||'')} · ${c.published?`<span class="tag">${ta('pub')}</span>`:`<span class="tag d">${t('draft')}</span>`}</div></div><div>${c.lessons}</div><div>${c.questions}</div><div>${c.learners}</div><div class="mut">${aesc(c.subject)}</div></div>`).join('');
  return `<div class="row" style="justify-content:space-between"><h2 style="margin-top:6px">${ta('courses')}</h2><button class="btn p" id="cnew">+ ${ta('newCourse')}</button></div>
- <div class="card"><div class="trow th"><span>${ta('title')}</span><span>${ta('lessons')}</span><span>${ta('questions')}</span><span>${ta('learners')}</span><span>${ta('subject')}</span></div>${rows||`<p class="mut">${ta('none')}</p>`}</div>
+ <div class="card"><div class="trow th"><span>${ta('title')}</span><span>${ta('lessons')}</span><span>${ta('questions')}</span><span>${ta('learners')}</span><span>${ta('subject')}</span></div>${rows||aemp(ta('emptyCoursesT'),ta('emptyCoursesH'))}</div>
  <div id="cform"></div>`;
 }
 async function admCourse(id){
@@ -110,22 +121,41 @@ async function admCourse(id){
 }
 async function admTeachers(){
  const xs=await aapi('admin/teachers');window.__T=xs;
- const rows=xs.map(t=>`<div class="trow" data-tedit="${t.id}"><div><b dir="auto">${aesc(t.name)}</b> ${t.is_demo?`<span class="tag d">${ta('demo')}</span>`:''}<div class="mut" dir="auto">${aesc(t.bio||'')}</div></div><div>${t.courses}</div><div class="mut" dir="auto">${aesc(subjLbl(t.subject))}</div><div><button class="btn d sm" data-tdel="${t.id}">${ta('del')}</button></div><div></div></div>`).join('');
+ const rows=xs.map(t=>`<div class="trow" data-topen="${t.id}"><div><b dir="auto">${aesc(t.name)}</b> ${t.is_demo?`<span class="tag d">${ta('demo')}</span>`:''}<div class="mut" dir="auto">${aesc(t.bio||'')}</div></div><div class="mut" dir="auto">${aesc(subjLbl(t.subject))}</div><div>${t.courses}</div><div><b>${t.lessons||0}</b></div><div class="mut" style="text-align:end">${ta('open')} ›</div></div>`).join('');
  return `<div class="row" style="justify-content:space-between"><h2 style="margin-top:6px">${ta('teachers')} (${xs.length})</h2><button class="btn p" id="tnew">+ ${ta('newTeacher')}</button></div>
- <div class="card"><div class="trow th"><span>${ta('tName')}</span><span>${ta('coursesOf')}</span><span>${ta('tSubject')}</span><span></span><span></span></div>${rows||`<p class="mut">${ta('noTeachersYet')}</p>`}</div>
+ <div class="card"><div class="trow th"><span>${ta('tName')}</span><span>${ta('tSubject')}</span><span>${ta('courses_n')}</span><span>${ta('videos')}</span><span></span></div>${rows||`<p class="mut">${ta('noTeachersYet')}</p>`}</div>
  <div class="card" style="margin-top:14px"><b>${ta('addDemo')}</b><p class="mut" style="margin:6px 0 10px">${ta('demoNote')}</p><div class="row"><button class="btn" id="tdemo">${ta('addDemo')}</button><button class="btn d" id="tclear">${ta('clearDemo')}</button><span class="mut" id="tdok"></span></div></div>
  <div id="tform"></div>`;
+}
+async function admTeacherPage(id){
+ const d=await aapi('admin/teacher/'+id);window.__T=[d.teacher];
+ const tc=d.teacher;const by={};(d.lessons||[]).forEach(l=>{(by[l.course_id]=by[l.course_id]||[]).push(l)});
+ const cs=(d.courses||[]).map(c=>{
+  const ls=(by[c.id]||[]).map(l=>`<div class="lrow" data-lid="${l.id}"><div style="flex:1;min-width:200px"><b dir="auto">${aesc(l.title)}</b> ${l.free?`<span class="tag d">${ta('freeBadge')}</span>`:''}<div class="mut" dir="ltr" style="word-break:break-all">${l.video_url?aesc(l.video_url):ta('noVideo')}</div>
+   <div class="ledit" hidden><label>${ta('lessonTitle')}</label><input class="lt" value="${aesc(l.title)}"><label>${ta('video')}</label><input class="lv" dir="ltr" value="${aesc(l.video_url)}"><label>${ta('body')}</label><textarea class="lb">${aesc(l.body)}</textarea><label style="display:block;margin-top:8px"><input type="checkbox" class="lf" ${l.free?'checked':''} style="width:auto;margin-inline-end:6px">${ta('freeBadge')}</label><div class="row" style="margin-top:8px"><button class="btn p sm" data-lsave2="${l.id}">${ta('save')}</button><span class="mut"></span></div></div></div>
+   <div class="row" style="gap:6px"><button class="btn sm" data-ltoggle="${l.id}">${ta('edit')}</button><button class="btn d sm" data-ldel="${l.id}">${ta('del')}</button></div></div>`).join('');
+  return `<div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between;gap:8px"><div><b dir="auto" style="font-size:16px">${aesc(c.title)}</b> <span class="tag">${aesc((t('stage')||{})[c.stage]||'')}</span> <span class="tag">${aesc((t('lv')||{})[c.level]||'')}</span> ${c.published?`<span class="tag ok">${ta('pub')}</span>`:`<span class="tag d">${t('draft')}</span>`}</div><button class="btn sm" data-cedit="${c.id}">${ta('editCourse')}</button></div>
+   <div class="mut" style="margin:6px 0 10px">${ta('videos')}: ${c.lessons}${c.questions?' · '+ta('questions')+': '+c.questions:''}${c.learners?' · '+ta('learners')+': '+c.learners:''}</div>
+   ${ls?`<div>${ls}</div>`:`<p class="mut">${ta('noVideos')}</p>`}
+   <div class="addv"><b>${ta('addVideo')}</b><div class="row"><div style="flex:1;min-width:160px"><label>${ta('lessonTitle')}</label><input class="nv_t"></div><div style="flex:2;min-width:220px"><label>${ta('video')}</label><input class="nv_v" dir="ltr" placeholder="https://..."></div></div><label style="display:block;margin-top:8px"><input type="checkbox" class="nv_f" style="width:auto;margin-inline-end:6px">${ta('freeBadge')}</label><div class="err" id="nv_e"></div><button class="btn p sm" data-vadd="${c.id}" style="margin-top:8px">${ta('addVideo')}</button></div></div>`;
+ }).join('');
+ return `<a href="#" data-tback="1">← ${ta('teachers')}</a>
+ <div class="card" style="margin-top:10px"><div class="row" style="justify-content:space-between;gap:10px"><div class="row" style="gap:12px"><div class="av" style="background:linear-gradient(135deg,var(--p),var(--p2))">${aesc(String(tc.name||'').replace(/^أ\.\s*/,'').trim().slice(0,1))}</div><div><h1 style="margin:0;font-size:22px" dir="auto">${aesc(tc.name)}</h1><div class="mut">${aesc(subjLbl(tc.subject))}${tc.is_demo?' · '+ta('demo'):''}</div></div></div><button class="btn sm" data-tedit="${tc.id}">${ta('editTeacher')}</button></div>
+  <p class="mut" dir="auto" style="margin:10px 0 0">${aesc(tc.bio||ta('noBio'))}</p></div>
+ <div class="row" style="justify-content:space-between;margin-top:16px"><h2 style="margin:0">${ta('courses')} (${(d.courses||[]).length})</h2><button class="btn p" data-cnew2="1">+ ${ta('newCourse')}</button></div>
+ ${cs||aemp(ta('noCoursesT'),ta('noCoursesH'))}
+ <div id="cform"></div><div id="tform"></div>`;
 }
 async function admStudents(){
  const xs=await aapi('admin/students');
  const rows=xs.map(s=>`<div class="trow"><div><b dir="auto">${aesc(s.name)}</b><div class="mut" dir="ltr">${aesc(s.email)}</div></div><div>${s.courses}</div><div>${s.pending}</div><div class="mut">${adate(s.created_at)}</div><div><button class="btn d sm" data-sdel="${s.id}">${ta('del')}</button></div></div>`).join('');
- return `<h2 style="margin-top:6px">${ta('students')} (${xs.length})</h2><div class="card"><div class="trow th"><span>${ta('student')}</span><span>${ta('coursesOf')}</span><span>${ta('pending')}</span><span>${ta('joined')}</span><span></span></div>${rows||`<p class="mut">${ta('none')}</p>`}</div>`;
+ return `<h2 style="margin-top:6px">${ta('students')} (${xs.length})</h2><div class="card"><div class="trow th"><span>${ta('student')}</span><span>${ta('coursesOf')}</span><span>${ta('pending')}</span><span>${ta('joined')}</span><span></span></div>${rows||aemp(ta('emptyStudentsT'),ta('emptyStudentsH'))}</div>`;
 }
 async function admRequests(){
  const xs=await aapi('admin/subs'+(A.rfilter?'?status='+A.rfilter:''));
  const rows=xs.map(r=>`<div class="rq"><div class="row" style="justify-content:space-between"><div><b dir="auto">${aesc(r.name)}</b> <span class="mut" dir="ltr">${aesc(r.email)}</span></div><span class="tag ${r.status==='approved'?'ok':r.status==='rejected'?'no':'d'}">${r.status==='pending'?ta('pendingS'):r.status==='approved'?ta('approved'):ta('rejected')}</span></div><div class="mut" style="margin-top:4px">${aesc(r.course||'')} · ${aesc((t('stage')||{})[r.stage]||r.stage)}${r.school?' · '+aesc(r.school):''}${r.phone?' · '+aesc(r.phone):''}${r.age?' · '+ta('ageLbl')+': '+r.age:''}${r.nid?' · '+ta('nidLbl')+': '+aesc(r.nid):''}${r.note?' · '+aesc(r.note):''} · ${adate(r.created_at)}</div>${r.status==='pending'?`<div class="row" style="margin-top:8px"><button class="btn p sm" data-ok="${r.id}">${ta('approve')}</button><button class="btn sm" data-no="${r.id}">${ta('decline')}</button></div>`:''}</div>`).join('');
  const f=[['',ta('all')],['pending',ta('pendingS')],['approved',ta('approved')],['rejected',ta('rejected')]];
- return `<h2 style="margin-top:6px">${ta('requests')}</h2><div class="chips">${f.map(([k,l])=>`<span class="chip ${(A.rfilter||'')===k?'on':''}" data-rf="${k}">${l}</span>`).join('')}</div><div class="card">${rows||`<p class="mut">${ta('none')}</p>`}</div>`;
+ return `<h2 style="margin-top:6px">${ta('requests')}</h2><div class="chips">${f.map(([k,l])=>`<span class="chip ${(A.rfilter||'')===k?'on':''}" data-rf="${k}">${l}</span>`).join('')}</div><div class="card">${rows||aemp(ta('emptyRequestsT'),ta('emptyRequestsH'))}</div>`;
 }
 function admSubjects(){
  const rows=SUBJ.map(s=>`<div class="trow"><div><b dir="auto">${aesc(s.name)}</b> <span class="mut" dir="auto">${aesc(s.name_ar||'')}</span><div class="mut" dir="ltr">${aesc(s.slug)}</div></div><div>${s.courses}</div><div></div><div></div><div><button class="btn d sm" data-subdel="${s.id}">${ta('del')}</button></div></div>`).join('');
@@ -173,6 +203,17 @@ function wirePanel(){
   el.querySelector('#tsave').onclick=async()=>{try{await aapi('admin/teachers',{body:{id:A.tid||0,name:el.querySelector('#tn').value,bio:el.querySelector('#tb').value,subject:el.querySelector('#tsub').value}});A.tid=null;await adminHome()}catch(e){el.querySelector('#te').textContent=ta('err')}};
   if(el.querySelector('#tdel2'))el.querySelector('#tdel2').onclick=async()=>{if(!confirm(ta('delConfirm')))return;await aapi('admin/teachers/'+A.tid+'/delete',{body:{}});A.tid=null;await adminHome()};
  };
+ p.querySelectorAll('[data-topen]').forEach(e=>e.onclick=()=>{A.tpage=+e.dataset.topen;A.cid=null;adminHome()});
+ if(p.querySelector('[data-tback]'))p.querySelector('[data-tback]').onclick=e=>{e.preventDefault();A.tpage=null;A.cid=null;adminHome()};
+ p.querySelectorAll('[data-ltoggle]').forEach(b=>b.onclick=()=>{const ed=b.closest('[data-lid]').querySelector('.ledit');ed.hidden=!ed.hidden});
+ p.querySelectorAll('[data-lsave2]').forEach(b=>b.onclick=async()=>{const card=b.closest('[data-lid]');const out=b.parentElement.querySelector('.mut');try{await aapi('admin/lessons/'+b.dataset.lsave2,{body:{title:card.querySelector('.lt').value,video_url:card.querySelector('.lv').value,body:card.querySelector('.lb').value,free:card.querySelector('.lf').checked,position:0}});out.textContent=ta('saved');await adminHome()}catch(e){out.textContent=ta('err')}});
+ p.querySelectorAll('[data-vadd]').forEach(b=>b.onclick=async()=>{const box=b.closest('.addv');const err=box.querySelector('#nv_e');err.textContent='';try{await aapi('admin/courses/'+b.dataset.vadd+'/lessons',{body:{title:box.querySelector('.nv_t').value,video_url:box.querySelector('.nv_v').value,free:box.querySelector('.nv_f').checked}});await adminHome()}catch(e){err.textContent=ta('err')}});
+ if(p.querySelector('[data-cnew2]'))p.querySelector('[data-cnew2]').onclick=()=>{
+  const t0=(window.__T||[])[0]||{id:A.tpage,name:'',subject:''};
+  p.querySelector('#cform').innerHTML=`<div class="card" style="margin-top:14px"><h2 style="margin-top:0">${ta('newCourse')}</h2><label>${ta('title')}</label><input id="ct"><div class="row"><div style="flex:1;min-width:140px"><label>${ta('subject')}</label><select id="cs">${aopts(SUBJ.map(x=>[x.slug,(L==='ar'&&x.name_ar?x.name_ar:x.name)]),t0.subject||(SUBJ[0]&&SUBJ[0].slug))}</select></div><div style="flex:1;min-width:140px"><label>${ta('stage')}</label><select id="cst">${aopts(STAGES.map(s=>[s,t('stage')[s]]),'first')}</select></div><div style="flex:1;min-width:140px"><label>${ta('level')}</label><select id="cl">${aopts(LEVELS.map(s=>[s,t('lv')[s]]),'beginner')}</select></div></div><label>${ta('desc')}</label><textarea id="cd"></textarea><label>${ta('trial')}</label><input id="cv" dir="ltr"><label style="display:block;margin-top:8px"><input type="checkbox" id="cp" checked style="width:auto;margin-inline-end:6px">${ta('pub')}</label><div class="err" id="cerr"></div><div class="row" style="margin-top:10px"><button class="btn p" id="csave">${ta('save')}</button></div></div>`;
+  p.querySelector('#csave').onclick=async()=>{try{await aapi('admin/courses',{body:{title:p.querySelector('#ct').value,subject:p.querySelector('#cs').value,stage:p.querySelector('#cst').value,level:p.querySelector('#cl').value,description:p.querySelector('#cd').value,trial_video:p.querySelector('#cv').value,published:p.querySelector('#cp').checked,teacher:A.tpage}});await adminHome()}catch(e){p.querySelector('#cerr').textContent=ta('err')}};
+ };
+ p.querySelectorAll('[data-tedit]').forEach(b=>b.onclick=e=>{e.stopPropagation();A.tid=+b.dataset.tedit;tform()});
  if(p.querySelector('#tnew'))p.querySelector('#tnew').onclick=()=>{A.tid=null;tform()};
  p.querySelectorAll('[data-tedit]').forEach(e=>e.onclick=async(ev)=>{if(ev.target.closest('[data-tdel]'))return;A.tid=+e.dataset.tedit;window.__T=await aapi('admin/teachers');tform()});
  p.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=async(ev)=>{ev.stopPropagation();if(!confirm(ta('delConfirm')))return;await aapi('admin/teachers/'+b.dataset.tdel+'/delete',{body:{}});await adminHome()});
