@@ -26,13 +26,12 @@ async function schema(){
   `CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY)`];
   for(const s of S)await run(s);
   const A=[
-  `ALTER TABLE users ADD COLUMN IF NOT EXISTS headline TEXT DEFAULT ''`,
-  `ALTER TABLE users ADD COLUMN IF NOT EXISTS bio TEXT DEFAULT ''`,
-  `ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_video TEXT DEFAULT ''`,
-  `ALTER TABLE users ADD COLUMN IF NOT EXISTS subject TEXT DEFAULT ''`,
-  `ALTER TABLE users ADD COLUMN IF NOT EXISTS stages TEXT DEFAULT ''`,
   `ALTER TABLE courses ADD COLUMN IF NOT EXISTS stage TEXT DEFAULT 'first'`,
-  `CREATE TABLE IF NOT EXISTS subs(id SERIAL PRIMARY KEY,student_id INT REFERENCES users(id) ON DELETE CASCADE,teacher_id INT REFERENCES users(id) ON DELETE CASCADE,stage TEXT NOT NULL,school TEXT DEFAULT '',phone TEXT DEFAULT '',note TEXT DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TIMESTAMPTZ DEFAULT now())`];
+  `ALTER TABLE courses ADD COLUMN IF NOT EXISTS trial_video TEXT DEFAULT ''`,
+  `ALTER TABLE courses ADD COLUMN IF NOT EXISTS position INT DEFAULT 0`,
+  `CREATE TABLE IF NOT EXISTS subjects(id SERIAL PRIMARY KEY,slug TEXT UNIQUE NOT NULL,name TEXT NOT NULL,name_ar TEXT DEFAULT '',position INT DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY,v TEXT DEFAULT '')`,
+  `CREATE TABLE IF NOT EXISTS subs(id SERIAL PRIMARY KEY,student_id INT REFERENCES users(id) ON DELETE CASCADE,teacher_id INT,stage TEXT NOT NULL,course_id INT REFERENCES courses(id) ON DELETE SET NULL,school TEXT DEFAULT '',phone TEXT DEFAULT '',note TEXT DEFAULT '',status TEXT NOT NULL DEFAULT 'pending',created_at TIMESTAMPTZ DEFAULT now())`];
   for(const s of A)await run(s);
 }
 module.exports={init,q};
