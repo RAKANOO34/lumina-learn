@@ -153,6 +153,10 @@ Object.assign(TX.en,{endTitle:"You watched this lesson to the end.",doneErr:"We 
 Object.assign(TX.ar,{endTitle:"خلّصت الدرس لآخره.",doneErr:"مش قادرين نعلّم الدرس كـ«تم الإنجاز» دلوقتي. جرّب تاني، ولو المشكلة كملت كلّم الإدارة."});
 Object.assign(TX.fr=TX.fr||{},{endTitle:"Vous avez regardé cette leçon jusqu'à la fin.",doneErr:"Impossible de marquer la leçon comme faite pour le moment. Réessayez, et si le problème persiste, contactez l'administration."});
 Object.assign(TX.es=TX.es||{},{endTitle:"Has visto esta lección hasta el final.",doneErr:"No pudimos marcar la lección como hecha ahora. Inténtalo de nuevo y, si sigue fallando, contacta con la administración."});
+Object.assign(TX.en,{contH:"Continue where you left off",contCta:"Resume lesson"});
+Object.assign(TX.ar,{contH:"كمّل من حيث وقفت",contCta:"أكمل الدرس"});
+Object.assign(TX.fr=TX.fr||{},{contH:"Reprendre où vous en étiez",contCta:"Reprendre la leçon"});
+Object.assign(TX.es=TX.es||{},{contH:"Continúa donde lo dejaste",contCta:"Retomar la lección"});
 const LOC=()=>L==='ar'?'ar-EG-u-nu-latn':L;
 const dfmt=d=>new Date(d).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'});
 const dtfmt=d=>new Date(d).toLocaleString(LOC(),{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'});
@@ -314,6 +318,8 @@ async function course(id){
  ${c.questions.length?`<h2>${t('quiz')}</h2><div class="card" id="qz">${c.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<label class="opt"><input type="radio" name="q${q.id}" value="${j}" style="width:auto;margin-inline-end:8px">${esc(o)}</label>`).join('')}<div class="mut" id="ex${q.id}"></div></div>`).join('')}<div id="sc"></div>${st?`<button class="btn p" id="qs">${t('submit')}</button>`:''}</div>`:''}`;
  if($('#en2'))$('#en2').onclick=()=>authBox('signup');
  if($('#rq'))$('#rq').onclick=async()=>{try{await api('subscribe',{body:{course_id:c.id,school:$('#rsc').value,phone:$('#rp').value,note:$('#rn').value}});$('#rok').textContent=t('reqSent');$('#re').textContent=''}catch(e){$('#re').textContent=e.code==='exists'?t('reqExists'):t('err')}openWa(waUrl(c))};
+ const want=(location.hash.match(/[?&]l=(\d+)/)||[])[1];
+ if(want){const tgt=[...document.querySelectorAll('.les')].find(e=>String(c.lessons_list[+e.dataset.i].id)===want);if(tgt)setTimeout(()=>tgt.click(),60);}
  document.querySelectorAll('.les').forEach(e=>e.onclick=()=>{const l=c.lessons_list[+e.dataset.i],b=$('#lb'+e.dataset.i);if(l.locked){b.hidden=false;b.innerHTML=`<div class="lockbox"><b>${x('lockedMsg')}</b><p class="mut" style="margin:6px 0 10px">${x('lockedHint')}</p><a class="btn p" href="#/subscribe/${c.id}">${x('subCta')}</a></div>`;return}
   b.hidden=!b.hidden;if(!b.hidden){if(st)api('lessons/'+l.id+'/view',{body:{}}).catch(()=>{});b.innerHTML=`<div class="lpbox"></div><div class="lbody">${lessonHtml(l.body)}</div>${st&&!l.done?`<button class="btn sm p" data-d="${l.id}"${l.video_url&&!l.watched?' disabled':''}>${t('markDone')}</button><p class="dnerr mut" hidden></p>`:''}${st?`<div class="qabox"><b>${x('qaH')}</b><div class="qalist"></div><label style="margin-top:8px">${x('qaAsk')}</label><textarea class="qat" rows="2"></textarea><div class="err"></div><button class="btn sm p" data-qask="${l.id}">${x('qaSend')}</button></div>`:''}`;
   const doneErr=(m)=>{const e1=b.querySelector('.dnerr');if(e1){e1.hidden=false;e1.textContent=m}const e2=b.querySelector('.lperr');if(e2){e2.hidden=false;e2.textContent=m}};
@@ -333,10 +339,11 @@ function ago(d){const diff=(new Date(d).getTime()-Date.now())/1000,r=new Intl.Re
  return new Date(d).toLocaleDateString(L==='ar'?'ar-EG':L,{day:'numeric',month:'short'})}
 async function dash(){
  if(!me){location.hash='#/';return}
- const [cs,sb]=await Promise.all([api('my'),api('subs').catch(()=>null)]);
+ const [cs,sb,cnt]=await Promise.all([api('my'),api('subs').catch(()=>null),api('continue').catch(()=>null)]);
  const rs=(sb&&sb.requests)||[];
  const rows=rs.map(r=>`<div class="rq"><div class="row" style="justify-content:space-between"><div><a href="#/course/${r.course_id||''}"><b dir="auto">${esc(r.course||'')}</b></a> <span class="mut">${esc(subjName(r.subject||''))}</span></div><span class="tag ${r.status==='approved'?'ok':r.status==='rejected'?'no':'d'}">${r.status==='pending'?t('reqPending'):r.status==='approved'?t('reqApproved'):t('reqRejected')}</span></div><div class="mut" style="margin-top:4px">${t('schoolYear')}: <b>${esc((t('stage')||{})[r.stage]||r.stage)}</b> · ${ago(r.created_at)}</div></div>`).join('');
- $('#app').innerHTML=`<h2 style="margin-top:6px" dir="auto">${esc(me.name)}</h2><h2>${t('myRequests')}</h2><div class="card">${rows||`<p class="mut">${t('noRequests')}</p>`}</div><h2>${t('myLearning')}</h2><div class="grid">${cs.length?cs.map(cardH).join(''):empCard(x('noLearnT'),x('noLearnH'),`<a class="btn sm" href="#/">${t('browse')}</a>`)}</div>`;
+ const cont=cnt&&cnt.course_id?`<h2>${x('contH')}</h2><div class="card" style="border-color:var(--p)"><div class="mut" style="font-size:12px">${esc(cnt.course_title)}</div><b dir="auto" style="display:block;margin:4px 0 10px">${esc(cnt.lesson_title)}</b><a class="btn p sm" href="#/course/${cnt.course_id}?l=${cnt.lesson_id}">${x('contCta')}</a></div>`:'';
+ $('#app').innerHTML=`<h2 style="margin-top:6px" dir="auto">${esc(me.name)}</h2>${cont}<h2>${t('myRequests')}</h2><div class="card">${rows||`<p class="mut">${t('noRequests')}</p>`}</div><h2>${t('myLearning')}</h2><div class="grid">${cs.length?cs.map(cardH).join(''):empCard(x('noLearnT'),x('noLearnH'),`<a class="btn sm" href="#/">${t('browse')}</a>`)}</div>`;
  document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id);
 }
 async function loadQA(box,lid){
