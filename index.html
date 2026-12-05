@@ -113,7 +113,9 @@ footer{padding:20px 14px 96px}
  .feat p{margin:2px 0 0;font-size:13px;line-height:1.5}
  .lp{margin:8px 0}
  .lpframe{position:relative;border-radius:14px;overflow:hidden;background:#000}
- .lpframe iframe,.lpframe>div{width:100%;aspect-ratio:16/9;display:block;border:0}
+ .lpframe iframe,.lpframe>.lpv{width:100%;aspect-ratio:16/9;display:block;border:0}
+ .lpframe>.lpend{display:none}
+ .lpframe>.lpend.on{display:flex}
  .lpshield{position:absolute;inset:0;z-index:2;background:transparent}
 .lpend{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;background:#0a0b12;color:#fff}
 .lpend.on{display:flex}.lpend b{font-size:15px;line-height:1.45}.lpend .lperr{color:#ffc2c2;font-size:12px;margin:0}
@@ -495,7 +497,7 @@ function wirePanel(){
  p.querySelectorAll('[data-tedit]').forEach(e=>e.onclick=async(ev)=>{if(ev.target.closest('[data-tdel]'))return;A.tid=+e.dataset.tedit;window.__T=await aapi('admin/teachers');tform()});
  p.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=async(ev)=>{ev.stopPropagation();if(!confirm(ta('delConfirm')))return;await aapi('admin/teachers/'+b.dataset.tdel+'/delete',{body:{}});await adminHome()});
  if(p.querySelector('#st_save'))p.querySelector('#st_save').onclick=async()=>{try{await aapi('admin/settings',{body:{wa_number:p.querySelector('#st_wa').value,hero_t_en:p.querySelector('#st_te').value,hero_s_en:p.querySelector('#st_se').value,hero_t_ar:p.querySelector('#st_ta').value,hero_s_ar:p.querySelector('#st_sa').value}});p.querySelector('#st_ok').textContent=ta('saved')}catch(e){p.querySelector('#st_ok').textContent=ta('err')}};
-                                                                                                                                                        }
+ }
 </script>
 <script>
 const $=s=>document.querySelector(s);
