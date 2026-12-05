@@ -70,6 +70,9 @@ ar:{subjectsH:'اختار المادة',coursesH:'الدورات',teachersH:'م�
 fr:{subjectsH:'Choisissez votre matière',coursesH:'Cours',teachersH:'Professeurs de cette matière',freeVideo:'Vidéo gratuite',lockedMsg:'Abonnez-vous pour regarder',lockedHint:'Cette leçon fait partie du cours complet. Envoyez une demande et l administration vous l ouvrira.',subCta:'S abonner',age:'Âge',nid:'Numéro national',optional:'facultatif',nidHint:'Visible par l administration uniquement, jamais sur votre profil.',subTitle:'Demande d abonnement',noTeachers:'Aucun professeur pour cette matière.',demoTag:'démo',teachCourses:'Cours',subscribedNow:'Vous êtes déjà abonné',subscribedHint:'Toutes les leçons de ce cours sont ouvertes pour vous.',goCourse:'Ouvrir le cours'},
 es:{subjectsH:'Elige tu materia',coursesH:'Cursos',teachersH:'Profesores de esta materia',freeVideo:'Vídeo gratis',lockedMsg:'Suscríbete para ver',lockedHint:'Esta lección es parte del curso completo. Envía una solicitud y la administración te la abrirá.',subCta:'Suscribirse',age:'Edad',nid:'Documento de identidad',optional:'opcional',nidHint:'Solo lo ve la administración, nunca se muestra en tu perfil.',subTitle:'Solicitud de suscripción',noTeachers:'Aún no hay profesores para esta materia.',demoTag:'demo',teachCourses:'Cursos',subscribedNow:'Ya estás suscrito',subscribedHint:'Todas las lecciones de este curso están abiertas para ti.',goCourse:'Abrir el curso'}};
 const x=k=>(TX[L]||TX.en)[k]??TX.en[k]??k;
+const LOC=()=>L==='ar'?'ar-EG-u-nu-latn':L;
+const dfmt=d=>new Date(d).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'});
+const dtfmt=d=>new Date(d).toLocaleString(LOC(),{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'});
 const TX3={
 en:{certH:'Certificate of completion',certHint:'You finished every lesson in this course.',certBtn:'View certificate',certPrint:'Print or save as PDF',certLine:'This certifies that',qaH:'Questions on this lesson',qaAsk:'Ask the administration',qaSend:'Send question',qaEmpty:'No questions on this lesson yet.',qaAnswer:'Answer from the administration',qaWaiting:'Waiting for an answer',msgs:'Messages',msgSend:'Send',msgEmpty:'No messages yet. Write to the administration.',msgHint:'Messages go to the administration only.',msgPh:'Write your message...',adminLbl:'Administration',youLbl:'You',certNeed:'Finish all the lessons to get your certificate.'},
 ar:{certH:'شهادة إتمام',certHint:'خلصت كل دروس الدورة دي.',certBtn:'اعرض الشهادة',certPrint:'طباعة أو حفظ PDF',certLine:'تشهد منصة لومينا أن',qaH:'أسئلة على الدرس ده',qaAsk:'اسأل الإدارة',qaSend:'ابعت السؤال',qaEmpty:'مفيش أسئلة على الدرس ده لسه.',qaAnswer:'رد الإدارة',qaWaiting:'في انتظار رد الإدارة',msgs:'الرسائل',msgSend:'إرسال',msgEmpty:'مفيش رسائل لسه. اكتب للإدارة.',msgHint:'رسائلك بتوصل للإدارة بس.',msgPh:'اكتب رسالتك...',adminLbl:'الإدارة',youLbl:'أنت',certNeed:'خلّص كل دروس الدورة عشان تاخد الشهادة.'},
@@ -202,20 +205,20 @@ async function dash(){
 async function loadQA(box,lid){
  const xs=await api('lessons/'+lid+'/qa').catch(()=>[]);
  const el=box.querySelector('.qalist');if(!el)return;
- el.innerHTML=xs.length?xs.map(q=>`<div class="qitem"><div dir="auto">${esc(q.body)}</div><div class="mut" style="font-size:11px">${esc(String(q.name||'').split(' ')[0])} · ${new Date(q.created_at).toLocaleDateString(L==='ar'?'ar-EG':L)}</div>${q.answer?`<div class="qans" dir="auto"><b>${x('qaAnswer')}:</b> ${esc(q.answer)}</div>`:`<div class="mut" style="font-size:11px">${x('qaWaiting')}</div>`}</div>`).join(''):`<p class="mut">${x('qaEmpty')}</p>`;
+ el.innerHTML=xs.length?xs.map(q=>`<div class="qitem"><div dir="auto">${esc(q.body)}</div><div class="mut" style="font-size:11px">${esc(String(q.name||'').split(' ')[0])} · ${dfmt(q.created_at)}</div>${q.answer?`<div class="qans" dir="auto"><b>${x('qaAnswer')}:</b> ${esc(q.answer)}</div>`:`<div class="mut" style="font-size:11px">${x('qaWaiting')}</div>`}</div>`).join(''):`<p class="mut">${x('qaEmpty')}</p>`;
 }
 async function certPage(id){
  const c=await api('courses/'+id).catch(()=>null);
  if(!c||!c.completed){$('#app').innerHTML=`<a href="#/course/${id}" class="mut">← ${t('back')}</a><div class="card mut" style="margin-top:10px">${x('certNeed')}</div>`;return}
- const d=new Date().toLocaleDateString(L==='ar'?'ar-EG':L,{year:'numeric',month:'long',day:'numeric'});
+ const d=dfmt(new Date());
  $('#app').innerHTML=`<a href="#/course/${c.id}" class="mut noprint">← ${t('back')}</a>
- <div class="cert" id="cert"><div class="logo" style="justify-content:center;margin-bottom:8px"><i></i><span>${esc(t('brand'))}</span></div><div class="mut">${x('certH')}</div><h1 dir="auto">${esc(me?me.name:'')}</h1><p class="mut" style="margin:0">${x('certLine')}</p><h2 style="margin:10px 0 4px" dir="auto">${esc(c.title)}</h2><div class="mut">${esc(subjName(c.subject))} · ${esc((t('stage')||{})[c.stage]||'')}${c.teacher_info?' · '+esc(c.teacher_info.name):''}</div><div class="mut" style="margin-top:16px">${d}</div></div>
+ <div class="cert" id="cert"><div class="logo" style="justify-content:center;margin-bottom:8px"><i></i><span>${esc(t('brand'))}</span></div><div class="mut">${x('certH')}</div><h1 dir="auto">${esc(me?me.name:'')}</h1><p class="mut" style="margin:0">${x('certLine')}</p><h2 style="margin:10px 0 4px" dir="auto">${esc(c.title)}</h2><div class="mut">${esc(subjName(c.subject))} · ${esc((t('stage')||{})[c.stage]||'')}${c.teacher_info?' · '+esc(c.teacher_info.name):''}</div><div class="mut" style="margin-top:16px;font-size:15px">${d}</div></div>
  <div class="row noprint" style="margin-top:12px;justify-content:center"><button class="btn p" id="cpr">${x('certPrint')}</button></div>`;
  $('#cpr').onclick=()=>window.print();
 }
 async function msgs(){
  const xs=await api('messages').catch(()=>[]);
- const rows=xs.map(m=>`<div class="bub ${m.from_admin?'a':'s'}"><div class="mut" style="font-size:11px">${m.from_admin?x('adminLbl'):x('youLbl')}</div><div dir="auto">${esc(m.body)}</div><div class="mut" style="font-size:11px">${new Date(m.created_at).toLocaleString(L==='ar'?'ar-EG':L)}</div></div>`).join('');
+ const rows=xs.map(m=>`<div class="bub ${m.from_admin?'a':'s'}"><div class="mut" style="font-size:11px">${m.from_admin?x('adminLbl'):x('youLbl')}</div><div dir="auto">${esc(m.body)}</div><div class="mut" style="font-size:11px">${dtfmt(m.created_at)}</div></div>`).join('');
  $('#app').innerHTML=`<h1 style="margin:6px 0 2px">${x('msgs')}</h1><p class="mut">${x('msgHint')}</p><div class="card">${rows||`<p class="mut">${x('msgEmpty')}</p>`}</div><div class="card" style="margin-top:12px"><textarea id="mt" rows="3" placeholder="${x('msgPh')}"></textarea><div class="err" id="me2"></div><button class="btn p" id="msend">${x('msgSend')}</button></div>`;
  $('#msend').onclick=async()=>{try{await api('messages',{body:{body:$('#mt').value}});msgs()}catch(e){$('#me2').textContent=t('err')}};
 }
