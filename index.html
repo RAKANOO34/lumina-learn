@@ -117,6 +117,7 @@ footer{padding:20px 14px 96px}
  .lpshield{position:absolute;inset:0;z-index:2;background:transparent}
 .lpend{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;z-index:4;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;background:#0a0b12;color:#fff}
 .lpend.on{display:flex}.lpend b{font-size:15px;line-height:1.45}.lpend .lperr{color:#ffc2c2;font-size:12px;margin:0}
+.pbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--p2))}
  .lpbar{display:flex;align-items:center;gap:10px;margin-top:8px}
  .lpplay{width:40px;height:40px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:15px;display:grid;place-items:center;flex:none}
  .lptrack{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
@@ -518,6 +519,10 @@ Object.assign(TX.en,{endTitle:"You watched this lesson to the end.",doneErr:"We 
 Object.assign(TX.ar,{endTitle:"خلّصت الدرس لآخره.",doneErr:"مش قادرين نعلّم الدرس كـ«تم الإنجاز» دلوقتي. جرّب تاني، ولو المشكلة كملت كلّم الإدارة."});
 Object.assign(TX.fr=TX.fr||{},{endTitle:"Vous avez regardé cette leçon jusqu'à la fin.",doneErr:"Impossible de marquer la leçon comme faite pour le moment. Réessayez, et si le problème persiste, contactez l'administration."});
 Object.assign(TX.es=TX.es||{},{endTitle:"Has visto esta lección hasta el final.",doneErr:"No pudimos marcar la lección como hecha ahora. Inténtalo de nuevo y, si sigue fallando, contacta con la administración."});
+Object.assign(TX.en,{contH:"Continue where you left off",contCta:"Resume lesson"});
+Object.assign(TX.ar,{contH:"كمّل من حيث وقفت",contCta:"أكمل الدرس"});
+Object.assign(TX.fr=TX.fr||{},{contH:"Reprendre où vous en étiez",contCta:"Reprendre la leçon"});
+Object.assign(TX.es=TX.es||{},{contH:"Continúa donde lo dejaste",contCta:"Retomar la lección"});
 const LOC=()=>L==='ar'?'ar-EG-u-nu-latn':L;
 const dfmt=d=>new Date(d).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Cairo'});
 const dtfmt=d=>new Date(d).toLocaleString(LOC(),{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Africa/Cairo'});
@@ -578,7 +583,7 @@ function authBox(m){const s=m==='signup';$('#md').innerHTML=`<div class="modal" 
 const atoms=`<svg class="atoms" width="300" height="300" viewBox="0 0 300 300" fill="none" stroke="#fff" stroke-width="3"><ellipse cx="150" cy="150" rx="130" ry="46"/><ellipse cx="150" cy="150" rx="130" ry="46" transform="rotate(60 150 150)"/><ellipse cx="150" cy="150" rx="130" ry="46" transform="rotate(120 150 150)"/><circle cx="150" cy="150" r="16" fill="#fff"/></svg>`;
 let F={q:'',subject:'',stage:''};
 const empCard=(ti,h,a='')=>`<div class="card emp"><b dir="auto">${esc(ti)}</b><p class="mut" dir="auto">${esc(h)}</p>${a}</div>`;
-const cardH=c=>`<div class="card cc" data-id="${c.id}"><div class="thumb s-${esc(c.subject)}">${esc(subjName(c.subject))}</div><h3 dir="auto">${esc(c.title)}</h3><p dir="auto">${esc(c.description)}</p><div class="row"><span class="tag">${esc((t('stage')||{})[c.stage]||'')}</span><span class="tag">${esc((t('lv')||{})[c.level]||c.level)}</span>${c.trial_video?`<span class="tag d">${t('trialVideoFree')}</span>`:''}</div><span class="mut">${c.teacher_name?esc(c.teacher_name)+' · ':''}${c.lessons} ${t(c.lessons===1?'lesson1':'lessons')}${c.enrolled?` · ${c.done}/${c.lessons} ${t('done')}`:''}</span></div>`;
+const cardH=c=>`<div class="card cc" data-id="${c.id}"><div class="thumb s-${esc(c.subject)}">${esc(subjName(c.subject))}</div><h3 dir="auto">${esc(c.title)}</h3><p dir="auto">${esc(c.description)}</p><div class="row"><span class="tag">${esc((t('stage')||{})[c.stage]||'')}</span><span class="tag">${esc((t('lv')||{})[c.level]||c.level)}</span>${c.trial_video?`<span class="tag d">${t('trialVideoFree')}</span>`:''}</div><span class="mut">${c.teacher_name?esc(c.teacher_name)+' · ':''}${c.lessons} ${t(c.lessons===1?'lesson1':'lessons')}${c.enrolled?` · ${c.done}/${c.lessons} ${t('done')}`:''}</span>${c.enrolled&&c.lessons?`<div class="pbar"><i style="width:${Math.round(100*(c.done||0)/c.lessons)}%"></i></div>`:''}</div>`;
 async function home(){
  $('#app').innerHTML=`<div class="hero">${atoms}<h1 dir="auto">${esc(L==='ar'?(SET.hero_t_ar||t('heroT')):(SET.hero_t_en||t('heroT')))}</h1><p dir="auto">${esc(L==='ar'?(SET.hero_s_ar||t('heroS')):(SET.hero_s_en||t('heroS')))}</p><div class="row"><a class="btn w" href="#subj" id="b1">${t('browse')}</a></div></div>
  <h2 id="subj">${x('tracksH')}</h2>
@@ -679,6 +684,8 @@ async function course(id){
  ${c.questions.length?`<h2>${t('quiz')}</h2><div class="card" id="qz">${c.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>`<label class="opt"><input type="radio" name="q${q.id}" value="${j}" style="width:auto;margin-inline-end:8px">${esc(o)}</label>`).join('')}<div class="mut" id="ex${q.id}"></div></div>`).join('')}<div id="sc"></div>${st?`<button class="btn p" id="qs">${t('submit')}</button>`:''}</div>`:''}`;
  if($('#en2'))$('#en2').onclick=()=>authBox('signup');
  if($('#rq'))$('#rq').onclick=async()=>{try{await api('subscribe',{body:{course_id:c.id,school:$('#rsc').value,phone:$('#rp').value,note:$('#rn').value}});$('#rok').textContent=t('reqSent');$('#re').textContent=''}catch(e){$('#re').textContent=e.code==='exists'?t('reqExists'):t('err')}openWa(waUrl(c))};
+ const want=(location.hash.match(/[?&]l=(\d+)/)||[])[1];
+ if(want){const tgt=[...document.querySelectorAll('.les')].find(e=>String(c.lessons_list[+e.dataset.i].id)===want);if(tgt)setTimeout(()=>tgt.click(),60);}
  document.querySelectorAll('.les').forEach(e=>e.onclick=()=>{const l=c.lessons_list[+e.dataset.i],b=$('#lb'+e.dataset.i);if(l.locked){b.hidden=false;b.innerHTML=`<div class="lockbox"><b>${x('lockedMsg')}</b><p class="mut" style="margin:6px 0 10px">${x('lockedHint')}</p><a class="btn p" href="#/subscribe/${c.id}">${x('subCta')}</a></div>`;return}
   b.hidden=!b.hidden;if(!b.hidden){if(st)api('lessons/'+l.id+'/view',{body:{}}).catch(()=>{});b.innerHTML=`<div class="lpbox"></div><div class="lbody">${lessonHtml(l.body)}</div>${st&&!l.done?`<button class="btn sm p" data-d="${l.id}"${l.video_url&&!l.watched?' disabled':''}>${t('markDone')}</button><p class="dnerr mut" hidden></p>`:''}${st?`<div class="qabox"><b>${x('qaH')}</b><div class="qalist"></div><label style="margin-top:8px">${x('qaAsk')}</label><textarea class="qat" rows="2"></textarea><div class="err"></div><button class="btn sm p" data-qask="${l.id}">${x('qaSend')}</button></div>`:''}`;
   const doneErr=(m)=>{const e1=b.querySelector('.dnerr');if(e1){e1.hidden=false;e1.textContent=m}const e2=b.querySelector('.lperr');if(e2){e2.hidden=false;e2.textContent=m}};
@@ -698,10 +705,11 @@ function ago(d){const diff=(new Date(d).getTime()-Date.now())/1000,r=new Intl.Re
  return new Date(d).toLocaleDateString(L==='ar'?'ar-EG':L,{day:'numeric',month:'short'})}
 async function dash(){
  if(!me){location.hash='#/';return}
- const [cs,sb]=await Promise.all([api('my'),api('subs').catch(()=>null)]);
+ const [cs,sb,cnt]=await Promise.all([api('my'),api('subs').catch(()=>null),api('continue').catch(()=>null)]);
  const rs=(sb&&sb.requests)||[];
  const rows=rs.map(r=>`<div class="rq"><div class="row" style="justify-content:space-between"><div><a href="#/course/${r.course_id||''}"><b dir="auto">${esc(r.course||'')}</b></a> <span class="mut">${esc(subjName(r.subject||''))}</span></div><span class="tag ${r.status==='approved'?'ok':r.status==='rejected'?'no':'d'}">${r.status==='pending'?t('reqPending'):r.status==='approved'?t('reqApproved'):t('reqRejected')}</span></div><div class="mut" style="margin-top:4px">${t('schoolYear')}: <b>${esc((t('stage')||{})[r.stage]||r.stage)}</b> · ${ago(r.created_at)}</div></div>`).join('');
- $('#app').innerHTML=`<h2 style="margin-top:6px" dir="auto">${esc(me.name)}</h2><h2>${t('myRequests')}</h2><div class="card">${rows||`<p class="mut">${t('noRequests')}</p>`}</div><h2>${t('myLearning')}</h2><div class="grid">${cs.length?cs.map(cardH).join(''):empCard(x('noLearnT'),x('noLearnH'),`<a class="btn sm" href="#/">${t('browse')}</a>`)}</div>`;
+ const cont=cnt&&cnt.course_id?`<h2>${x('contH')}</h2><div class="card" style="border-color:var(--p)"><div class="mut" style="font-size:12px">${esc(cnt.course_title)}</div><b dir="auto" style="display:block;margin:4px 0 10px">${esc(cnt.lesson_title)}</b><a class="btn p sm" href="#/course/${cnt.course_id}?l=${cnt.lesson_id}">${x('contCta')}</a></div>`:'';
+ $('#app').innerHTML=`<h2 style="margin-top:6px" dir="auto">${esc(me.name)}</h2>${cont}<h2>${t('myRequests')}</h2><div class="card">${rows||`<p class="mut">${t('noRequests')}</p>`}</div><h2>${t('myLearning')}</h2><div class="grid">${cs.length?cs.map(cardH).join(''):empCard(x('noLearnT'),x('noLearnH'),`<a class="btn sm" href="#/">${t('browse')}</a>`)}</div>`;
  document.querySelectorAll('.cc').forEach(e=>e.onclick=()=>location.hash='#/course/'+e.dataset.id);
 }
 async function loadQA(box,lid){
