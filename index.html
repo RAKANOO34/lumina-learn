@@ -138,7 +138,9 @@ footer{padding:20px 14px 96px}
  .fico{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--p) 12%,transparent);color:var(--p)}
  .trow [data-l]::before{content:attr(data-l);display:block;font-size:10px;font-weight:800;color:var(--mut);letter-spacing:.3px;margin-bottom:2px}
 }
-@media(max-width:599px){.bar{flex-wrap:wrap;row-gap:6px}}</style></head><body>
+@media(max-width:599px){.bar{flex-wrap:wrap;row-gap:6px}}
+.lpspeed{position:relative;flex-shrink:0}.lprate{min-width:48px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--txt);font:inherit;cursor:pointer;direction:ltr}.lprates{position:absolute;bottom:calc(100% + 8px);inset-inline-end:0;min-width:92px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 5px 20px #0004;z-index:20}.lprates[hidden]{display:none}.lprates button{display:block;width:100%;min-height:42px;background:transparent;border:0;border-radius:7px;color:inherit;font:inherit;cursor:pointer;direction:ltr}.lprates button[aria-pressed=true]{background:var(--p);color:#fff}.lphint .lpstart{margin:8px;min-height:42px}.lpbar .lptime{white-space:nowrap;font-size:11px}.lpbar .lptrack{min-width:12px}
+</style></head><body>
 <header id="hdr"><div class="bar"><a class="logo" href="#/"><i></i><span id="brand"></span></a><nav id="nav"></nav><select id="lang" class="btn"></select><button class="btn sm" id="th" aria-label="theme">◐</button><span id="auth"></span></div></header>
 <main id="app"></main><nav id="tabbar" class="tabbar"></nav><footer id="foot"></footer><div id="md"></div>
 <script>window.I18N={
@@ -530,6 +532,7 @@ Object.assign(TX.en,{endTitle:"You watched this lesson to the end.",doneErr:"We 
 Object.assign(TX.ar,{endTitle:"خلّصت الدرس لآخره.",doneErr:"مش قادرين نعلّم الدرس كـ«تم الإنجاز» دلوقتي. جرّب تاني، ولو المشكلة كملت كلّم الإدارة.",resumeHint:"هنكمّل من {t} زي ما وقفت.",resumeStart:"من الأول"});
 Object.assign(TX.fr=TX.fr||{},{endTitle:"Vous avez regardé cette leçon jusqu'à la fin.",doneErr:"Impossible de marquer la leçon comme faite pour le moment. Réessayez, et si le problème persiste, contactez l'administration.",resumeHint:"Reprise à {t}.",resumeStart:"Depuis le début"});
 Object.assign(TX.es=TX.es||{},{endTitle:"Has visto esta lección hasta el final.",doneErr:"No pudimos marcar la lección como hecha ahora. Inténtalo de nuevo y, si sigue fallando, contacta con la administración.",resumeHint:"Seguimos donde lo dejaste ({t}).",resumeStart:"Desde el principio"});
+Object.assign(TX.en,{speedLabel:'Playback speed'});Object.assign(TX.ar,{speedLabel:'سرعة الفيديو'});Object.assign(TX.fr,{speedLabel:'Vitesse de lecture'});Object.assign(TX.es,{speedLabel:'Velocidad de reproducción'});
 Object.assign(TX.en,{contH:"Continue where you left off",contCta:"Resume lesson",nextL:"Next"});
 Object.assign(TX.ar,{contH:"كمّل من حيث وقفت",contCta:"أكمل الدرس",nextL:"التالي"});
 Object.assign(TX.fr=TX.fr||{},{contH:"Reprendre où vous en étiez",contCta:"Reprendre la leçon",nextL:"Suivant"});
@@ -662,7 +665,7 @@ function lessonPlayer(box,l,onWatched,onDone){
   if(!id)return;
   const el=document.createElement('div'); el.className='lp';
   el.innerHTML=`<div class="lpwrap"><div class="lpframe"><div class="lpv"></div><div class="lpshield"></div><div class="lpend"><b>${x('endTitle')}</b><button class="btn sm p" type="button" data-end>${t('markDone')}</button><p class="lperr" hidden></p></div></div>
-    <div class="lpbar"><button class="lpplay" type="button" aria-label="play">▶</button><div class="lptrack"><i></i></div><span class="lptime mut">0:00</span><button class="lpfs" type="button" aria-label="fullscreen" title="fullscreen">⛶</button></div></div>
+    <div class="lpbar"><button class="lpplay" type="button" aria-label="play">▶</button><div class="lptrack"><i></i></div><span class="lptime mut">0:00</span><div class="lpspeed"><button class="lprate" type="button" aria-label="${x('speedLabel')}" aria-expanded="false">1x</button><div class="lprates" hidden role="group" aria-label="${x('speedLabel')}">${[1,1.5,2].map(v=>`<button type="button" data-rate="${v}" aria-pressed="${v===1}">${v}x</button>`).join('')}</div></div><button class="lpfs" type="button" aria-label="fullscreen" title="fullscreen">⛶</button></div></div>
     <p class="mut lphint">${x('watchHint')}</p>`;
   box.appendChild(el);
   const endBtn=el.querySelector('[data-end]');
@@ -692,25 +695,31 @@ function lessonPlayer(box,l,onWatched,onDone){
    setTimeout(()=>{ if(!(d.fullscreenElement||d.webkitFullscreenElement))fsFall(); },260);
  };
   let pl=null, dur=0, last=0, done=!!l.watched, timer=null, guard=null, savedT=0, savedTick=-99, restoreUntil=0;
+  let rate=1;try{const r=Number(localStorage.getItem('lp_rate'));if([1,1.5,2].includes(r))rate=r;}catch(e){}
+  const rateBtn=el.querySelector('.lprate'),rateMenu=el.querySelector('.lprates');
+  const rateRender=()=>{rateBtn.textContent=rate+'x';rateMenu.querySelectorAll('[data-rate]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.rate)===rate)));};
+  const rateApply=()=>{try{if(pl&&typeof pl.setPlaybackRate==='function')pl.setPlaybackRate(rate);}catch(e){}};
+  rateRender();rateBtn.onclick=()=>{rateMenu.hidden=!rateMenu.hidden;rateBtn.setAttribute('aria-expanded',String(!rateMenu.hidden));};
+  rateMenu.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{rate=Number(b.dataset.rate);try{localStorage.setItem('lp_rate',String(rate));}catch(e){}rateApply();rateRender();rateMenu.hidden=true;rateBtn.setAttribute('aria-expanded','false');});
   const rk='lp_'+l.id;
   try{ const sv=JSON.parse(localStorage.getItem(rk)||'null'); if(sv&&sv.t>15&&(!sv.d||sv.t<sv.d-20))savedT=sv.t; }catch(e){}
   const savePos=(t,d)=>{ try{ if(d&&t>3&&t<d-3)localStorage.setItem(rk,JSON.stringify({t:Math.round(t),d:Math.round(d)})); else if(d)localStorage.removeItem(rk); }catch(e){} };
-  const showResume=()=>{ if(!savedT)return; hint.innerHTML=`${x('resumeHint').replace('{t}',fmtT(savedT))} · <a href="#" id="lpfrom0">${x('resumeStart')}</a>`; const z=el.querySelector('#lpfrom0'); if(z)z.onclick=(ev)=>{ ev.preventDefault(); savedT=0; last=0; try{ pl.seekTo(0,true); }catch(e){} try{ localStorage.removeItem(rk); }catch(e){} hint.textContent=''; }; };
+  const showResume=()=>{ if(!savedT)return; hint.innerHTML=`${x('resumeHint').replace('{t}',fmtT(savedT))} <button type="button" class="btn p sm lpstart" id="lpfrom0">${x('resumeStart')}</button>`; const z=el.querySelector('#lpfrom0'); if(z)z.onclick=(ev)=>{ ev.preventDefault(); savedT=0; last=0; try{ pl.seekTo(0,true); }catch(e){} try{ localStorage.removeItem(rk); }catch(e){} hint.textContent=''; }; };
   const unlock=(soft)=>{ if(done)return; done=true; hint.textContent=soft?x('watchErr'):x('watchDone'); if(!soft){ const e2=el.querySelector('.lpend'); if(e2)e2.classList.add('on'); savedT=0; try{ localStorage.removeItem(rk); }catch(e){} } if(typeof onWatched==='function')onWatched(!!soft); };
   if(done){hint.textContent=x('watchDone');const ec=el.querySelector('.lpend'),eb=el.querySelector('[data-end]');if(ec)ec.classList.add('on');if(eb&&l.done)eb.hidden=true;}
   guard=setTimeout(()=>{ if(!pl)unlock(true); },10000);
   loadYT().then(()=>{
     pl=new YT.Player(el.querySelector('.lpv'),{videoId:id,playerVars:{controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,playsinline:1,iv_load_policy:3,cc_load_policy:0},events:{
-      onReady:e=>{ clearTimeout(guard); dur=e.target.getDuration()||0; if(l.watched){ unlock(); } else if(savedT&&(!dur||savedT<dur-20)){ last=savedT; restoreUntil=Date.now()+5000; try{ e.target.seekTo(savedT,true); }catch(x2){} showResume(); } },
+      onReady:e=>{ rateApply(); clearTimeout(guard); dur=e.target.getDuration()||0; if(l.watched){ unlock(); } else if(savedT&&(!dur||savedT<dur-20)){ last=savedT; restoreUntil=Date.now()+5000; try{ e.target.seekTo(savedT,true); }catch(x2){} showResume(); } },
       onError:()=>unlock(true),
-      onStateChange:e=>{ if(e.data===1){ btn.textContent='❚❚'; tick(); } else { btn.textContent='▶'; clearInterval(timer); if(e.data===0&&dur)unlock(false); } }
+      onStateChange:e=>{ if(e.data===1){ rateApply(); btn.textContent='❚❚'; tick(); } else { btn.textContent='▶'; clearInterval(timer); if(e.data===0&&dur)unlock(false); } }
     }});
   });
   function tick(){ clearInterval(timer); timer=setInterval(()=>{
     if(!pl||typeof pl.getCurrentTime!=='function')return;
     const t=pl.getCurrentTime()||0; const d=pl.getDuration()||dur||0;
     if(d){ dur=d; bar.style.width=Math.min(100,(t/d)*100)+'%'; time.textContent=fmtT(t)+' / '+fmtT(d); }
-    if(t>last+1.6){ if(Date.now()<restoreUntil){ last=t; return; } try{ pl.seekTo(last,true); }catch(e){} hint.textContent=x('watchSeek'); return; }
+    if(t>last+Math.max(1.6,rate*1.2)){ if(Date.now()<restoreUntil){ last=t; return; } try{ pl.seekTo(last,true); }catch(e){} hint.textContent=x('watchSeek'); return; }
     last=t;
     if(d&&Math.abs(t-savedTick)>5){ savedTick=t; savePos(t,d); }
     if(d&&t>=d-1.5) unlock();
