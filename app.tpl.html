@@ -167,6 +167,9 @@ footer{padding:20px 14px 96px}
 }
 @media(max-width:599px){.bar{flex-wrap:wrap;row-gap:6px}}
 .lpspeed{position:relative;flex-shrink:0}.lprate{display:grid;place-items:center;width:40px;min-width:40px;min-height:40px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;direction:ltr;flex:none}.lprates{position:absolute;bottom:calc(100% + 8px);inset-inline-end:0;min-width:92px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 5px 20px #0004;z-index:20}.lprates[hidden]{display:none}.lprate svg{width:19px;height:19px;display:block}
+.rrow{display:flex;gap:10px;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line)}
+.rrow:last-child{border-bottom:0}
+.rrow b{font-size:14px}
 .lpmh{padding:6px 8px 5px;margin-bottom:4px;border-bottom:1px solid var(--line);text-align:center;font-size:11px;color:var(--mut);line-height:1.2}
 .lpmh b{display:block;font-size:13px;color:var(--ink);margin-top:1px}
 .lpqual{position:relative;flex-shrink:0}
@@ -222,6 +225,7 @@ Object.assign(TX.fr=TX.fr||{},{endTitle:"Vous avez regardé cette leçon jusqu'�
 Object.assign(TX.es=TX.es||{},{endTitle:"Has visto esta lección hasta el final.",doneErr:"No pudimos marcar la lección como hecha ahora. Inténtalo de nuevo y, si sigue fallando, contacta con la administración.",resumeHint:"Seguimos donde lo dejaste ({t}).",resumeStart:"Desde el principio"});
 Object.assign(TX.en,{speedLabel:'Playback speed'});Object.assign(TX.ar,{speedLabel:'سرعة الفيديو'});Object.assign(TX.fr,{speedLabel:'Vitesse de lecture'});Object.assign(TX.es,{speedLabel:'Velocidad de reproducción'});
 Object.assign(TX.en,{skipBack:'Back 15 seconds',skipFwd:'Forward 15 seconds'});Object.assign(TX.ar,{skipBack:'رجوع 15 ثانية',skipFwd:'تقديم 15 ثانية'});Object.assign(TX.fr,{skipBack:'Reculer de 15 secondes',skipFwd:'Avancer de 15 secondes'});Object.assign(TX.es,{skipBack:'Retroceder 15 segundos',skipFwd:'Avanzar 15 segundos'});
+Object.assign(TX.en,{myRecord:'My record',nidLabel:'National ID',joinedLabel:'Joined'});Object.assign(TX.ar,{myRecord:'بياناتي',nidLabel:'الرقم القومي',joinedLabel:'تاريخ التسجيل'});Object.assign(TX.fr,{myRecord:'Mes informations',nidLabel:'Numéro national',joinedLabel:'Inscription'});Object.assign(TX.es,{myRecord:'Mis datos',nidLabel:'Documento nacional',joinedLabel:'Registro'});
 Object.assign(TX.en,{qualityLabel:'Video quality',qAuto:'Auto'});Object.assign(TX.ar,{qualityLabel:'جودة الفيديو',qAuto:'تلقائي'});Object.assign(TX.fr,{qualityLabel:'Qualité vidéo',qAuto:'Auto'});Object.assign(TX.es,{qualityLabel:'Calidad de vídeo',qAuto:'Auto'});
 Object.assign(TX.en,{fsRotate:'Turn your phone sideways for a bigger picture.'});Object.assign(TX.ar,{fsRotate:'اقلب الموبايل أفقي عشان الصورة تبان أكبر.'});Object.assign(TX.fr,{fsRotate:'Tournez le téléphone sur le côté pour une image plus grande.'});Object.assign(TX.es,{fsRotate:'Gira el teléfono de lado para verlo más grande.'});
 Object.assign(TX.en,{contH:"Continue where you left off",contCta:"Resume lesson",nextL:"Next"});
@@ -506,12 +510,15 @@ const onbCard=()=>{const done=ONB&&ONB.stage&&ONB.subject&&!ONB_EDIT;if(done)ret
 const onbSteps=()=>`<div class="card" style="margin-top:12px"><b>${x('onbStepsH')}</b><ol class="mut" style="margin:8px 0 0;padding-inline-start:18px;line-height:1.7"><li>${x('onbS1')}</li><li>${x('onbS2')}</li><li>${x('onbS3')}</li></ol><a class="btn w" style="margin-top:10px" href="https://wa.me/${esc(SET.wa_number||'')}?text=${encodeURIComponent(x('onbWaMsg'))}" target="_blank" rel="noopener">${x('onbWa')}</a></div>`;
 async function dash(){
  if(!me){location.hash='#/';return}
- const [cs,sb,cnt]=await Promise.all([api('my'),api('subs').catch(()=>null),api('continue').catch(()=>null)]);
+ const [cs,sb,cnt,pr]=await Promise.all([api('my'),api('subs').catch(()=>null),api('continue').catch(()=>null),api('me/profile').catch(()=>null)]);
+ const pf=(pr&&pr.profile)||{};
+ const rrow=(k,v)=>`<div class="rrow"><span class="mut">${esc(k)}</span><b dir="auto">${esc(v||'—')}</b></div>`;
+ const recCard=`<h2>${x('myRecord')}</h2><div class="card">${rrow(t('name_'),me.name)}${rrow(t('email'),me.email)}${rrow(t('schoolYear'),(t('stage')||{})[pf.stage]||pf.stage)}${rrow(t('school'),pf.school)}${rrow(t('phone'),pf.phone)}${rrow(x('nidLabel'),pf.national_id)}${rrow(x('joinedLabel'),pf.created_at?dfmt(pf.created_at):'')}</div>`;
  const rs=(sb&&sb.requests)||[];
  const rows=rs.map(r=>`<div class="rq"><div class="row" style="justify-content:space-between"><div><a href="#/course/${r.course_id||''}"><b dir="auto">${esc(r.course||'')}</b></a> <span class="mut">${esc(subjName(r.subject||''))}</span></div><span class="tag ${r.status==='approved'?'ok':r.status==='rejected'?'no':'d'}">${r.status==='pending'?t('reqPending'):r.status==='approved'?t('reqApproved'):t('reqRejected')}</span></div><div class="mut" style="margin-top:4px">${t('schoolYear')}: <b>${esc((t('stage')||{})[r.stage]||r.stage)}</b> · ${ago(r.created_at)}</div></div>`).join('');
  const cont=cnt&&cnt.course_id?`<h2>${x('contH')}</h2><div class="card" style="border-color:var(--p)"><div class="mut" style="font-size:12px">${esc(cnt.course_title)}</div><b dir="auto" style="display:block;margin:4px 0 10px">${esc(cnt.lesson_title)}</b><a class="btn p sm" href="#/course/${cnt.course_id}?l=${cnt.lesson_id}">${x('contCta')}</a></div>`:'';
  const first=cs.length===0&&rs.length===0;
- $('#app').innerHTML=`<h2 style="margin-top:6px" dir="auto">${esc(me.name)}</h2>${cont}${first?onbCard():''}<h2>${t('myRequests')}</h2><div class="card">${rows||`<p class="mut">${t('noRequests')}</p>`}</div><h2>${t('myLearning')}</h2><div class="grid">${cs.length?cs.map(cardH).join(''):empCard(x('noLearnT'),x('noLearnH'),`<a class="btn sm" href="#/">${t('browse')}</a>`)}</div>${first?onbSteps():''}`;
+ $('#app').innerHTML=`<h2 style="margin-top:6px" dir="auto">${esc(me.name)}</h2>${recCard}${cont}${first?onbCard():''}<h2>${t('myRequests')}</h2><div class="card">${rows||`<p class="mut">${t('noRequests')}</p>`}</div><h2>${t('myLearning')}</h2><div class="grid">${cs.length?cs.map(cardH).join(''):empCard(x('noLearnT'),x('noLearnH'),`<a class="btn sm" href="#/">${t('browse')}</a>`)}</div>${first?onbSteps():''}`;
  if(first){
   const pick=(k,v)=>{ONB=ONB||{};ONB[k]=v;localStorage.onb=JSON.stringify(ONB);dash()};
   document.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>pick('stage',b.dataset.os));
