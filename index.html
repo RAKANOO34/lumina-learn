@@ -124,6 +124,11 @@ footer{padding:20px 14px 96px}
  .lpwrap{display:block}
  .lpfs{margin-inline-start:auto;border:0;background:transparent;color:inherit;font-size:20px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:8px}
  .lpfs:hover{background:rgba(127,127,127,.18)}
+ .lpfs{display:grid;place-items:center;min-width:40px;min-height:40px;padding:6px 8px}
+ .lpfs svg{width:22px;height:22px;display:block}
+ .lpwrap:fullscreen .lpplay svg,.lpwrap:-webkit-full-screen .lpplay svg,.lpwrap.lpfsfall .lpplay svg{width:20px;height:20px}
+ .lpwrap:fullscreen .lptime,.lpwrap:-webkit-full-screen .lptime,.lpwrap.lpfsfall .lptime{font-size:12px;color:#dfe2f4}
+ @media (orientation:landscape){.lpwrap:fullscreen .lpframe>.lpv,.lpwrap:fullscreen .lpframe>iframe,.lpwrap:-webkit-full-screen .lpframe>.lpv,.lpwrap:-webkit-full-screen .lpframe>iframe,.lpwrap.lpfsfall .lpframe>.lpv,.lpwrap.lpfsfall .lpframe>iframe{width:auto;height:100%;max-height:100%}}
  .lpwrap:fullscreen,.lpwrap:-webkit-full-screen,.lpwrap.lpfsfall{display:flex;flex-direction:column;justify-content:flex-start;width:100vw;height:100vh;background:#000;border-radius:0}
  .lpwrap.lpfsfall{position:fixed;inset:0;z-index:99999;margin:0;max-width:none}
  .lpwrap:fullscreen .lpframe,.lpwrap:-webkit-full-screen .lpframe,.lpwrap.lpfsfall .lpframe{flex:1;min-height:0;border-radius:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -161,7 +166,7 @@ footer{padding:20px 14px 96px}
 .lpskip{position:relative;display:grid;place-items:center;width:44px;height:40px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer;flex:none}
 .lpskip svg{width:22px;height:22px;display:block}
 .lpskip[data-skip="15"] svg{transform:scaleX(-1)}
-.lpskip b{position:absolute;inset:0;display:grid;place-items:center;font-size:9px;font-weight:700;line-height:1;pointer-events:none}
+.lpskip b{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-weight:800;line-height:1;pointer-events:none}
 .lpskip:active{background:var(--p);color:#fff}
 .lpwrap:fullscreen .lpskip,.lpwrap:-webkit-full-screen .lpskip,.lpwrap.lpfsfall .lpskip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.32);color:#fff}
 @media (max-width:520px){.lpbar{flex-wrap:wrap;gap:8px}.lpbar .lptrack{order:-1;flex:0 0 100%}}
