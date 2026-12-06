@@ -738,7 +738,7 @@ function lessonPlayer(box,l,onWatched,onDone){
   let fsTimer=null;
   const barShow=on=>{ if(barEl)barEl.classList.toggle('hide',!on); };
   const barArm=()=>{ clearTimeout(fsTimer); if(!fsActive()){ barShow(true); return; } barShow(true); fsTimer=setTimeout(()=>{ let st=-1; try{ st=(pl&&pl.getPlayerState)?pl.getPlayerState():-1; }catch(e){} if(fsActive()&&st===1)barShow(false); },3500); };
-  if(shieldEl)shieldEl.onclick=()=>{ if(!fsActive())return; barShow(!!(barEl&&barEl.classList.contains('hide'))); barArm(); };
+  if(shieldEl)shieldEl.onclick=()=>{ if(!fsActive())return; const hid=!!(barEl&&barEl.classList.contains('hide')); clearTimeout(fsTimer); if(hid){barShow(true);barArm();} else {barShow(false);} };
   if(barEl)barEl.onclick=()=>barArm();
   let rate=1;try{const r=Number(localStorage.getItem('lp_rate'));if([1,1.5,2].includes(r))rate=r;}catch(e){}
   const rateBtn=el.querySelector('.lprate'),rateMenu=el.querySelector('.lprates');
