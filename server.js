@@ -213,6 +213,14 @@ app.post('/api/subscribe',auth,student,wrap(async(req,res)=>{
   await db.q('INSERT INTO subs(student_id,stage,course_id,school,phone,note,age,national_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[req.user.id,stg,cid,String(b.school||'').slice(0,120),String(b.phone||'').slice(0,40),String(b.note||'').slice(0,600),age>0&&age<120?age:null,nid]);
   res.json({ok:true});
 }));
+app.get('/api/me/profile',auth,student,wrap(async(req,res)=>{
+  const uid=req.user.id;
+  const u=(await db.q('SELECT id,name,email,created_at FROM users WHERE id=$1',[uid]))[0];
+  const prof=(await db.q('SELECT stage,school,phone,age,national_id,created_at FROM subs WHERE student_id=$1 ORDER BY id DESC LIMIT 1',[uid]))[0]||null;
+  const requests=await db.q('SELECT s.id,s.stage,s.status,s.created_at,c.title course FROM subs s LEFT JOIN courses c ON c.id=s.course_id WHERE s.student_id=$1 ORDER BY s.id DESC LIMIT 50',[uid]);
+  const courses=await db.q('SELECT c.id,c.title,c.subject,c.stage FROM enrollments e JOIN courses c ON c.id=e.course_id WHERE e.user_id=$1 ORDER BY c.id',[uid]);
+  res.json({student:u,profile:prof,requests,courses});
+}));
 app.get('/api/subs',auth,student,wrap(async(req,res)=>{
   const requests=await db.q(`SELECT s.id,s.stage,s.status,s.created_at,s.course_id,c.title course,c.subject
     FROM subs s LEFT JOIN courses c ON c.id=s.course_id WHERE s.student_id=$1 ORDER BY s.id DESC LIMIT 50`,[req.user.id]);
@@ -289,7 +297,7 @@ app.get('/api/admin/summary',auth,admin,wrap(async(req,res)=>{
    (SELECT count(*) FROM attempts)::int attempts,
    (SELECT round(100.0*sum(score)/nullif(sum(total),0))::int FROM attempts) avg_score,
    (SELECT count(*) FROM subs WHERE status='pending')::int pending`))[0];
-  const recent=await db.q(`SELECT s.id,s.stage,s.school,s.phone,s.note,s.status,s.created_at,s.age,CASE WHEN coalesce(s.national_id,'')<>'' THEN '**** '||right(s.national_id,4) ELSE '' END nid,u.name,u.email,c.title course
+  const recent=await db.q(`SELECT s.id,s.stage,s.school,s.phone,s.note,s.status,s.created_at,s.age,coalesce(s.national_id,'') nid,u.name,u.email,c.title course
     FROM subs s JOIN users u ON u.id=s.student_id LEFT JOIN courses c ON c.id=s.course_id ORDER BY s.id DESC LIMIT 8`);
   res.json({totals:t,recent});
 }));
@@ -367,8 +375,9 @@ app.get('/api/admin/students/:id',auth,admin,wrap(async(req,res)=>{
   const uid=+req.params.id||0;
   const u=(await db.q("SELECT id,name,email,created_at FROM users WHERE id=$1 AND role='student'",[uid]))[0];
   if(!u)return res.status(404).json({error:'notfound'});
+  const prof=(await db.q(`SELECT stage,school,phone,age,national_id,created_at FROM subs WHERE student_id=$1 ORDER BY id DESC LIMIT 1`,[uid]))[0]||null;
   const subs=await db.q(`SELECT s.id,s.status,s.stage,s.school,s.phone,s.age,s.created_at,c.title course,
-   CASE WHEN coalesce(s.national_id,'')='' THEN '' ELSE '****'||right(s.national_id,4) END nid
+   coalesce(s.national_id,'') nid
    FROM subs s LEFT JOIN courses c ON c.id=s.course_id WHERE s.student_id=$1 ORDER BY s.id DESC`,[uid]);
   const cs=await db.q('SELECT c.id,c.title,c.subject,c.stage FROM enrollments e JOIN courses c ON c.id=e.course_id WHERE e.user_id=$1 ORDER BY c.id',[uid]);
   const courses=[];
@@ -381,7 +390,7 @@ app.get('/api/admin/students/:id',auth,admin,wrap(async(req,res)=>{
      FROM lessons l WHERE l.course_id=$2 ORDER BY l.position,l.id`,[uid,c.id]);
     courses.push({...c,lessons:ls.map(l=>({...l,watched:!!(l.viewed||l.done)})),watched:ls.filter(l=>l.viewed||l.done).length,total:ls.length});
   }
-  res.json({student:u,subs,courses});
+  res.json({student:u,profile:prof,subs,courses});
 }));
 app.post('/api/admin/students/:id/delete',auth,admin,wrap(async(req,res)=>{await db.q("DELETE FROM users WHERE id=$1 AND role='student'",[+req.params.id||0]);res.json({ok:true})}));
 app.get('/api/admin/subs',auth,admin,wrap(async(req,res)=>{
