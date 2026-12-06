@@ -124,12 +124,29 @@ footer{padding:20px 14px 96px}
  .lpwrap{display:block}
  .lpfs{margin-inline-start:auto;border:0;background:transparent;color:inherit;font-size:20px;line-height:1;padding:4px 8px;cursor:pointer;border-radius:8px}
  .lpfs:hover{background:rgba(127,127,127,.18)}
- .lpwrap:fullscreen,.lpwrap:-webkit-full-screen,.lpwrap.lpfsfall{display:flex;flex-direction:column;justify-content:center;width:100vw;height:100vh;background:#000;border-radius:0}
+ .lpwrap:fullscreen,.lpwrap:-webkit-full-screen,.lpwrap.lpfsfall{display:flex;flex-direction:column;justify-content:flex-start;width:100vw;height:100vh;background:#000;border-radius:0}
  .lpwrap.lpfsfall{position:fixed;inset:0;z-index:99999;margin:0;max-width:none}
- .lpwrap:fullscreen .lpframe,.lpwrap:-webkit-full-screen .lpframe,.lpwrap.lpfsfall .lpframe{flex:1;min-height:0;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center}
+ .lpwrap:fullscreen .lpframe,.lpwrap:-webkit-full-screen .lpframe,.lpwrap.lpfsfall .lpframe{flex:1;min-height:0;border-radius:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}
  .lpwrap:fullscreen .lpframe>.lpv,.lpwrap:fullscreen .lpframe>iframe,.lpwrap:-webkit-full-screen .lpframe>.lpv,.lpwrap:-webkit-full-screen .lpframe>iframe,.lpwrap.lpfsfall .lpframe>.lpv,.lpwrap.lpfsfall .lpframe>iframe{width:100%;height:auto;aspect-ratio:16/9;max-height:100%}
- .lpwrap:fullscreen .lpbar,.lpwrap:-webkit-full-screen .lpbar,.lpwrap.lpfsfall .lpbar{background:#0a0b12;color:#fff;margin:0;padding:10px 14px}
- .lpwrap:fullscreen .lptrack,.lpwrap:-webkit-full-screen .lptrack,.lpwrap.lpfsfall .lptrack{background:rgba(255,255,255,.28)}
+ .lpwrap:fullscreen .lpbar,.lpwrap:-webkit-full-screen .lpbar,.lpwrap.lpfsfall .lpbar{background:#0a0b12;color:#fff;margin:0;padding:10px 12px;flex-wrap:wrap;gap:8px}
+ .lpwrap:fullscreen .lptrack,.lpwrap:-webkit-full-screen .lptrack,.lpwrap.lpfsfall .lptrack{background:rgba(255,255,255,.28);order:-1;flex:0 0 100%}
+.lpwrap:fullscreen .lpplay,.lpwrap:-webkit-full-screen .lpplay,.lpwrap.lpfsfall .lpplay{width:48px;height:48px}
+.lpwrap:fullscreen .lprate,.lpwrap:-webkit-full-screen .lprate,.lpwrap.lpfsfall .lprate{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.32);color:#fff}
+.lpwrap:fullscreen .lprates,.lpwrap:-webkit-full-screen .lprates,.lpwrap.lpfsfall .lprates{background:#171a30;border-color:rgba(255,255,255,.24);color:#fff}
+.lpwrap:fullscreen .lprates button,.lpwrap:-webkit-full-screen .lprates button,.lpwrap.lpfsfall .lprates button{color:#fff}
+.lpwrap:fullscreen .lpfs,.lpwrap:-webkit-full-screen .lpfs,.lpwrap.lpfsfall .lpfs{color:#fff}
+.lpfsinfo{display:none}
+.lpwrap:fullscreen .lpfsinfo,.lpwrap:-webkit-full-screen .lpfsinfo,.lpwrap.lpfsfall .lpfsinfo{display:block;width:100%;padding:14px 16px 4px;text-align:center}
+.lpfsinfo b{display:block;font-size:15px;line-height:1.4;color:#fff}
+.lpfsinfo span{display:block;margin-top:6px;font-size:12px;line-height:1.4;color:#9aa0c8}
+.lpplay svg{width:16px;height:16px;display:block}
+.lpplay .ipause{display:none}
+.lpplay.on .ipause{display:block}
+.lpplay.on .iplay{display:none}
+.lpfs .iexit{display:none}
+.lpfs.on .iexit{display:block}
+.lpfs.on .ienter{display:none}
+
  .lpplay{width:40px;height:40px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:15px;display:grid;place-items:center;flex:none}
  .lptrack{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
  .lptrack i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--p2))}
@@ -139,8 +156,9 @@ footer{padding:20px 14px 96px}
  .trow [data-l]::before{content:attr(data-l);display:block;font-size:10px;font-weight:800;color:var(--mut);letter-spacing:.3px;margin-bottom:2px}
 }
 @media(max-width:599px){.bar{flex-wrap:wrap;row-gap:6px}}
-.lpspeed{position:relative;flex-shrink:0}.lprate{min-width:48px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--txt);font:inherit;cursor:pointer;direction:ltr}.lprates{position:absolute;bottom:calc(100% + 8px);inset-inline-end:0;min-width:92px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 5px 20px #0004;z-index:20}.lprates[hidden]{display:none}.lprates button{display:block;width:100%;min-height:42px;background:transparent;border:0;border-radius:7px;color:inherit;font:inherit;cursor:pointer;direction:ltr}.lprates button[aria-pressed=true]{background:var(--p);color:#fff}.lphint .lpstart{margin:8px;min-height:42px}.lpbar .lptime{white-space:nowrap;font-size:11px}.lpbar .lptrack{min-width:12px}
-.lpskip{position:relative;display:grid;place-items:center;width:44px;height:40px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--txt);cursor:pointer;flex:none}
+.lpspeed{position:relative;flex-shrink:0}.lprate{display:inline-flex;align-items:center;gap:5px;min-width:56px;min-height:40px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;direction:ltr}.lprates{position:absolute;bottom:calc(100% + 8px);inset-inline-end:0;min-width:92px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 5px 20px #0004;z-index:20}.lprates[hidden]{display:none}.lprate svg{width:17px;height:17px;flex:none;display:block}.lprate b{font-size:13px;font-weight:700;line-height:1}
+.lprates button{display:block;width:100%;min-height:42px;background:transparent;border:0;border-radius:7px;color:var(--ink);font:inherit;cursor:pointer;direction:ltr}.lprates button[aria-pressed=true]{background:var(--p);color:#fff}.lphint .lpstart{margin:8px;min-height:42px}.lpbar .lptime{white-space:nowrap;font-size:11px}.lpbar .lptrack{min-width:12px}
+.lpskip{position:relative;display:grid;place-items:center;width:44px;height:40px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer;flex:none}
 .lpskip svg{width:22px;height:22px;display:block}
 .lpskip[data-skip="15"] svg{transform:scaleX(-1)}
 .lpskip b{position:absolute;inset:0;display:grid;place-items:center;font-size:9px;font-weight:700;line-height:1;pointer-events:none}
@@ -176,6 +194,7 @@ Object.assign(TX.fr=TX.fr||{},{endTitle:"Vous avez regardé cette leçon jusqu'�
 Object.assign(TX.es=TX.es||{},{endTitle:"Has visto esta lección hasta el final.",doneErr:"No pudimos marcar la lección como hecha ahora. Inténtalo de nuevo y, si sigue fallando, contacta con la administración.",resumeHint:"Seguimos donde lo dejaste ({t}).",resumeStart:"Desde el principio"});
 Object.assign(TX.en,{speedLabel:'Playback speed'});Object.assign(TX.ar,{speedLabel:'سرعة الفيديو'});Object.assign(TX.fr,{speedLabel:'Vitesse de lecture'});Object.assign(TX.es,{speedLabel:'Velocidad de reproducción'});
 Object.assign(TX.en,{skipBack:'Back 15 seconds',skipFwd:'Forward 15 seconds'});Object.assign(TX.ar,{skipBack:'رجوع 15 ثانية',skipFwd:'تقديم 15 ثانية'});Object.assign(TX.fr,{skipBack:'Reculer de 15 secondes',skipFwd:'Avancer de 15 secondes'});Object.assign(TX.es,{skipBack:'Retroceder 15 segundos',skipFwd:'Avanzar 15 segundos'});
+Object.assign(TX.en,{fsRotate:'Turn your phone sideways for a bigger picture.'});Object.assign(TX.ar,{fsRotate:'اقلب الموبايل أفقي عشان الصورة تبان أكبر.'});Object.assign(TX.fr,{fsRotate:'Tournez le téléphone sur le côté pour une image plus grande.'});Object.assign(TX.es,{fsRotate:'Gira el teléfono de lado para verlo más grande.'});
 Object.assign(TX.en,{contH:"Continue where you left off",contCta:"Resume lesson",nextL:"Next"});
 Object.assign(TX.ar,{contH:"كمّل من حيث وقفت",contCta:"أكمل الدرس",nextL:"التالي"});
 Object.assign(TX.fr=TX.fr||{},{contH:"Reprendre où vous en étiez",contCta:"Reprendre la leçon",nextL:"Suivant"});
@@ -307,15 +326,15 @@ function lessonPlayer(box,l,onWatched,onDone){
   const id=vidId(l.video_url);
   if(!id)return;
   const el=document.createElement('div'); el.className='lp';
-  el.innerHTML=`<div class="lpwrap"><div class="lpframe"><div class="lpv"></div><div class="lpshield"></div><div class="lpend"><b>${x('endTitle')}</b><button class="btn sm p" type="button" data-end>${t('markDone')}</button><p class="lperr" hidden></p></div></div>
-    <div class="lpbar"><button class="lpplay" type="button" aria-label="play">▶</button><button class="lpskip" type="button" data-skip="-15" aria-label="${x('skipBack')}" title="${x('skipBack')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5A7.5 7.5 0 1 1 9.4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.1 2.5 12.1 5l4 2.5z" fill="currentColor"/></svg><b>15</b></button><button class="lpskip" type="button" data-skip="15" aria-label="${x('skipFwd')}" title="${x('skipFwd')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5A7.5 7.5 0 1 1 9.4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.1 2.5 12.1 5l4 2.5z" fill="currentColor"/></svg><b>15</b></button><div class="lptrack"><i></i></div><span class="lptime mut">0:00</span><div class="lpspeed"><button class="lprate" type="button" aria-label="${x('speedLabel')}" aria-expanded="false">1x</button><div class="lprates" hidden role="group" aria-label="${x('speedLabel')}">${[1,1.5,2].map(v=>`<button type="button" data-rate="${v}" aria-pressed="${v===1}">${v}x</button>`).join('')}</div></div><button class="lpfs" type="button" aria-label="fullscreen" title="fullscreen">⛶</button></div></div>
+  el.innerHTML=`<div class="lpwrap"><div class="lpframe"><div class="lpv"></div><div class="lpshield"></div><div class="lpend"><b>${x('endTitle')}</b><button class="btn sm p" type="button" data-end>${t('markDone')}</button><p class="lperr" hidden></p></div><div class="lpfsinfo"><b dir="auto">${esc(l.title||'')}</b><span>${x('fsRotate')}</span></div></div>
+    <div class="lpbar"><button class="lpplay" type="button" aria-label="play" title="play"><svg class="iplay" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.4v13.2L19 12z" fill="currentColor"/></svg><svg class="ipause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.8" height="14" rx="1.3" fill="currentColor"/><rect x="13.2" y="5" width="3.8" height="14" rx="1.3" fill="currentColor"/></svg></button><button class="lpskip" type="button" data-skip="-15" aria-label="${x('skipBack')}" title="${x('skipBack')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5A7.5 7.5 0 1 1 9.4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.1 2.5 12.1 5l4 2.5z" fill="currentColor"/></svg><b>15</b></button><button class="lpskip" type="button" data-skip="15" aria-label="${x('skipFwd')}" title="${x('skipFwd')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5A7.5 7.5 0 1 1 9.4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.1 2.5 12.1 5l4 2.5z" fill="currentColor"/></svg><b>15</b></button><div class="lptrack"><i></i></div><span class="lptime mut">0:00</span><div class="lpspeed"><button class="lprate" type="button" aria-label="${x('speedLabel')}" aria-expanded="false" title="${x('speedLabel')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 17.6a8.6 8.6 0 1 1 15.2 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 17.8 16.3 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="17.8" r="1.6" fill="currentColor"/></svg><b>1x</b></button><div class="lprates" hidden role="group" aria-label="${x('speedLabel')}">${[1,1.5,2].map(v=>`<button type="button" data-rate="${v}" aria-pressed="${v===1}">${v}x</button>`).join('')}</div></div><button class="lpfs" type="button" aria-label="fullscreen" title="fullscreen"><svg class="ienter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><svg class="iexit" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v3.5A1.5 1.5 0 0 1 7.5 9H4M20 9h-3.5A1.5 1.5 0 0 1 15 7.5V4M15 20v-3.5a1.5 1.5 0 0 1 1.5-1.5H20M4 15h3.5A1.5 1.5 0 0 1 9 16.5V20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div></div>
     <p class="mut lphint">${x('watchHint')}</p>`;
   box.appendChild(el);
   const endBtn=el.querySelector('[data-end]');
   if(endBtn)endBtn.onclick=()=>{ if(typeof onDone==='function')onDone(); };
   const hint=el.querySelector('.lphint'), bar=el.querySelector('.lptrack i'), time=el.querySelector('.lptime'), btn=el.querySelector('.lpplay');
  const wrap=el.querySelector('.lpwrap'), fsb=el.querySelector('.lpfs');
- const fsSet=on=>{ if(fsb){fsb.textContent=on?'⤡':'⛶';fsb.setAttribute('aria-label',on?'exit fullscreen':'fullscreen');fsb.title=on?'exit fullscreen':'fullscreen';} };
+ const fsSet=on=>{ if(fsb){fsb.classList.toggle('on',!!on);fsb.setAttribute('aria-label',on?'exit fullscreen':'fullscreen');fsb.title=on?'exit fullscreen':'fullscreen';} };
  const fsBridge=()=>{ try{ return window.AndroidFS||null; }catch(e){ return null; } };
  const fsNative=on=>{ const b=fsBridge(); if(b){ try{ on?b.enter():b.exit(); }catch(e){} } };
  const fsActive=()=>!!(document.fullscreenElement||document.webkitFullscreenElement||wrap.classList.contains('lpfsfall'));
@@ -340,7 +359,7 @@ function lessonPlayer(box,l,onWatched,onDone){
   let pl=null, dur=0, last=0, done=!!l.watched, timer=null, guard=null, savedT=0, savedTick=-99, restoreUntil=0;
   let rate=1;try{const r=Number(localStorage.getItem('lp_rate'));if([1,1.5,2].includes(r))rate=r;}catch(e){}
   const rateBtn=el.querySelector('.lprate'),rateMenu=el.querySelector('.lprates');
-  const rateRender=()=>{rateBtn.textContent=rate+'x';rateMenu.querySelectorAll('[data-rate]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.rate)===rate)));};
+  const rateRender=()=>{const rl=rateBtn.querySelector('b');if(rl)rl.textContent=rate+'x';rateMenu.querySelectorAll('[data-rate]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.rate)===rate)));};
   const rateApply=()=>{try{if(pl&&typeof pl.setPlaybackRate==='function')pl.setPlaybackRate(rate);}catch(e){}};
   rateRender();rateBtn.onclick=()=>{rateMenu.hidden=!rateMenu.hidden;rateBtn.setAttribute('aria-expanded',String(!rateMenu.hidden));};
   rateMenu.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{rate=Number(b.dataset.rate);try{localStorage.setItem('lp_rate',String(rate));}catch(e){}rateApply();rateRender();rateMenu.hidden=true;rateBtn.setAttribute('aria-expanded','false');});
@@ -357,7 +376,7 @@ function lessonPlayer(box,l,onWatched,onDone){
     pl=new YT.Player(el.querySelector('.lpv'),{videoId:id,playerVars:{controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,playsinline:1,iv_load_policy:3,cc_load_policy:0},events:{
       onReady:e=>{ rateApply(); clearTimeout(guard); dur=e.target.getDuration()||0; if(l.watched){ unlock(); } else if(savedT&&(!dur||savedT<dur-20)){ last=savedT; restoreUntil=Date.now()+5000; try{ e.target.seekTo(savedT,true); }catch(x2){} showResume(); } },
       onError:()=>unlock(true),
-      onStateChange:e=>{ if(e.data===1){ rateApply(); btn.textContent='❚❚'; tick(); } else { btn.textContent='▶'; clearInterval(timer); if(e.data===0&&dur)unlock(false); } }
+      onStateChange:e=>{ if(e.data===1){ rateApply(); btn.classList.add('on'); tick(); } else { btn.classList.remove('on'); clearInterval(timer); if(e.data===0&&dur)unlock(false); } }
     }});
   });
   function tick(){ clearInterval(timer); timer=setInterval(()=>{
