@@ -131,9 +131,9 @@ footer{padding:20px 14px 96px}
  @media (orientation:landscape){.lpwrap:fullscreen .lpframe>.lpv,.lpwrap:fullscreen .lpframe>iframe,.lpwrap:-webkit-full-screen .lpframe>.lpv,.lpwrap:-webkit-full-screen .lpframe>iframe,.lpwrap.lpfsfall .lpframe>.lpv,.lpwrap.lpfsfall .lpframe>iframe{width:auto;height:100%;max-height:100%}}
  .lpwrap:fullscreen,.lpwrap:-webkit-full-screen,.lpwrap.lpfsfall{display:flex;flex-direction:column;justify-content:flex-start;width:100vw;height:100vh;background:#000;border-radius:0}
  .lpwrap.lpfsfall{position:fixed;inset:0;z-index:99999;margin:0;max-width:none}
- .lpwrap:fullscreen .lpframe,.lpwrap:-webkit-full-screen .lpframe,.lpwrap.lpfsfall .lpframe{flex:1;min-height:0;border-radius:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}
+ .lpwrap:fullscreen .lpframe,.lpwrap:-webkit-full-screen .lpframe,.lpwrap.lpfsfall .lpframe{position:absolute;inset:0;flex:none;border-radius:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}
  .lpwrap:fullscreen .lpframe>.lpv,.lpwrap:fullscreen .lpframe>iframe,.lpwrap:-webkit-full-screen .lpframe>.lpv,.lpwrap:-webkit-full-screen .lpframe>iframe,.lpwrap.lpfsfall .lpframe>.lpv,.lpwrap.lpfsfall .lpframe>iframe{width:100%;height:auto;aspect-ratio:16/9;max-height:100%}
- .lpwrap:fullscreen .lpbar,.lpwrap:-webkit-full-screen .lpbar,.lpwrap.lpfsfall .lpbar{background:#0a0b12;color:#fff;margin:0;padding:10px 12px;flex-wrap:wrap;gap:8px}
+ .lpwrap:fullscreen .lpbar,.lpwrap:-webkit-full-screen .lpbar,.lpwrap.lpfsfall .lpbar{position:absolute;inset-inline:0;bottom:0;z-index:6;background:linear-gradient(to top,rgba(3,4,12,.94),rgba(3,4,12,.6) 55%,rgba(3,4,12,0));color:#fff;margin:0;padding:8px 12px 10px;flex-wrap:wrap;gap:8px;transition:opacity .22s ease}
  .lpwrap:fullscreen .lptrack,.lpwrap:-webkit-full-screen .lptrack,.lpwrap.lpfsfall .lptrack{background:rgba(255,255,255,.28);order:-1;flex:0 0 100%}
 .lpwrap:fullscreen .lpplay,.lpwrap:-webkit-full-screen .lpplay,.lpwrap.lpfsfall .lpplay{width:48px;height:48px}
 .lpwrap:fullscreen .lprate,.lpwrap:-webkit-full-screen .lprate,.lpwrap.lpfsfall .lprate{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.32);color:#fff}
@@ -141,7 +141,8 @@ footer{padding:20px 14px 96px}
 .lpwrap:fullscreen .lprates button,.lpwrap:-webkit-full-screen .lprates button,.lpwrap.lpfsfall .lprates button{color:#fff}
 .lpwrap:fullscreen .lpfs,.lpwrap:-webkit-full-screen .lpfs,.lpwrap.lpfsfall .lpfs{color:#fff}
 .lpfsinfo{display:none}
-.lpwrap:fullscreen .lpfsinfo,.lpwrap:-webkit-full-screen .lpfsinfo,.lpwrap.lpfsfall .lpfsinfo{display:block;width:100%;padding:14px 16px 4px;text-align:center}
+.lpwrap:fullscreen .lpfsinfo,.lpwrap:-webkit-full-screen .lpfsinfo,.lpwrap.lpfsfall .lpfsinfo{display:none}
+.lpbar.hide{opacity:0;pointer-events:none}
 .lpfsinfo b{display:block;font-size:15px;line-height:1.4;color:#fff}
 .lpfsinfo span{display:block;margin-top:6px;font-size:12px;line-height:1.4;color:#9aa0c8}
 .lpplay svg{width:16px;height:16px;display:block}
@@ -170,6 +171,12 @@ footer{padding:20px 14px 96px}
 .lpskip:active{background:var(--p);color:#fff}
 .lpwrap:fullscreen .lpskip,.lpwrap:-webkit-full-screen .lpskip,.lpwrap.lpfsfall .lpskip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.32);color:#fff}
 @media (max-width:520px){.lpbar{flex-wrap:wrap;gap:8px}.lpbar .lptrack{order:-1;flex:0 0 100%}}
+
+@media (orientation:portrait){
+ .lpwrap:fullscreen,.lpwrap:-webkit-full-screen,.lpwrap.lpfsfall{inset:auto;top:50%;left:50%;width:100vh;height:100vw;margin:-50vw 0 0 -50vh;transform:rotate(90deg);transform-origin:50% 50%;overflow:hidden}
+ .lpwrap:fullscreen .lpframe>.lpv,.lpwrap:fullscreen .lpframe>iframe,.lpwrap:-webkit-full-screen .lpframe>.lpv,.lpwrap:-webkit-full-screen .lpframe>iframe,.lpwrap.lpfsfall .lpframe>.lpv,.lpwrap.lpfsfall .lpframe>iframe{height:100%;width:auto;max-width:100%;aspect-ratio:16/9}
+ .lpwrap:fullscreen .lpbar,.lpwrap:-webkit-full-screen .lpbar,.lpwrap.lpfsfall .lpbar{padding:8px 14px 12px}
+}
 </style></head><body>
 <header id="hdr"><div class="bar"><a class="logo" href="#/"><i></i><span id="brand"></span></a><nav id="nav"></nav><select id="lang" class="btn"></select><button class="btn sm" id="th" aria-label="theme">◐</button><span id="auth"></span></div></header>
 <main id="app"></main><nav id="tabbar" class="tabbar"></nav><footer id="foot"></footer><div id="md"></div>
@@ -706,10 +713,10 @@ function lessonPlayer(box,l,onWatched,onDone){
  const wrap=el.querySelector('.lpwrap'), fsb=el.querySelector('.lpfs');
  const fsSet=on=>{ if(fsb){fsb.classList.toggle('on',!!on);fsb.setAttribute('aria-label',on?'exit fullscreen':'fullscreen');fsb.title=on?'exit fullscreen':'fullscreen';} };
  const fsBridge=()=>{ try{ return window.AndroidFS||null; }catch(e){ return null; } };
- const fsNative=on=>{ const b=fsBridge(); if(b){ try{ on?b.enter():b.exit(); }catch(e){} } };
+ const fsNative=on=>{ const b=fsBridge(); if(b){ try{ on?b.enter():b.exit(); }catch(e){} try{ if(typeof b.landscape==='function')b.landscape(!!on); }catch(e){} } };
  const fsActive=()=>!!(document.fullscreenElement||document.webkitFullscreenElement||wrap.classList.contains('lpfsfall'));
  const fsLock=()=>{ try{ if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} };
- const fsApply=on=>{ fsSet(on); fsNative(on); if(on)fsLock(); };
+ const fsApply=on=>{ fsSet(on); fsNative(on); if(on){fsLock();barArm();} else {clearTimeout(fsTimer);barShow(true);} };
  const fsChange=()=>{ const on=fsActive(); if(!on)wrap.classList.remove('lpfsfall'); fsApply(on); };
  document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange);
  const fsFall=()=>{ wrap.classList.add('lpfsfall'); fsApply(true); };
@@ -727,6 +734,12 @@ function lessonPlayer(box,l,onWatched,onDone){
    setTimeout(()=>{ if(!(d.fullscreenElement||d.webkitFullscreenElement))fsFall(); },260);
  };
   let pl=null, dur=0, last=0, done=!!l.watched, timer=null, guard=null, savedT=0, savedTick=-99, restoreUntil=0;
+  const barEl=el.querySelector('.lpbar'), shieldEl=el.querySelector('.lpshield');
+  let fsTimer=null;
+  const barShow=on=>{ if(barEl)barEl.classList.toggle('hide',!on); };
+  const barArm=()=>{ clearTimeout(fsTimer); if(!fsActive()){ barShow(true); return; } barShow(true); fsTimer=setTimeout(()=>{ let st=-1; try{ st=(pl&&pl.getPlayerState)?pl.getPlayerState():-1; }catch(e){} if(fsActive()&&st===1)barShow(false); },3500); };
+  if(shieldEl)shieldEl.onclick=()=>{ if(!fsActive())return; barShow(!!(barEl&&barEl.classList.contains('hide'))); barArm(); };
+  if(barEl)barEl.onclick=()=>barArm();
   let rate=1;try{const r=Number(localStorage.getItem('lp_rate'));if([1,1.5,2].includes(r))rate=r;}catch(e){}
   const rateBtn=el.querySelector('.lprate'),rateMenu=el.querySelector('.lprates');
   const rateRender=()=>{const rl=rateBtn.querySelector('b');if(rl)rl.textContent=rate+'x';rateMenu.querySelectorAll('[data-rate]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.rate)===rate)));};
