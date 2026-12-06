@@ -140,6 +140,13 @@ footer{padding:20px 14px 96px}
 }
 @media(max-width:599px){.bar{flex-wrap:wrap;row-gap:6px}}
 .lpspeed{position:relative;flex-shrink:0}.lprate{min-width:48px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--txt);font:inherit;cursor:pointer;direction:ltr}.lprates{position:absolute;bottom:calc(100% + 8px);inset-inline-end:0;min-width:92px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 5px 20px #0004;z-index:20}.lprates[hidden]{display:none}.lprates button{display:block;width:100%;min-height:42px;background:transparent;border:0;border-radius:7px;color:inherit;font:inherit;cursor:pointer;direction:ltr}.lprates button[aria-pressed=true]{background:var(--p);color:#fff}.lphint .lpstart{margin:8px;min-height:42px}.lpbar .lptime{white-space:nowrap;font-size:11px}.lpbar .lptrack{min-width:12px}
+.lpskip{position:relative;display:grid;place-items:center;width:44px;height:40px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--txt);cursor:pointer;flex:none}
+.lpskip svg{width:22px;height:22px;display:block}
+.lpskip[data-skip="15"] svg{transform:scaleX(-1)}
+.lpskip b{position:absolute;inset:0;display:grid;place-items:center;font-size:9px;font-weight:700;line-height:1;pointer-events:none}
+.lpskip:active{background:var(--p);color:#fff}
+.lpwrap:fullscreen .lpskip,.lpwrap:-webkit-full-screen .lpskip,.lpwrap.lpfsfall .lpskip{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.32);color:#fff}
+@media (max-width:520px){.lpbar{flex-wrap:wrap;gap:8px}.lpbar .lptrack{order:-1;flex:0 0 100%}}
 </style></head><body>
 <header id="hdr"><div class="bar"><a class="logo" href="#/"><i></i><span id="brand"></span></a><nav id="nav"></nav><select id="lang" class="btn"></select><button class="btn sm" id="th" aria-label="theme">◐</button><span id="auth"></span></div></header>
 <main id="app"></main><nav id="tabbar" class="tabbar"></nav><footer id="foot"></footer><div id="md"></div>
@@ -533,6 +540,7 @@ Object.assign(TX.ar,{endTitle:"خلّصت الدرس لآخره.",doneErr:"مش 
 Object.assign(TX.fr=TX.fr||{},{endTitle:"Vous avez regardé cette leçon jusqu'à la fin.",doneErr:"Impossible de marquer la leçon comme faite pour le moment. Réessayez, et si le problème persiste, contactez l'administration.",resumeHint:"Reprise à {t}.",resumeStart:"Depuis le début"});
 Object.assign(TX.es=TX.es||{},{endTitle:"Has visto esta lección hasta el final.",doneErr:"No pudimos marcar la lección como hecha ahora. Inténtalo de nuevo y, si sigue fallando, contacta con la administración.",resumeHint:"Seguimos donde lo dejaste ({t}).",resumeStart:"Desde el principio"});
 Object.assign(TX.en,{speedLabel:'Playback speed'});Object.assign(TX.ar,{speedLabel:'سرعة الفيديو'});Object.assign(TX.fr,{speedLabel:'Vitesse de lecture'});Object.assign(TX.es,{speedLabel:'Velocidad de reproducción'});
+Object.assign(TX.en,{skipBack:'Back 15 seconds',skipFwd:'Forward 15 seconds'});Object.assign(TX.ar,{skipBack:'رجوع 15 ثانية',skipFwd:'تقديم 15 ثانية'});Object.assign(TX.fr,{skipBack:'Reculer de 15 secondes',skipFwd:'Avancer de 15 secondes'});Object.assign(TX.es,{skipBack:'Retroceder 15 segundos',skipFwd:'Avanzar 15 segundos'});
 Object.assign(TX.en,{contH:"Continue where you left off",contCta:"Resume lesson",nextL:"Next"});
 Object.assign(TX.ar,{contH:"كمّل من حيث وقفت",contCta:"أكمل الدرس",nextL:"التالي"});
 Object.assign(TX.fr=TX.fr||{},{contH:"Reprendre où vous en étiez",contCta:"Reprendre la leçon",nextL:"Suivant"});
@@ -665,7 +673,7 @@ function lessonPlayer(box,l,onWatched,onDone){
   if(!id)return;
   const el=document.createElement('div'); el.className='lp';
   el.innerHTML=`<div class="lpwrap"><div class="lpframe"><div class="lpv"></div><div class="lpshield"></div><div class="lpend"><b>${x('endTitle')}</b><button class="btn sm p" type="button" data-end>${t('markDone')}</button><p class="lperr" hidden></p></div></div>
-    <div class="lpbar"><button class="lpplay" type="button" aria-label="play">▶</button><div class="lptrack"><i></i></div><span class="lptime mut">0:00</span><div class="lpspeed"><button class="lprate" type="button" aria-label="${x('speedLabel')}" aria-expanded="false">1x</button><div class="lprates" hidden role="group" aria-label="${x('speedLabel')}">${[1,1.5,2].map(v=>`<button type="button" data-rate="${v}" aria-pressed="${v===1}">${v}x</button>`).join('')}</div></div><button class="lpfs" type="button" aria-label="fullscreen" title="fullscreen">⛶</button></div></div>
+    <div class="lpbar"><button class="lpplay" type="button" aria-label="play">▶</button><button class="lpskip" type="button" data-skip="-15" aria-label="${x('skipBack')}" title="${x('skipBack')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5A7.5 7.5 0 1 1 9.4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.1 2.5 12.1 5l4 2.5z" fill="currentColor"/></svg><b>15</b></button><button class="lpskip" type="button" data-skip="15" aria-label="${x('skipFwd')}" title="${x('skipFwd')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 5A7.5 7.5 0 1 1 9.4 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16.1 2.5 12.1 5l4 2.5z" fill="currentColor"/></svg><b>15</b></button><div class="lptrack"><i></i></div><span class="lptime mut">0:00</span><div class="lpspeed"><button class="lprate" type="button" aria-label="${x('speedLabel')}" aria-expanded="false">1x</button><div class="lprates" hidden role="group" aria-label="${x('speedLabel')}">${[1,1.5,2].map(v=>`<button type="button" data-rate="${v}" aria-pressed="${v===1}">${v}x</button>`).join('')}</div></div><button class="lpfs" type="button" aria-label="fullscreen" title="fullscreen">⛶</button></div></div>
     <p class="mut lphint">${x('watchHint')}</p>`;
   box.appendChild(el);
   const endBtn=el.querySelector('[data-end]');
@@ -701,6 +709,8 @@ function lessonPlayer(box,l,onWatched,onDone){
   const rateApply=()=>{try{if(pl&&typeof pl.setPlaybackRate==='function')pl.setPlaybackRate(rate);}catch(e){}};
   rateRender();rateBtn.onclick=()=>{rateMenu.hidden=!rateMenu.hidden;rateBtn.setAttribute('aria-expanded',String(!rateMenu.hidden));};
   rateMenu.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{rate=Number(b.dataset.rate);try{localStorage.setItem('lp_rate',String(rate));}catch(e){}rateApply();rateRender();rateMenu.hidden=true;rateBtn.setAttribute('aria-expanded','false');});
+  const skipBy=(s)=>{ if(!pl||typeof pl.getCurrentTime!=='function')return; let t=0,d2=dur; try{ t=pl.getCurrentTime()||0; }catch(e){ return; } try{ const g=pl.getDuration(); if(g)d2=g; }catch(e){} let n=t+s; if(n<0)n=0; if(d2&&n>d2-1)n=Math.max(0,d2-1.5); try{ pl.seekTo(n,true); }catch(e){} last=n; savedTick=n; restoreUntil=Date.now()+3000; if(d2){ bar.style.width=Math.min(100,(n/d2)*100)+'%'; time.textContent=fmtT(n)+' / '+fmtT(d2); } };
+  el.querySelectorAll('[data-skip]').forEach(b=>{ b.onclick=()=>skipBy(Number(b.dataset.skip)); });
   const rk='lp_'+l.id;
   try{ const sv=JSON.parse(localStorage.getItem(rk)||'null'); if(sv&&sv.t>15&&(!sv.d||sv.t<sv.d-20))savedT=sv.t; }catch(e){}
   const savePos=(t,d)=>{ try{ if(d&&t>3&&t<d-3)localStorage.setItem(rk,JSON.stringify({t:Math.round(t),d:Math.round(d)})); else if(d)localStorage.removeItem(rk); }catch(e){} };
